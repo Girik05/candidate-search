@@ -36,11 +36,23 @@ public class CandidateSearchQuery : IValidatableObject
             .Distinct()
             .ToList();
 
+    // ---------- Tasks 6-7: date ranges (yyyy-MM-dd, UTC days, both ends inclusive) ----------
+    public DateOnly? CreatedFrom { get; set; }
+    public DateOnly? CreatedTo { get; set; }
+    public DateOnly? LastLoginFrom { get; set; }
+    public DateOnly? LastLoginTo { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (MinAge > MaxAge)
             yield return new ValidationResult("minAge cannot be greater than maxAge.",
                                               [nameof(MinAge), nameof(MaxAge)]);
+        if (CreatedFrom > CreatedTo)
+            yield return new ValidationResult("createdFrom cannot be after createdTo.",
+                                              [nameof(CreatedFrom), nameof(CreatedTo)]);
+        if (LastLoginFrom > LastLoginTo)
+            yield return new ValidationResult("lastLoginFrom cannot be after lastLoginTo.",
+                                              [nameof(LastLoginFrom), nameof(LastLoginTo)]);
     }
 }
 

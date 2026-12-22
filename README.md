@@ -119,6 +119,8 @@ filter is applied only when its parameter is supplied.
 | `gender` | exact match |
 | `location` | exact match |
 | `education` | comma-separated multi-select, e.g. `B.Tech,MBA` |
+| `createdFrom`, `createdTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to |
+| `lastLoginFrom`, `lastLoginTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to; **never matches a NULL `last_login_at`** |
 
 **Everything runs in PostgreSQL.** The action builds one `IQueryable`, every
 filter adds a `Where` to it, and it is materialised once at the end. There is
@@ -169,6 +171,20 @@ one query per value, a chain of ORs, or an in-memory filter.
   parameter per value gives a plain `IN` with no null arm. The cost is that
   each list length gets its own cached plan, which is fine for a handful of
   values.
+
+**Date ranges are inclusive, by calendar day, in UTC.** `createdTo=2026-09-22`
+includes everything on the 22nd, up to `23:59:59.999…`. The upper bound is
+`created_at < 2026-09-23T00:00:00Z` (the start of the next day), not
+midnight of the 22nd, which would drop the whole day. `lastLoginFrom` /
+`lastLoginTo` follow the same rule. The dates are interpreted as UTC days;
+a client in another timezone should convert before calling.
+
+**A NULL `last_login_at` never matches a last-login filter.** A candidate who
+has never logged in is excluded whenever `lastLoginFrom` or `lastLoginTo` is
+supplied, as the brief instructs. This is explicit in the code and the SQL
+(`last_login_at IS NOT NULL`), rather than left to how SQL compares NULLs.
+Without a last-login filter, those candidates are returned as normal, with
+`lastLoginAt: null`.
 
 ## Assumptions (Tasks 1-2)
 

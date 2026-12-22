@@ -80,6 +80,57 @@ public static class CandidateSearchFilters
     }
 
     /// <summary>
+    /// created_at range, both ends inclusive by calendar day (UTC):
+    /// <c>created_at &gt;= start of `from`</c> and <c>created_at &lt; start of the
+    /// day AFTER `to`</c>. Comparing against midnight of `to` itself would drop
+    /// everything that happened during that day.
+    /// </summary>
+    public static IQueryable<Candidate> WhereCreatedBetween(
+        this IQueryable<Candidate> q, DateOnly? from, DateOnly? to)
+    {
+        if (from is DateOnly f)
+        {
+            var start = StartOfDayUtc(f);
+            q = q.Where(c => c.CreatedAt >= start);
+        }
+        if (EndExclusiveUtc(to) is DateTime end)
+            q = q.Where(c => c.CreatedAt < end);
+        return q;
+    }
+
+    /// <summary>
+    /// last_login_at range, same inclusive-day rule as created_at.
+    /// A candidate who has NEVER logged in (last_login_at IS NULL) never matches
+    /// a last-login filter — that is the brief's rule, and it is stated
+    /// explicitly here (IS NOT NULL) rather than left to SQL's NULL comparison
+    /// semantics.
+    /// </summary>
+    public static IQueryable<Candidate> WhereLastLoginBetween(
+        this IQueryable<Candidate> q, DateOnly? from, DateOnly? to)
+    {
+        if (from is null && to is null) return q;
+
+        q = q.Where(c => c.LastLoginAt != null);
+
+        if (from is DateOnly f)
+        {
+            var start = StartOfDayUtc(f);
+            q = q.Where(c => c.LastLoginAt >= start);
+        }
+        if (EndExclusiveUtc(to) is DateTime end)
+            q = q.Where(c => c.LastLoginAt < end);
+        return q;
+    }
+
+    // timestamptz parameters must be DateTimeKind.Utc for Npgsql.
+    private static DateTime StartOfDayUtc(DateOnly d) => d.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+    // Start of the day after `to`. DateOnly.MaxValue has no next day; treating it
+    // as "no upper bound" is exactly what it means, and avoids an overflow (500).
+    private static DateTime? EndExclusiveUtc(DateOnly? to) =>
+        to is DateOnly t && t < DateOnly.MaxValue ? StartOfDayUtc(t.AddDays(1)) : null;
+
+    /// <summary>
     /// Age on <paramref name="today"/>, for the response projection ONLY — never
     /// used in a WHERE. EF Core evaluates it on the already-fetched
     /// date_of_birth of the rows in the page; it filters nothing.
