@@ -417,3 +417,74 @@ because "unique email" changes meaning. Doing it now costs 4 bytes per row
 and one leading index column. When tenancy becomes real, the hardcoded `1` is
 replaced by tenant resolution, and a global query filter (or PostgreSQL
 row-level security) makes the scoping impossible to forget.
+
+### 6. Known limitations of the search (current behaviour, kept deliberately)
+
+**`COUNT(*)` on every request is the main cost at scale.** Each search runs
+an exact `COUNT(*)` over the filtered set before fetching the page. With
+selective filters an index serves that cheaply. With broad or no filters
+across millions of rows, PostgreSQL still has to visit every matching row,
+and that count will dominate response time. `OFFSET` has the same problem
+on deep pages: page 50,000 makes PostgreSQL produce and discard 999,980
+rows first. The standard fixes are:
+
+- **keyset (cursor) pagination**: `WHERE (created_at, id) < (@lastCreatedAt, @lastId) ORDER BY created_at DESC, id LIMIT 20`.
+  The sort is already `… , id`, so the tiebreaker it needs is in place.
+  Cost per page stays constant however deep you go.
+- **estimated counts**: `pg_class.reltuples` for unfiltered totals, or
+  `EXPLAIN`'s row estimate. Alternatively, count exactly only up to a cap
+  ("10,000+").
+
+Task 13 will measure this on the large dataset before either is adopted.
+
+**`totalCount` and `items` are not read in one transaction.** They are two
+separate statements, so an insert or delete committed between them can
+leave `totalCount` one row out from what the pages contain. That is
+acceptable for a search screen:
+
+- the numbers are only ever briefly out of step, and the next request
+  corrects them;
+- nothing downstream relies on the two matching exactly;
+- making them consistent would mean wrapping every search in a
+  `REPEATABLE READ` transaction: two extra round trips and a held snapshot
+  on the hottest endpoint, all for a cosmetic guarantee;
+- at scale the count is likely to become an estimate anyway (see above).
+
+**Education values cannot contain commas.** The multi-select is one
+comma-separated query parameter, so a comma always separates two values.
+That is a property of the parameter format, and the controlled vocabulary
+contains no commas. If a value ever needs one, the fix is the repeated
+parameter form (`?education=A&education=B`), not escaping.
+
+**All date handling is UTC.** This covers "today" for age calculations
+(minAge/maxAge boundaries and the `age` in the response) and the
+inclusive day boundaries of `createdFrom/To` and `lastLoginFrom/To`.
+Concretely, a recruiter in IST (UTC+5:30) searching at 01:00 local time on
+the 23rd is still on the **22nd** in UTC. So:
+
+- `createdTo=<their today>` covers a UTC day that ended 5½ hours before
+  their local midnight;
+- a candidate whose birthday is "today" for them doesn't count as a year
+  older until 05:30 local time.
+
+A production system would take the client's timezone, sent per request,
+or a tenant-level timezone setting. It would compute "today" and the day
+boundaries in that zone, then convert to UTC instant ranges for the query.
+
+**Why the education filter uses `EF.MultipleParameters` rather than
+`= ANY(@arr)`.** The brief accepts "the EF Core Contains-over-a-list
+equivalent", so Npgsql's default translation of `list.Contains(column)`,
+`education = ANY(@arr)`, would have been compliant. I didn't stay with it
+because, for a nullable column, Npgsql emits:
+
+```sql
+education = ANY(@arr) OR (education IS NULL AND array_position(@arr, NULL) IS NOT NULL)
+```
+
+The extra NULL `OR` arm gets in the way of `ix_candidates_tenant_education`.
+`EF.MultipleParameters` expands the list into one parameter per value,
+each known to be non-null, which gives a plain
+`education IN (@educations1, @educations2, …)` with no OR arm. The cost:
+each distinct list length is a different SQL text, so it gets its own
+cached plan (`IN` with 1, 2, 3 … values). For a multi-select of a handful
+of education levels, that is a small, bounded number of plans.
