@@ -42,8 +42,32 @@ public class CandidateSearchQuery : IValidatableObject
     public DateOnly? LastLoginFrom { get; set; }
     public DateOnly? LastLoginTo { get; set; }
 
+    // ---------- Tasks 9-10: pagination and sorting ----------
+    /// <summary>1-based. Out-of-range values are rejected, never clamped.</summary>
+    [Range(1, int.MaxValue)] public int Page { get; set; } = 1;
+
+    /// <summary>1..100. Above 100 is a 400, not silently clamped.</summary>
+    [Range(1, 100)] public int PageSize { get; set; } = 20;
+
+    /// <summary>createdAt | lastLoginAt | age (case-insensitive). Default createdAt.</summary>
+    public string? SortBy { get; set; }
+
+    /// <summary>asc | desc (case-insensitive). Default desc.</summary>
+    public string? SortOrder { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        // Same whitelist the query uses, so "valid" and "sortable" cannot drift.
+        if (CandidateSort.ParseField(SortBy) is null)
+            yield return new ValidationResult(
+                $"sortBy must be one of: {string.Join(", ", CandidateSort.AllowedFields)}.", [nameof(SortBy)]);
+        if (CandidateSort.ParseDescending(SortOrder) is null)
+            yield return new ValidationResult("sortOrder must be 'asc' or 'desc'.", [nameof(SortOrder)]);
+
+        // OFFSET is (page - 1) * pageSize; a huge page would overflow int into a 500.
+        if ((long)(Page - 1) * PageSize > int.MaxValue)
+            yield return new ValidationResult("page is too large for this pageSize.", [nameof(Page)]);
+
         if (MinAge > MaxAge)
             yield return new ValidationResult("minAge cannot be greater than maxAge.",
                                               [nameof(MinAge), nameof(MaxAge)]);
@@ -55,6 +79,13 @@ public class CandidateSearchQuery : IValidatableObject
                                               [nameof(LastLoginFrom), nameof(LastLoginTo)]);
     }
 }
+
+/// <summary>Search response. Shape fixed by the brief.</summary>
+public record CandidateSearchResponse(
+    int Page,
+    int PageSize,
+    int TotalCount,
+    IReadOnlyList<CandidateSearchItem> Items);
 
 /// <summary>One search result. Shape fixed by the brief.</summary>
 public record CandidateSearchItem(

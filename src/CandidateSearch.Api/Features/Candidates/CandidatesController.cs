@@ -60,10 +60,11 @@ public class CandidatesController : ControllerBase
     /// <summary>
     /// Candidate search. Everything runs in PostgreSQL: one IQueryable is built,
     /// every filter composes onto it, and it is materialised once at the end.
-    /// No ToList/AsEnumerable before the final projection.
+    /// No ToList/AsEnumerable before the final projection. Exactly two SQL
+    /// statements per request: the COUNT and the page query.
     /// </summary>
     [HttpGet("search")]
-    [ProducesResponseType(typeof(List<CandidateSearchItem>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CandidateSearchResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Search([FromQuery] CandidateSearchQuery q, CancellationToken ct)
@@ -87,9 +88,21 @@ public class CandidatesController : ControllerBase
             .WhereCreatedBetween(q.CreatedFrom, q.CreatedTo)
             .WhereLastLoginBetween(q.LastLoginFrom, q.LastLoginTo);
 
+        // Validated already by CandidateSearchQuery.Validate, so never null here.
+        var sortField  = CandidateSort.ParseField(q.SortBy)!.Value;
+        var descending = CandidateSort.ParseDescending(q.SortOrder)!.Value;
+        var skip       = (q.Page - 1) * q.PageSize;
+
+        // Statement 1: COUNT(*) over the same filtered query, before paging.
+        var totalCount = await query.CountAsync(ct);
+
+        // Statement 2: ORDER BY + LIMIT/OFFSET + projection, materialised once.
         // Projection to the DTO: SQL selects only these columns — never
         // password_hash. Age is computed from the fetched date_of_birth.
         var items = await query
+            .OrderForSearch(sortField, descending)
+            .Skip(skip)
+            .Take(q.PageSize)
             .Select(c => new CandidateSearchItem(
                 c.Id,
                 c.Name,
@@ -100,6 +113,6 @@ public class CandidatesController : ControllerBase
                 c.LastLoginAt))
             .ToListAsync(ct);
 
-        return Ok(items);
+        return Ok(new CandidateSearchResponse(q.Page, q.PageSize, totalCount, items));
     }
 }

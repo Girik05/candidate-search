@@ -121,6 +121,21 @@ filter is applied only when its parameter is supplied.
 | `education` | comma-separated multi-select, e.g. `B.Tech,MBA` |
 | `createdFrom`, `createdTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to |
 | `lastLoginFrom`, `lastLoginTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to; **never matches a NULL `last_login_at`** |
+| `page` | default `1`, must be ≥ 1 |
+| `pageSize` | default `20`, must be 1–100. Above 100 is a `400`, not silently clamped |
+| `sortBy` | `createdAt` \| `lastLoginAt` \| `age`, case-insensitive; default `createdAt`; anything else is a `400` |
+| `sortOrder` | `asc` \| `desc`, case-insensitive; default `desc` |
+
+Response:
+
+```json
+{ "page": 1, "pageSize": 20, "totalCount": 14,
+  "items": [ { "id": 2, "name": "Asha", "age": 25, "education": "B.Tech",
+               "location": "Kochi", "createdAt": "…", "lastLoginAt": "…" } ] }
+```
+
+Invalid paging or sort input, a reversed range, or a malformed date returns
+`400` ValidationProblemDetails before any SQL runs.
 
 **Everything runs in PostgreSQL.** The action builds one `IQueryable`, every
 filter adds a `Where` to it, and it is materialised once at the end. There is
@@ -185,6 +200,63 @@ supplied, as the brief instructs. This is explicit in the code and the SQL
 (`last_login_at IS NOT NULL`), rather than left to how SQL compares NULLs.
 Without a last-login filter, those candidates are returned as normal, with
 `lastLoginAt: null`.
+
+**Pagination happens in the database.** `COUNT(*)` runs on the filtered query
+before paging, then `ORDER BY … LIMIT @pageSize OFFSET (page-1)*pageSize`
+fetches only the requested page. That is exactly **two SQL statements per
+request**. A `page` past the end returns `items: []` with the true
+`totalCount`.
+
+**Sorting is a whitelist.** `sortBy` / `sortOrder` are matched against fixed
+literals in one `switch`, and each case maps to a typed `OrderBy`. The
+parameter is never put into SQL or into a dynamic LINQ string, and the
+validator uses the same whitelist, so an unknown value is a `400`, not a
+silent fallback.
+
+- **Every sort ends with `ThenBy(id)`.** When values tie (same `created_at`,
+  same birthday), the order is still fixed, so a row can't repeat or go
+  missing between pages.
+- **`age` sorts by `date_of_birth` in the opposite direction.** Ascending
+  age (youngest first) is `date_of_birth DESC`. Descending age (oldest
+  first) is `date_of_birth ASC`.
+- **NULLs sort last** for `lastLoginAt` and `age`, in both directions
+  (`ORDER BY col IS NULL, col …`). PostgreSQL's default puts NULLs first on
+  `DESC`, which would open "most recently active" with everyone who never
+  logged in. The cost is that the leading `IS NULL` key stops the plain
+  `(tenant_id, last_login_at)` / `(tenant_id, date_of_birth)` indexes from
+  supplying the order. If Task 13 shows it matters, an expression index on
+  `(tenant_id, (last_login_at IS NULL), last_login_at DESC)` matches that
+  `ORDER BY` exactly. The default sort (`created_at`, which is `NOT NULL`)
+  has no such key and is index-friendly.
+
+**Proof it runs in PostgreSQL.** Development enables EF Core's
+sensitive-data logging. This is the SQL for a single request with every
+filter set:
+
+`GET /api/candidates/search?minAge=20&maxAge=40&gender=Female&location=Kochi&education=B.Tech,MBA&createdFrom=2026-01-01&createdTo=2026-12-31&lastLoginFrom=2026-01-01&lastLoginTo=2026-12-31&sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=10`
+
+It produced exactly two statements (parameter values from the log:
+`@bornOnOrBefore='2006-12-22'`, `@bornAfter='1985-12-22'`,
+`@educations1='B.Tech'`, `@educations2='MBA'`, `@p12=10`, `@p=0`):
+
+```sql
+-- 1) total count
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND c.location = @l AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+
+-- 2) the page
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND c.location = @l AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id
+LIMIT @p12 OFFSET @p
+```
+
+Every filter is in the `WHERE`, education is one `IN`, the caller is
+excluded by `c.id <> @callerId`, and the `SELECT` lists only the response
+columns (`date_of_birth` is fetched so `age` can be computed for the page's
+rows; `password_hash` is never selected).
 
 ## Assumptions (Tasks 1-2)
 
