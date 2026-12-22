@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using CandidateSearch.Api.Common;
+using CandidateSearch.Api.Domain;
 
 namespace CandidateSearch.Api.Features.Candidates;
 
@@ -15,24 +17,34 @@ public class CandidateSearchQuery : IValidatableObject
     [Range(0, 150)] public int? MinAge { get; set; }
     [Range(0, 150)] public int? MaxAge { get; set; }
 
-    [MaxLength(32)]  public string? Gender { get; set; }
+    /// <summary>Controlled vocabulary, any casing (<c>female</c> matches <c>Female</c>).</summary>
+    [MaxLength(32), InVocabulary(Vocabulary.Gender)] public string? Gender { get; set; }
+
+    /// <summary>Free text, matched case-insensitively.</summary>
     [MaxLength(128)] public string? Location { get; set; }
 
     // ---------- Task 5: education multi-select ----------
-    /// <summary>Comma-separated, e.g. <c>B.Tech,MBA</c>. See <see cref="EducationValues"/>.</summary>
+    /// <summary>Comma-separated, any casing, e.g. <c>b.tech,MBA</c>. See <see cref="EducationValues"/>.</summary>
     [MaxLength(1000)] public string? Education { get; set; }
 
+    /// <summary>The raw entries: split on commas, trimmed, empty entries dropped.</summary>
+    private IEnumerable<string> EducationEntries() =>
+        (Education ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
     /// <summary>
-    /// Parsed education list: split on commas, each entry trimmed, empty entries
-    /// dropped, duplicates removed. A parameter that is present but parses to
-    /// zero values (<c>education=</c>, <c>education=,,</c>) means NO education
-    /// filter — not "match nothing". That keeps "parameter supplied but empty"
-    /// identical to "parameter omitted", which is what a cleared multi-select in
-    /// a UI sends.
+    /// Parsed education list in CANONICAL casing, duplicates removed (so
+    /// <c>b.tech,B.Tech</c> is one value). Stored values are canonical too, so
+    /// the SQL can stay an exact-match IN. A parameter that is present but
+    /// parses to zero values (<c>education=</c>, <c>education=,,</c>) means NO
+    /// education filter — not "match nothing". That keeps "parameter supplied
+    /// but empty" identical to "parameter omitted", which is what a cleared
+    /// multi-select in a UI sends. Unknown values never reach here: Validate
+    /// rejects them with a 400.
     /// </summary>
     public List<string> EducationValues() =>
-        (Education ?? "")
-            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        EducationEntries()
+            .Select(CandidateVocabulary.CanonicalEducation)
+            .OfType<string>()
             .Distinct()
             .ToList();
 
@@ -67,6 +79,13 @@ public class CandidateSearchQuery : IValidatableObject
         // OFFSET is (page - 1) * pageSize; a huge page would overflow int into a 500.
         if ((long)(Page - 1) * PageSize > int.MaxValue)
             yield return new ValidationResult("page is too large for this pageSize.", [nameof(Page)]);
+
+        var unknown = EducationEntries().Where(e => CandidateVocabulary.CanonicalEducation(e) is null).ToList();
+        if (unknown.Count > 0)
+            yield return new ValidationResult(
+                $"Unrecognised education value(s): {string.Join(", ", unknown)}. " +
+                $"Allowed (any casing): {string.Join(", ", CandidateVocabulary.Educations)}.",
+                [nameof(Education)]);
 
         if (MinAge > MaxAge)
             yield return new ValidationResult("minAge cannot be greater than maxAge.",

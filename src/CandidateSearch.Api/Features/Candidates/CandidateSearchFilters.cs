@@ -1,3 +1,4 @@
+using CandidateSearch.Api.Data;
 using CandidateSearch.Api.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,20 +41,31 @@ public static class CandidateSearchFilters
         return q;
     }
 
-    /// <summary>Exact match (see README: case-sensitive, by design for index use).</summary>
+    /// <summary>
+    /// Gender is a controlled vocabulary stored in canonical casing, so the input
+    /// is canonicalised in C# (<c>female</c> → <c>Female</c>) and matched EXACTLY:
+    /// case-insensitive for the caller, plain equality for the index.
+    /// </summary>
     public static IQueryable<Candidate> WhereGender(this IQueryable<Candidate> q, string? gender)
     {
-        if (string.IsNullOrWhiteSpace(gender)) return q;
-        var g = gender.Trim();
+        var g = CandidateVocabulary.CanonicalGender(gender);
+        if (g is null) return q;              // blank; unknown values were already a 400
         return q.Where(c => c.Gender == g);
     }
 
-    /// <summary>Exact match (see README: case-sensitive, by design for index use).</summary>
+    /// <summary>
+    /// Location is free text, so it cannot be canonicalised on write. Matched as
+    /// <c>lower(location) = lower(@param)</c>, which is served by the functional
+    /// index ix_candidates_tenant_location_lower (tenant_id, lower(location)).
+    /// Both sides are lowered by PostgreSQL, so the comparison uses one
+    /// definition of "lowercase" — not .NET's on one side and PostgreSQL's on
+    /// the other.
+    /// </summary>
     public static IQueryable<Candidate> WhereLocation(this IQueryable<Candidate> q, string? location)
     {
         if (string.IsNullOrWhiteSpace(location)) return q;
         var l = location.Trim();
-        return q.Where(c => c.Location == l);
+        return q.Where(c => PgFunctions.Lower(c.Location!) == PgFunctions.Lower(l));
     }
 
     /// <summary>

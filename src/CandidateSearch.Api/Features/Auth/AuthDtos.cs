@@ -18,9 +18,9 @@ public record RegisterRequest
 
     [MaxLength(200)]  public string? Name { get; init; }
     public DateOnly? DateOfBirth { get; init; }
-    [MaxLength(32)]   public string? Gender { get; init; }
-    [MaxLength(128)]  public string? Location { get; init; }
-    [MaxLength(64)]   public string? Education { get; init; }
+    [MaxLength(32), InVocabulary(Vocabulary.Gender)]    public string? Gender { get; init; }
+    [MaxLength(128)]                                    public string? Location { get; init; }
+    [MaxLength(64), InVocabulary(Vocabulary.Education)] public string? Education { get; init; }
 }
 
 public record LoginRequest

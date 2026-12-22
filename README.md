@@ -116,9 +116,9 @@ filter is applied only when its parameter is supplied.
 | Parameter | Meaning |
 |---|---|
 | `minAge`, `maxAge` | 0–150; `minAge` ≤ `maxAge` |
-| `gender` | exact match |
-| `location` | exact match |
-| `education` | comma-separated multi-select, e.g. `B.Tech,MBA` |
+| `gender` | one of the gender vocabulary, any casing; unknown value → `400` |
+| `location` | free text, case-insensitive |
+| `education` | comma-separated multi-select from the education vocabulary, any casing, e.g. `b.tech,MBA`; unknown value → `400` |
 | `createdFrom`, `createdTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to |
 | `lastLoginFrom`, `lastLoginTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to; **never matches a NULL `last_login_at`** |
 | `page` | default `1`, must be ≥ 1 |
@@ -162,15 +162,36 @@ A candidate with no date of birth never matches an age filter. `age` in the
 response is computed from the fetched `date_of_birth` using the same
 birthday rule.
 
-**`gender` and `location` are exact, case-sensitive matches.** This keeps a
-plain b-tree index usable. `kochi` does not match `Kochi`. If that matters,
-the fix is to normalise case on write, or use a `citext` column, not
-`ILIKE`, which can't use these indexes.
+**Matching ignores case, handled differently for the two kinds of field.**
+
+- **`education` and `gender` are controlled vocabularies.** The lists are in
+  `Domain/CandidateVocabulary.cs`. They are normalised to canonical casing
+  **on write**: registration stores `b.tech` as `B.Tech`, and the
+  `NormaliseVocabularyAndLowerLocationIndex` migration rewrote existing rows.
+  Search accepts any casing, maps it to the canonical form in C#, then
+  matches **exactly**, so the plain `(tenant_id, education)` /
+  `(tenant_id, gender)` indexes and the single `IN` still apply. A value
+  outside the vocabulary is a `400`, both at registration and in search.
+  The migration leaves a stored value that matches no entry (e.g.
+  `B.Sc (Hons)`) unchanged; it can't be searched for until it is corrected.
+- **`location` is free text**, so it can't be canonicalised. It is matched
+  as `lower(location) = lower(@location)`, with both sides lowered by
+  PostgreSQL, and served by a functional index:
+  `ix_candidates_tenant_location_lower ON candidates (tenant_id, lower(location))`.
+  EF Core can't model an expression index, so the migration creates it in
+  raw SQL. `lower()` is mapped as an EF database function
+  (`Data/PgFunctions.cs`). Otherwise EF would compute `@location.ToLower()`
+  in .NET, using the current culture, and send the already-lowered value.
+  `EXPLAIN` on 200k rows confirms the count query does
+  `Index Scan using ix_candidates_tenant_location_lower`.
+  The old `ix_candidates_tenant_location` no longer serves search; it
+  could be dropped.
 
 **Education is one SQL `IN`.** The parameter is split on commas, each value
-is trimmed, empty entries and duplicates are dropped, and the result becomes
-a single `WHERE education IN (@educations1, @educations2, …)`. It is never
-one query per value, a chain of ORs, or an in-memory filter.
+is trimmed and mapped to its canonical casing, empty entries and duplicates
+are dropped, and the result becomes a single
+`WHERE education IN (@educations1, @educations2, …)`. It is never one query
+per value, a chain of ORs, or an in-memory filter.
 
 - **An empty list means no filter.** If `education` is present but parses to
   nothing (`education=`, `education=,,`), it is treated as if it were

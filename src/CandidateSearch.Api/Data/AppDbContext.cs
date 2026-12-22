@@ -11,6 +11,15 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        // lower(text), so case-insensitive location matching lowers BOTH sides in
+        // PostgreSQL and matches the functional index on lower(location).
+        // PropagatesNullability: lower(x) is NULL only when x is NULL. Without it EF
+        // cannot tell, and appends "OR (lower(col) IS NULL AND lower(@p) IS NULL)".
+        b.HasDbFunction(typeof(PgFunctions).GetMethod(nameof(PgFunctions.Lower), [typeof(string)])!)
+         .HasName("lower")
+         .IsBuiltIn()
+         .HasParameter("value").PropagatesNullability();
+
         var c = b.Entity<Candidate>();
 
         c.ToTable("candidates");
@@ -38,6 +47,10 @@ public class AppDbContext : DbContext
         // benchmark is not measuring sequential scans.
         c.HasIndex(x => new { x.TenantId, x.Education }).HasDatabaseName("ix_candidates_tenant_education");
         c.HasIndex(x => new { x.TenantId, x.Location }).HasDatabaseName("ix_candidates_tenant_location");
+        // Search matches location as lower(location) = lower(@param), served by
+        // ix_candidates_tenant_location_lower ON (tenant_id, lower(location)).
+        // EF Core cannot model an expression index, so it is created in raw SQL
+        // by the NormaliseVocabularyAndLowerLocationIndex migration.
         c.HasIndex(x => new { x.TenantId, x.DateOfBirth }).HasDatabaseName("ix_candidates_tenant_dob");
         c.HasIndex(x => new { x.TenantId, x.CreatedAt }).HasDatabaseName("ix_candidates_tenant_created_at");
         c.HasIndex(x => new { x.TenantId, x.LastLoginAt }).HasDatabaseName("ix_candidates_tenant_last_login_at");

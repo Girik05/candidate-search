@@ -54,9 +54,11 @@ public class AuthController : ControllerBase
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password, workFactor: 12),
             Name         = req.Name?.Trim(),
             DateOfBirth  = req.DateOfBirth,
-            Gender       = req.Gender?.Trim(),
+            // Controlled vocabularies are stored in canonical casing (validated
+            // above by [InVocabulary]), so search can match them exactly.
+            Gender       = CandidateVocabulary.CanonicalGender(req.Gender),
             Location     = req.Location?.Trim(),
-            Education    = req.Education?.Trim(),
+            Education    = CandidateVocabulary.CanonicalEducation(req.Education),
             CreatedAt    = DateTime.UtcNow
         };
 
