@@ -1,17 +1,14 @@
 import { useId, type ChangeEvent, type FormEvent } from 'react';
-import {
-  EDUCATION_OPTIONS,
-  GENDER_OPTIONS,
-  MAX_AGE,
-  MIN_AGE,
-  type Education,
-  type SearchFilters,
-} from '../types/search';
+import type { FilterOptionsStatus } from '../hooks/useFilterOptions';
+import { sameValue } from '../lib/searchParams';
+import { MAX_AGE, MIN_AGE, type SearchFilters } from '../types/search';
 
 type TextField = 'minAge' | 'maxAge' | 'location' | 'createdFrom' | 'createdTo' | 'lastLoginFrom' | 'lastLoginTo';
 
 interface FilterPanelProps {
   filters: SearchFilters;
+  /** Education / gender vocabularies from GET /api/candidates/filter-options. */
+  options: FilterOptionsStatus;
   /** Client-side validation problem with the current filters, if any. */
   validationMessage: string | null;
   onChange: (next: SearchFilters) => void;
@@ -19,22 +16,31 @@ interface FilterPanelProps {
   onReset: () => void;
 }
 
-export function FilterPanel({ filters, validationMessage, onChange, onSearch, onReset }: FilterPanelProps) {
+export function FilterPanel({ filters, options, validationMessage, onChange, onSearch, onReset }: FilterPanelProps) {
   const id = useId();
+  const vocab = options.kind === 'ready' ? options.options : null;
 
   const setText = (field: TextField) => (e: ChangeEvent<HTMLInputElement>) =>
     onChange({ ...filters, [field]: e.target.value });
 
-  const setGender = (e: ChangeEvent<HTMLSelectElement>) =>
-    onChange({ ...filters, gender: GENDER_OPTIONS.find((g) => g === e.target.value) ?? '' });
+  const setGender = (e: ChangeEvent<HTMLSelectElement>) => onChange({ ...filters, gender: e.target.value });
 
-  const toggleEducation = (value: Education) =>
+  const isChecked = (value: string) => filters.education.some((e) => sameValue(e, value));
+
+  // The new selection, in the API's display order and canonical casing, so the
+  // same choice always produces the same URL whatever the click order.
+  const toggleEducation = (value: string) => {
+    if (vocab === null) return;
     onChange({
       ...filters,
-      education: filters.education.includes(value)
-        ? filters.education.filter((e) => e !== value)
-        : [...filters.education, value],
+      education: vocab.educations.filter((e) => (e === value ? !isChecked(e) : isChecked(e))),
     });
+  };
+
+  // The dropdown shows the canonical spelling of the current value; a value the
+  // API does not know (e.g. from an edited URL) is shown as such.
+  const genderValue = vocab?.genders.find((g) => sameValue(g, filters.gender)) ?? filters.gender;
+  const genderUnknown = vocab !== null && filters.gender !== '' && !vocab.genders.includes(genderValue);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -71,13 +77,14 @@ export function FilterPanel({ filters, validationMessage, onChange, onSearch, on
       </fieldset>
 
       <label htmlFor={`${id}-gender`}>Gender</label>
-      <select id={`${id}-gender`} value={filters.gender} onChange={setGender}>
-        <option value="">Any</option>
-        {GENDER_OPTIONS.map((g) => (
+      <select id={`${id}-gender`} value={genderValue} onChange={setGender} disabled={vocab === null}>
+        <option value="">{vocab === null ? 'Loading…' : 'Any'}</option>
+        {vocab?.genders.map((g) => (
           <option key={g} value={g}>
             {g}
           </option>
         ))}
+        {genderUnknown && <option value={genderValue}>{genderValue} (not recognised)</option>}
       </select>
 
       <label htmlFor={`${id}-location`}>Location</label>
@@ -91,14 +98,25 @@ export function FilterPanel({ filters, validationMessage, onChange, onSearch, on
 
       <fieldset>
         <legend>Education</legend>
-        <div className="checks">
-          {EDUCATION_OPTIONS.map((e) => (
-            <label key={e} className="check">
-              <input type="checkbox" checked={filters.education.includes(e)} onChange={() => toggleEducation(e)} />
-              {e}
-            </label>
-          ))}
-        </div>
+        {options.kind === 'loading' && <p className="muted small">Loading options…</p>}
+        {options.kind === 'error' && (
+          <p className="field-error" role="alert">
+            Could not load filter options: {options.message}{' '}
+            <button type="button" onClick={options.retry}>
+              Retry
+            </button>
+          </p>
+        )}
+        {vocab !== null && (
+          <div className="checks">
+            {vocab.educations.map((e) => (
+              <label key={e} className="check">
+                <input type="checkbox" checked={isChecked(e)} onChange={() => toggleEducation(e)} />
+                {e}
+              </label>
+            ))}
+          </div>
+        )}
       </fieldset>
 
       <fieldset>

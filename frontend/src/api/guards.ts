@@ -4,6 +4,7 @@ import type {
   AuthResponse,
   CandidateSearchItem,
   CandidateSearchResponse,
+  FilterOptionsResponse,
   ProblemDetails,
 } from '../types/api';
 
@@ -41,6 +42,16 @@ export function isCandidateSearchResponse(v: unknown): v is CandidateSearchRespo
     isNumber(v.totalCount) &&
     Array.isArray(v.items) &&
     v.items.every(isCandidateSearchItem)
+  );
+}
+
+export function isFilterOptionsResponse(v: unknown): v is FilterOptionsResponse {
+  return (
+    isObject(v) &&
+    Array.isArray(v.educations) &&
+    v.educations.every(isString) &&
+    Array.isArray(v.genders) &&
+    v.genders.every(isString)
   );
 }
 

@@ -202,6 +202,14 @@ birthday rule.
   The old `ix_candidates_tenant_location` no longer serves search; it
   could be dropped.
 
+**`GET /api/candidates/filter-options`** (`[Authorize]`, like every candidate
+endpoint) returns `{ "educations": [...], "genders": [...] }` straight from
+`CandidateVocabulary`, in canonical casing and display order. The frontend
+renders its education checkboxes and gender dropdown from it, so the lists
+exist only in the backend. Adding a degree means editing one file. Any
+existing rows with a new casing would need a normalising migration, like
+the first one.
+
 **Education is one SQL `IN`.** The parameter is split on commas, each value
 is trimmed and mapped to its canonical casing, empty entries and duplicates
 are dropped, and the result becomes a single

@@ -72,7 +72,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* minmax(0, 1fr): let the inputs shrink below their intrinsic width (date inputs overflowed otherwise) */
 .filters .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.4rem; align-items: center; }
 .filters .row input { min-width: 0; padding-inline: 0.4rem; }
-.filters .checks { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.filters .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem 0.6rem; }
+.small { font-size: 0.9rem; margin: 0.2rem 0; }
 .filters .check { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 400; }
 .filters .check input { width: auto; }
 .filters .actions { display: flex; gap: 0.5rem; margin-top: 0.9rem; }

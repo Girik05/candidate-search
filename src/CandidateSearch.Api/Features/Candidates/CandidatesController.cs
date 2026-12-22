@@ -1,4 +1,5 @@
 using CandidateSearch.Api.Data;
+using CandidateSearch.Api.Domain;
 using CandidateSearch.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -56,6 +57,17 @@ public class CandidatesController : ControllerBase
 
         return Ok(me);
     }
+
+    /// <summary>
+    /// The education and gender values search accepts, from the backend's own
+    /// vocabulary — the single source of truth for the frontend's filter
+    /// controls. Protected like every action here (class-level [Authorize]).
+    /// </summary>
+    [HttpGet("filter-options")]
+    [ProducesResponseType(typeof(FilterOptionsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult FilterOptions() =>
+        Ok(new FilterOptionsResponse(CandidateVocabulary.Educations, CandidateVocabulary.Genders));
 
     /// <summary>
     /// Candidate search. Everything runs in PostgreSQL: one IQueryable is built,

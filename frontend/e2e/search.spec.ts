@@ -9,9 +9,12 @@ test.describe.configure({ mode: 'serial' });
 let page: Page;
 const pageErrors: string[] = [];
 const searchRequests: Request[] = [];
+const protectedRequests: Request[] = [];
 const abortedSearches: string[] = [];
 
 const isSearch = (url: string) => url.startsWith(`${API_URL}/api/candidates/search`);
+const isProtected = (url: string) => url.startsWith(`${API_URL}/api/candidates/`);
+const isFilterOptions = (url: string) => url.startsWith(`${API_URL}/api/candidates/filter-options`);
 const tableRows = () => page.locator('table.results tbody tr');
 const locationInput = () => page.getByLabel('Location');
 const searchButton = () => page.getByRole('button', { name: 'Search', exact: true });
@@ -50,6 +53,7 @@ test.beforeAll(async ({ browser }) => {
   });
   page.on('request', (r) => {
     if (isSearch(r.url())) searchRequests.push(r);
+    if (isProtected(r.url())) protectedRequests.push(r);
   });
   page.on('requestfailed', (r) => {
     if (isSearch(r.url())) abortedSearches.push(r.url());
@@ -68,9 +72,29 @@ test('login with a wrong password shows the API message, no crash', async () => 
   await expect(page).toHaveURL(/\/login$/);
 });
 
+interface FilterOptionsBody {
+  educations: string[];
+  genders: string[];
+}
+let filterOptions: FilterOptionsBody | null = null;
+
+function isFilterOptionsBody(v: unknown): v is FilterOptionsBody {
+  if (typeof v !== 'object' || v === null || !('educations' in v) || !('genders' in v)) return false;
+  const { educations, genders } = v;
+  return (
+    Array.isArray(educations) &&
+    educations.every((e) => typeof e === 'string') &&
+    Array.isArray(genders) &&
+    genders.every((g) => typeof g === 'string')
+  );
+}
+
 test('login success routes to search and stores the token', async () => {
+  const optionsResponse = page.waitForResponse((r) => isFilterOptions(r.url()) && r.status() === 200);
   await login();
   await expect(page).toHaveURL(/\/search/);
+  const body: unknown = await (await optionsResponse).json();
+  filterOptions = isFilterOptionsBody(body) ? body : null;
   const token = await page.evaluate(() => localStorage.getItem('candidateSearch.token'));
   expect(token?.split('.')).toHaveLength(3); // a JWT
   await settled();
@@ -85,7 +109,28 @@ test('search with no filters loads and shows rows, excluding the caller', async 
 
 test('every protected request sends Authorization: Bearer <token>', async () => {
   expect(searchRequests.length).toBeGreaterThan(0);
-  for (const r of searchRequests) expect(r.headers().authorization).toMatch(/^Bearer ey/);
+  expect(protectedRequests.some((r) => isFilterOptions(r.url()))).toBe(true);
+  for (const r of protectedRequests) expect(r.headers().authorization).toMatch(/^Bearer ey/);
+});
+
+test('education checkboxes and gender dropdown are rendered from the API, not a local copy', async () => {
+  expect(filterOptions).not.toBeNull();
+  const checkboxLabels = await page.locator('.filters .checks label').allTextContents();
+  expect(checkboxLabels).toEqual(filterOptions?.educations);
+  const genderChoices = await page.getByLabel('Gender').locator('option').allTextContents();
+  expect(genderChoices).toEqual(['Any', ...(filterOptions?.genders ?? [])]);
+});
+
+test('an education value outside the old hard-coded five (B.Sc) can be filtered', async () => {
+  await page.getByLabel('B.Sc', { exact: true }).check();
+  await expect(page).toHaveURL(/education=B\.Sc/);
+  await settled();
+  const educations = await column(2);
+  expect(educations.length).toBeGreaterThan(0);
+  for (const e of educations) expect(e).toBe('B.Sc');
+  await page.getByLabel('B.Sc', { exact: true }).uncheck();
+  await expect(page).not.toHaveURL(/education=/);
+  await settled();
 });
 
 test('education checkboxes produce ?education=B.Tech,MBA', async () => {

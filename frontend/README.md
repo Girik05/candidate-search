@@ -78,7 +78,8 @@ of Playwright's Chromium. `E2E_SKIP_SEED=1` skips seeding.
 | `src/api/client.ts` | the one fetch wrapper: base URL, JSON, bearer header, problem+json errors, **the 401 interceptor** |
 | `src/hooks/useCandidateSearch.ts` | search request with explicit loading/success/error status and the stale-response guard |
 | `src/components/UnauthorizedRedirect.tsx` | connects the 401 interceptor to the router, once |
-| `src/api/auth.ts`, `src/api/candidates.ts` | typed login and search calls |
+| `src/api/auth.ts`, `src/api/candidates.ts` | typed login, search and filter-options calls |
+| `src/hooks/useFilterOptions.ts` | loads the education/gender vocabularies from `GET /api/candidates/filter-options` |
 | `src/api/guards.ts` | runtime checks that narrow JSON from `unknown` to the DTO types |
 | `src/types/` | TypeScript mirrors of the API DTOs, plus search-form types |
 | `src/lib/searchParams.ts` | form ⇄ params ⇄ query string (API request and browser URL) |
@@ -110,7 +111,11 @@ of Playwright's Chromium. `E2E_SKIP_SEED=1` skips seeding.
   overwrite a newer one.
 
 The browser URL is the source of truth for the applied search, so a search
-can be shared and survives a refresh. The education checkboxes serialise to
-a single comma-separated parameter, `education=B.Tech,MBA`, using the
-canonical casing the API stores. Dates in the table are shown in UTC,
+can be shared and survives a refresh. The education checkboxes and the gender dropdown are rendered from
+`GET /api/candidates/filter-options`. The frontend holds no copy of either
+list. A selection serialises to a single comma-separated parameter,
+`education=B.Tech,MBA`, in the API's canonical casing and display order.
+Education and gender values typed into the URL are passed through
+unchanged; the API, which owns the vocabulary, rejects unknown ones with a
+400, and the screen shows that message. Dates in the table are shown in UTC,
 matching the API's UTC-day date filters.

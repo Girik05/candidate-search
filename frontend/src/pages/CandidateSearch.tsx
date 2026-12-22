@@ -6,6 +6,7 @@ import { FilterPanel } from '../components/FilterPanel';
 import { Pagination } from '../components/Pagination';
 import { ResultsTable, type TableBody } from '../components/ResultsTable';
 import { useCandidateSearch } from '../hooks/useCandidateSearch';
+import { useFilterOptions } from '../hooks/useFilterOptions';
 import {
   filtersFromParams,
   filtersKey,
@@ -38,6 +39,7 @@ export default function CandidateSearch() {
   const draftError = validateFilters(draft);
   const [refreshCount, setRefreshCount] = useState(0);
   const status = useCandidateSearch(applied, refreshCount);
+  const filterOptions = useFilterOptions();
 
   const go = useCallback(
     (params: CandidateSearchParams, replace = false) => {
@@ -135,6 +137,7 @@ export default function CandidateSearch() {
         <aside>
           <FilterPanel
             filters={draft}
+            options={filterOptions}
             validationMessage={draftError}
             onChange={setDraft}
             onSearch={handleSearch}

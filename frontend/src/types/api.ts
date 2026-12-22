@@ -61,6 +61,14 @@ export interface CandidateSearchResponse {
   items: CandidateSearchItem[];
 }
 
+/** Features/Candidates/FilterOptionsResponse.cs — FilterOptionsResponse(IReadOnlyList<string> Educations, IReadOnlyList<string> Genders) */
+export interface FilterOptionsResponse {
+  /** Canonical education values, in display order. */
+  educations: string[];
+  /** Canonical gender values, in display order. */
+  genders: string[];
+}
+
 /**
  * RFC 9457 problem details, as the API returns them: ProblemDetails (with the
  * traceId the API adds) or ValidationProblemDetails (with errors).

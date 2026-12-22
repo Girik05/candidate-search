@@ -1,15 +1,6 @@
 // Conversions between the filter form, CandidateSearchParams and query strings.
 import type { CandidateSearchParams, SortBy, SortOrder } from '../types/api';
-import {
-  DEFAULT_PAGE_SIZE,
-  EDUCATION_OPTIONS,
-  GENDER_OPTIONS,
-  MAX_AGE,
-  MIN_AGE,
-  PAGE_SIZE_OPTIONS,
-  type Education,
-  type SearchFilters,
-} from '../types/search';
+import { DEFAULT_PAGE_SIZE, MAX_AGE, MIN_AGE, PAGE_SIZE_OPTIONS, type SearchFilters } from '../types/search';
 
 const SORT_BY: readonly SortBy[] = ['createdAt', 'lastLoginAt', 'age'];
 const SORT_ORDER: readonly SortOrder[] = ['asc', 'desc'];
@@ -54,9 +45,12 @@ export function toQueryString(p: CandidateSearchParams, options: { omitDefaults?
 }
 
 /**
- * Reads search params from the browser URL. The URL is user-editable, so
- * anything invalid is dropped rather than sent to the API: unknown education
- * or gender values, non-integer ages, malformed dates, unsupported page sizes.
+ * Reads search params from the browser URL.
+ *
+ * education and gender are passed through as typed: their vocabulary lives
+ * on the API, which canonicalises any casing and answers an unknown value
+ * with a 400 that the search screen shows — the frontend has no copy of the
+ * lists to check against.
  */
 export function parseSearchParams(sp: URLSearchParams): CandidateSearchParams {
   const text = (key: string): string | undefined => {
@@ -74,15 +68,13 @@ export function parseSearchParams(sp: URLSearchParams): CandidateSearchParams {
     return v !== undefined && ISO_DATE.test(v) ? v : undefined;
   };
 
-  const education = uniqueInOptionOrder(
-    (text('education') ?? '').split(',').map((e) => canonical(EDUCATION_OPTIONS, e)),
-  );
+  const education = uniqueIgnoringCase((text('education') ?? '').split(','));
   const pageSize = int('pageSize', 1, 100);
 
   return {
     minAge: int('minAge', MIN_AGE, MAX_AGE),
     maxAge: int('maxAge', MIN_AGE, MAX_AGE),
-    gender: canonical(GENDER_OPTIONS, text('gender')),
+    gender: text('gender'),
     location: text('location'),
     education: education.length > 0 ? education : undefined,
     createdFrom: date('createdFrom'),
@@ -101,9 +93,9 @@ export function filtersFromParams(p: CandidateSearchParams): SearchFilters {
   return {
     minAge: p.minAge?.toString() ?? '',
     maxAge: p.maxAge?.toString() ?? '',
-    gender: canonical(GENDER_OPTIONS, p.gender) ?? '',
+    gender: p.gender ?? '',
     location: p.location ?? '',
-    education: uniqueInOptionOrder((p.education ?? []).map((e) => canonical(EDUCATION_OPTIONS, e))),
+    education: p.education ?? [],
     createdFrom: p.createdFrom ?? '',
     createdTo: p.createdTo ?? '',
     lastLoginFrom: p.lastLoginFrom ?? '',
@@ -119,8 +111,7 @@ export function paramsFromFilters(f: SearchFilters): CandidateSearchParams {
     maxAge: toInt(f.maxAge),
     gender: f.gender === '' ? undefined : f.gender,
     location: location === '' ? undefined : location,
-    // Option order, not click order, so the same selection is always the same URL.
-    education: f.education.length > 0 ? uniqueInOptionOrder(f.education) : undefined,
+    education: f.education.length > 0 ? f.education : undefined,
     createdFrom: f.createdFrom === '' ? undefined : f.createdFrom,
     createdTo: f.createdTo === '' ? undefined : f.createdTo,
     lastLoginFrom: f.lastLoginFrom === '' ? undefined : f.lastLoginFrom,
@@ -157,19 +148,23 @@ export function validateFilters(f: SearchFilters): string | null {
   return null;
 }
 
+/** Case-insensitive match of a vocabulary value (the API's matching rule). */
+export function sameValue(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
 function toInt(value: string): number | undefined {
   if (value.trim() === '') return undefined;
   const n = Number(value);
   return Number.isInteger(n) ? n : undefined;
 }
 
-/** Case-insensitive lookup into a vocabulary; returns the canonical casing. */
-function canonical<T extends string>(options: readonly T[], value: string | undefined): T | undefined {
-  if (value === undefined) return undefined;
-  const v = value.trim().toLowerCase();
-  return options.find((o) => o.toLowerCase() === v);
-}
-
-function uniqueInOptionOrder(values: readonly (Education | undefined)[]): Education[] {
-  return EDUCATION_OPTIONS.filter((e) => values.includes(e));
+/** Trimmed, empty entries dropped, case-insensitive duplicates removed (first spelling kept). */
+function uniqueIgnoringCase(values: readonly string[]): string[] {
+  const result: string[] = [];
+  for (const raw of values) {
+    const v = raw.trim();
+    if (v !== '' && !result.some((r) => sameValue(r, v))) result.push(v);
+  }
+  return result;
 }
