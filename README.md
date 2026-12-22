@@ -125,3 +125,103 @@ With the default `ClockSkew` it would still have worked for five more minutes.
   endpoint is protected by default instead of by someone remembering.
 - **The brief has no Task 8.** It goes 7 → 9. Nothing has been assumed about
   what was intended.
+
+## Technical decisions & trade-offs
+
+### 1. `409 Conflict` on duplicate registration vs. the login timing protection
+
+Login is built so it does not reveal which emails have accounts: an unknown
+email is verified against a dummy BCrypt hash of the same cost (work factor
+12). The wrong-password and unknown-email cases return the same body and take
+the same time (both measured at roughly 0.45–0.53 s).
+
+`/register` undoes some of that. The brief requires a `409` for an email that
+is already registered, so anyone can find out whether an address has an
+account by trying to register it. The 409 is also faster than a 201, because
+it returns before hashing, but that adds nothing, since the status code
+already gives the answer away.
+
+I kept the 409 because the spec requires it, and I chose not to quietly
+deviate from it. The usual alternative is to return the same `202 Accepted`
+for every registration and email the person ("you already have an account"
+or "confirm your address"). That needs an email-verification flow the brief
+doesn't include. Mitigations that are compatible with a 409:
+
+- rate-limit `/register` and `/login` per IP and per email, so checking
+  addresses in bulk is slow;
+- alert on high 409 rates.
+
+### 2. `ClockSkew = TimeSpan.Zero` and the `nbf` risk across servers
+
+The JWT bearer default `ClockSkew` is 5 minutes, which means an "expired"
+token keeps working for up to five more minutes. Setting it to zero makes
+`expiresIn` mean exactly what it says. The expiry test (5 s token, call after
+6 s → `401` + `x-token-expired: true`) only passes because of this.
+
+The cost: `ClockSkew` applies to **both** `exp` and `nbf` (not-before), and
+tokens are issued with `nbf = now`. On a single host the same clock issues
+and validates tokens, so this is correct. With several hosts behind a load
+balancer, if host B's clock is even slightly behind host A's, a token A just
+issued can be rejected by B as "not yet valid". The result is occasional
+401s right after login.
+
+If this is scaled out, the options are, in order of preference:
+
+1. keep hosts NTP-synchronised (real drift is milliseconds);
+2. stop setting `nbf` on issuance (nothing here needs a future-dated token);
+3. use a custom `LifetimeValidator` that allows a little skew on `nbf` but
+   none on `exp`. `ClockSkew` alone can't treat the two differently.
+
+### 3. One `candidates` table is both the login account and the profile
+
+Every registered user is a candidate, and every candidate can log in, so one
+row per person is the simplest model that fits. The payoff is in the search
+path. Excluding yourself from your own results (Task 3) is
+`WHERE id <> @me` on the table being searched, with no join to a `users`
+table on the hottest query in the system.
+
+The costs, which I accept:
+
+- **Credentials live next to profile data.** `password_hash` must never be
+  returned by accident, so every read projects explicit columns (see
+  `/api/candidates/me`) instead of returning the entity.
+- **Wider rows.** The hash (~60 bytes) adds width to every row a search
+  scans at the 10M-row scale.
+- **Non-candidate users** (recruiters, admins) would need a separate
+  table or role later. Nothing in Tasks 1-2 calls for one.
+
+### 4. `date_of_birth` is stored, not `age`
+
+Age changes every day, so a stored age starts going stale the day after it
+is written. It can't be a generated column either: PostgreSQL requires
+generated columns to be immutable, and age depends on `current_date`.
+
+Storing the date means the `minAge` / `maxAge` filters become a range on
+`date_of_birth`, which can use an index:
+
+- `minAge = N` → `date_of_birth <= today - N years`
+- `maxAge = M` → `date_of_birth >  today - (M + 1) years`
+
+That range is served by `ix_candidates_tenant_dob (tenant_id, date_of_birth)`.
+Computing `age(date_of_birth)` in the `WHERE` clause instead would force a
+scan of every row. The trade-off is privacy: a full date of birth is more
+sensitive than an age, so it is only ever returned to its owner.
+
+### 5. `tenant_id` from day one
+
+Multi-tenancy is a later task (Task 14), but the column exists now:
+
+- `tenant_id integer NOT NULL` on `candidates`;
+- it is the leading column of every index;
+- email uniqueness is per tenant: `ux_candidates_tenant_email (tenant_id, email)`.
+
+Until then the tenant is hardcoded to `1` in exactly one place
+(`AuthController.CurrentTenantId`). It is written into the JWT as a
+`tenant_id` claim, and `/me` already filters on the claim.
+
+Adding it later would mean adding a column to a table with millions of rows,
+backfilling it, and rebuilding every index, including the unique constraint,
+because "unique email" changes meaning. Doing it now costs 4 bytes per row
+and one leading index column. When tenancy becomes real, the hardcoded `1` is
+replaced by tenant resolution, and a global query filter (or PostgreSQL
+row-level security) makes the scoping impossible to forget.
