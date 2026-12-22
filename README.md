@@ -108,6 +108,47 @@ Expiry: set `Jwt:ExpiresInSeconds` to `5`, log in, wait six seconds, call
 `/api/candidates/me`. Expect 401 and an `x-token-expired: true` header.
 With the default `ClockSkew` it would still have worked for five more minutes.
 
+## 7. Candidate search — `GET /api/candidates/search` (Tasks 3-10)
+
+Requires a bearer token (no token → `401`). Every parameter is optional and a
+filter is applied only when its parameter is supplied.
+
+| Parameter | Meaning |
+|---|---|
+| `minAge`, `maxAge` | 0–150; `minAge` ≤ `maxAge` |
+| `gender` | exact match |
+| `location` | exact match |
+
+**Everything runs in PostgreSQL.** The action builds one `IQueryable`, every
+filter adds a `Where` to it, and it is materialised once at the end. There is
+no `ToList`/`AsEnumerable` before the final projection, and no LINQ-to-Objects
+filtering anywhere. The projection selects only the response columns, never
+`password_hash`.
+
+**The caller is excluded in SQL** (Task 3): `WHERE c.id <> @callerId`, with the
+id read from the JWT via `ICurrentUser`. It is never filtered out of the
+results afterwards. Results are also scoped to the caller's `tenant_id`.
+
+**Age filters become `date_of_birth` ranges.** The boundary dates are computed
+in C# from today's UTC date, and the column is compared against them as
+parameters:
+
+- `minAge = N` → `date_of_birth <= today − N years` (has had their Nth birthday)
+- `maxAge = M` → `date_of_birth >  today − (M + 1) years` (hasn't had their
+  (M+1)th birthday yet)
+
+Both bounds are inclusive: someone who turned 25 today matches `minAge=25`,
+and someone whose 33rd birthday is tomorrow matches `maxAge=32`. No function
+is applied to the column, so `ix_candidates_tenant_dob` can serve the range.
+A candidate with no date of birth never matches an age filter. `age` in the
+response is computed from the fetched `date_of_birth` using the same
+birthday rule.
+
+**`gender` and `location` are exact, case-sensitive matches.** This keeps a
+plain b-tree index usable. `kochi` does not match `Kochi`. If that matters,
+the fix is to normalise case on write, or use a `citext` column, not
+`ILIKE`, which can't use these indexes.
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and

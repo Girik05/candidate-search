@@ -24,7 +24,15 @@ builder.Services.AddSingleton(jwt);
 
 // ---------- database ----------
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
+{
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Postgres"));
+
+    // Development only: log SQL WITH parameter values, to show that search runs
+    // entirely in PostgreSQL. Never enable outside Development — the logged
+    // values include emails and password hashes.
+    if (builder.Environment.IsDevelopment())
+        o.EnableSensitiveDataLogging();
+});
 
 // ---------- services ----------
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();

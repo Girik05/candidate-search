@@ -56,4 +56,47 @@ public class CandidatesController : ControllerBase
 
         return Ok(me);
     }
+
+    /// <summary>
+    /// Candidate search. Everything runs in PostgreSQL: one IQueryable is built,
+    /// every filter composes onto it, and it is materialised once at the end.
+    /// No ToList/AsEnumerable before the final projection.
+    /// </summary>
+    [HttpGet("search")]
+    [ProducesResponseType(typeof(List<CandidateSearchItem>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Search([FromQuery] CandidateSearchQuery q, CancellationToken ct)
+    {
+        // Claims read into locals before the query (see Me()).
+        var tenantId = _me.TenantId;
+        var callerId = _me.CandidateId;
+
+        // One "today" per request, in UTC, so the age filter boundaries and the
+        // age shown in the response are computed from the same date.
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var query = _db.Candidates
+            .AsNoTracking()
+            // Task 3: the caller is excluded in the WHERE clause, never after the query.
+            .Where(c => c.TenantId == tenantId && c.Id != callerId)
+            .WhereAge(q.MinAge, q.MaxAge, today)
+            .WhereGender(q.Gender)
+            .WhereLocation(q.Location);
+
+        // Projection to the DTO: SQL selects only these columns — never
+        // password_hash. Age is computed from the fetched date_of_birth.
+        var items = await query
+            .Select(c => new CandidateSearchItem(
+                c.Id,
+                c.Name,
+                CandidateSearchFilters.AgeOn(c.DateOfBirth, today),
+                c.Education,
+                c.Location,
+                c.CreatedAt,
+                c.LastLoginAt))
+            .ToListAsync(ct);
+
+        return Ok(items);
+    }
 }
