@@ -84,6 +84,30 @@ dotnet user-secrets set "Jwt:SigningKey" "<a 32+ char random string>"
 dotnet user-secrets set "ConnectionStrings:Postgres" "<connection string>"
 ```
 
+## 6. Verify Task 2
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"Password@123"}' | jq -r .token)
+
+# no token            -> 401 problem+json
+curl -i http://localhost:5000/api/candidates/me
+
+# malformed token     -> 401, not 500
+curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer not-a-jwt"
+
+# wrong signature     -> 401
+curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer $TOKEN.tampered"
+
+# valid token         -> 200 with the caller's own profile
+curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer $TOKEN"
+```
+
+Expiry: set `Jwt:ExpiresInSeconds` to `5`, log in, wait six seconds, call
+`/api/candidates/me`. Expect 401 and an `x-token-expired: true` header.
+With the default `ClockSkew` it would still have worked for five more minutes.
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and
@@ -97,6 +121,7 @@ dotnet user-secrets set "ConnectionStrings:Postgres" "<connection string>"
 - **Registration takes email + password only.** The brief's own `/register`
   example posts just those two, so profile fields are optional and nullable.
   Search filters apply "only when supplied", so a null never matches a filter.
-
+- **`[Authorize]` sits on the controller class**, not on each action, so a new
+  endpoint is protected by default instead of by someone remembering.
 - **The brief has no Task 8.** It goes 7 → 9. Nothing has been assumed about
   what was intended.
