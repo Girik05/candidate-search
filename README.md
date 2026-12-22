@@ -1,26 +1,56 @@
-# Candidate Search — Tasks 1-2: Registration, Login, JWT Auth
+# Candidate Search
 
-Backend: ASP.NET Core Web API · PostgreSQL · EF Core · JWT · BCrypt
+Backend: ASP.NET Core Web API · PostgreSQL · EF Core · JWT · BCrypt (`src/`)
+Frontend: React · TypeScript · Vite (`frontend/`)
 
-## 1. Create the project (run once)
+## 1. Prerequisites
+
+Developed and tested on **WSL2, Ubuntu 26.04**, with these versions:
+
+| Tool | Version | Notes |
+|---|---|---|
+| .NET SDK | 10.0.116 | `sudo apt-get install dotnet-sdk-10.0`, from **Ubuntu's own archive**. Microsoft's apt feed has no .NET packages for Ubuntu 24.04 and later. |
+| dotnet-ef | 10.0.16 | Pinned in `dotnet-tools.json`; run `dotnet tool restore`. A global dotnet-ef 11 is a major version ahead of EF Core 10. |
+| PostgreSQL | 17 | `docker compose up -d`, or a local install with user/password `postgres`/`postgres` and database `candidate_search`, which needs no config change. |
+| Node.js | v26.15.1 (LTS) | Linux build in `~/.local/node`; see below. |
+| Chromium libs | `libnss3` | Only for the e2e suite: `sudo apt-get install -y libnss3`. |
+
+**Keep the repository on the Linux filesystem** (e.g. `~/projects/candidate-search`),
+not under `/mnt/c`. Files under `/mnt/c` are reached through WSL's 9p bridge:
+- Vite never sees changes made from Windows, so it serves stale code until
+  restarted;
+- builds and `npm install` are several times slower;
+- any performance measurement is distorted.
+
+**Node on WSL: the Windows-npm-on-PATH problem.** WSL appends the Windows
+`PATH` to the Linux one. On a machine with Node installed for Windows but
+not in WSL, `npm` inside WSL silently resolves to
+`/mnt/c/Program Files/nodejs/npm`. That npm installs **Windows** native
+binaries (esbuild, rollup) into a Linux project, and the build breaks in
+confusing ways.
+
+The fix used here: install the official Linux build into your home
+directory (no sudo), verify its checksum, and put it **first** on `PATH`:
 
 ```bash
-mkdir -p src && cd src
-dotnet new webapi -n CandidateSearch.Api --use-controllers
-cd CandidateSearch.Api
-
-dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
-dotnet add package Microsoft.EntityFrameworkCore.Design
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
-dotnet add package BCrypt.Net-Next
-dotnet add package Swashbuckle.AspNetCore
-
-dotnet tool install --global dotnet-ef        # once per machine
+V=v26.15.1; F=node-$V-linux-x64.tar.xz
+mkdir -p ~/.local && cd ~/.local
+curl -fsSLO https://nodejs.org/dist/$V/$F
+curl -fsSL https://nodejs.org/dist/$V/SHASUMS256.txt | grep " $F\$" | sha256sum -c -   # must print: OK
+mkdir -p node && tar -xJf $F -C node --strip-components=1 && rm $F
+echo 'export PATH="$HOME/.local/node/bin:$PATH"' >> ~/.profile && . ~/.profile
+command -v node npm   # must be ~/.local/node/bin/..., NOT /mnt/c/...
 ```
 
-Then copy the files from this folder over the generated ones
-(`Program.cs`, `appsettings*.json`, `Domain/`, `Data/`, `Features/`,
-`Services/`, `Common/`). Delete the generated `WeatherForecast` sample.
+nvm, or `appendWindowsPath=false` in `/etc/wsl.conf`, also works. What
+matters is that `command -v npm` points inside Linux.
+
+The project was originally scaffolded with
+`dotnet new webapi -n CandidateSearch.Api --use-controllers`. Everything
+that produced is committed, so there is nothing to scaffold.
+
+NuGet packages float on the `10.*` line. Unpinned `dotnet add package`
+would pull the 11.x packages, which require .NET 11.
 
 ## 2. Start PostgreSQL
 
@@ -54,10 +84,12 @@ tenant. Every seeded password is `Password@123`. Log in as
 ## 4. Run
 
 ```bash
-dotnet run
+cd src/CandidateSearch.Api
+dotnet run --urls http://localhost:5000   # the examples below and frontend/.env.example use :5000
 ```
 
-Swagger: `https://localhost:<port>/swagger`
+Swagger: `http://localhost:5000/swagger`. A plain `dotnet run` uses the
+port from `Properties/launchSettings.json`.
 
 ## 5. Verify Task 1
 
@@ -516,3 +548,39 @@ each known to be non-null, which gives a plain
 each distinct list length is a different SQL text, so it gets its own
 cached plan (`IN` with 1, 2, 3 … values). For a multi-select of a handful
 of education levels, that is a small, bounded number of plans.
+
+### 7. Frontend trade-offs and environment notes
+
+**The JWT is in `localStorage`, which is exposed to XSS. That is
+spec-compliant and deliberate.** The brief says to store the token in local
+or session storage, and the app does exactly that (`frontend/src/auth/token.ts`).
+
+The cost is real: any script that runs on the page, through an XSS hole or
+a compromised dependency, can read the token and use it until it expires.
+React's escaping of rendered text and a strict dependency set reduce that
+risk, but don't remove it.
+
+The production answer is an **httpOnly, Secure, SameSite cookie** that page
+JavaScript cannot read, plus **CSRF protection** (an anti-forgery token or
+double-submit cookie), since the browser then attaches the credential by
+itself. It wasn't built because it means deviating from the stated spec.
+It would also change the API's auth contract (cookie instead of
+`Authorization: Bearer`) and the CORS setup (credentials mode).
+
+**The Task 11 commit cannot load search results on its own. That is
+intentional, not a broken build.** The work is committed per task, and the
+brief puts the API handling in Task 12: the bearer header, the 401
+interceptor and the loading/error/empty states. At the Task 11 commit
+(`faba4eb`), login and the search screen work, but every search request
+goes out without a token and the API correctly answers 401. The next
+commit (`225b6d7`, Task 12) adds the header. Each commit compiles, and the
+history shows the order the work was done in.
+
+**React StrictMode fires each search twice, in development only.**
+`main.tsx` wraps the app in `<StrictMode>`. In development, React mounts,
+unmounts and remounts components to expose unsafe effects. So each search
+effect runs twice: the first request is aborted by the cleanup's
+`AbortController` and the second one renders. You can see this in the
+network tab during `npm run dev`. Production builds (`npm run build`) don't
+do it. The e2e "one Search makes exactly one request" test counts requests
+after the initial mount, so it measures real behaviour.
