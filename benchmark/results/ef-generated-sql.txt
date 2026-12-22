@@ -1,0 +1,64 @@
+=== unfiltered  GET /api/candidates/search?page=1&pageSize=20
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+ORDER BY c.created_at DESC, c.id
+LIMIT @p3 OFFSET @p
+
+=== education  GET /api/candidates/search?education=B.Tech,MBA,M.Tech&page=1&pageSize=20
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.education IN (@educations1, @educations2, @educations3)
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.education IN (@educations1, @educations2, @educations3)
+ORDER BY c.created_at DESC, c.id
+LIMIT @p4 OFFSET @p
+
+=== age-location  GET /api/candidates/search?minAge=25&maxAge=35&location=kochi&page=1&pageSize=20
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND lower(c.location) = lower(@l)
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND lower(c.location) = lower(@l)
+ORDER BY c.created_at DESC, c.id
+LIMIT @p6 OFFSET @p
+
+=== deep-page  GET /api/candidates/search?page=5000&pageSize=20
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+ORDER BY c.created_at DESC, c.id
+LIMIT @p3 OFFSET @p
+
+=== sort-last-login  GET /api/candidates/search?sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=20
+SELECT count(*)::int
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id
+LIMIT @p3 OFFSET @p
+
+=== keyset-first  GET /api/candidates/search/keyset?pageSize=20
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId
+ORDER BY c.created_at DESC, c.id DESC
+LIMIT @p
+
+=== keyset-deep  GET /api/candidates/search/keyset?pageSize=20&after=djE6NjM5MzEzOTI3ODUwMDAwMDAwOjgwNjcxNjA
+SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
+FROM candidates AS c
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND (c.created_at, c.id) < (@afterCreatedAt, @afterId)
+ORDER BY c.created_at DESC, c.id DESC
+LIMIT @p
+

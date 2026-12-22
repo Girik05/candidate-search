@@ -1,0 +1,242 @@
+stage 10m — 2026-12-22T19:37:54Z
+candidates: 10000016 rows; tenant 1 (searched): 7501178
+sizes: 1707 MB table, 1671 MB indexes
+settings: effective_cache_size=5242888kB, jit=on, max_parallel_workers_per_gather=2, random_page_cost=4, shared_buffers=163848kB, work_mem=4096kB
+parameters: caller=1 born_on_or_before=2001-12-22 born_after=1990-12-22 cursor=(2026-11-27 16:13:05+00|8067160)
+
+===================================================================
+unfiltered page 1 — statement 1: COUNT
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=289637.44..289637.45 rows=1 width=4) (actual time=759.764..767.986 rows=1 loops=1)
+   Buffers: shared hit=16073 read=202305
+   ->  Gather  (cost=289637.22..289637.43 rows=2 width=8) (actual time=759.567..767.959 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16073 read=202305
+         ->  Partial Aggregate  (cost=288637.22..288637.23 rows=1 width=8) (actual time=741.674..741.675 rows=1 loops=3)
+               Buffers: shared hit=16073 read=202305
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..280879.10 rows=3103249 width=0) (actual time=8.174..562.358 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=16073 read=202305
+ Planning:
+   Buffers: shared hit=176 read=21
+ Planning Time: 0.784 ms
+ JIT:
+   Functions: 14
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.510 ms (Deform 0.191 ms), Inlining 0.000 ms, Optimization 0.667 ms, Emission 23.831 ms, Total 26.008 ms
+ Execution Time: 785.993 ms
+(20 rows)
+
+unfiltered page 1 — statement 2: page
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.58..4.11 rows=20 width=48) (actual time=0.060..0.062 rows=20 loops=1)
+   Buffers: shared hit=34
+   ->  Incremental Sort  (cost=0.58..1313000.62 rows=7447797 width=48) (actual time=0.059..0.060 rows=20 loops=1)
+         Sort Key: created_at DESC, id
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=34
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..983897.05 rows=7447797 width=48) (actual time=0.013..0.032 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=25
+ Planning:
+   Buffers: shared hit=48 read=5
+ Planning Time: 0.313 ms
+ Execution Time: 0.075 ms
+(16 rows)
+
+===================================================================
+education multi-select — COUNT
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=300004.78..300004.79 rows=1 width=4) (actual time=961.779..969.875 rows=1 loops=1)
+   Buffers: shared hit=16080 read=202304
+   ->  Gather  (cost=300004.56..300004.77 rows=2 width=8) (actual time=961.560..969.848 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16080 read=202304
+         ->  Partial Aggregate  (cost=299004.56..299004.57 rows=1 width=8) (actual time=943.711..943.712 rows=1 loops=3)
+               Buffers: shared hit=16080 read=202304
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..296504.38 rows=1000074 width=0) (actual time=5.572..886.434 rows=800208 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1) AND ((education)::text = ANY ('{B.Tech,MBA,M.Tech}'::text[])))
+                     Rows Removed by Filter: 2533130
+                     Buffers: shared hit=16080 read=202304
+ Planning:
+   Buffers: shared hit=48
+ Planning Time: 0.139 ms
+ JIT:
+   Functions: 14
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.193 ms (Deform 0.365 ms), Inlining 0.000 ms, Optimization 0.586 ms, Emission 16.073 ms, Total 17.852 ms
+ Execution Time: 970.253 ms
+(20 rows)
+
+education multi-select — page
+                                                                                   QUERY PLAN                                                                                    
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.87..10.20 rows=20 width=48) (actual time=0.536..0.538 rows=20 loops=1)
+   Buffers: shared hit=28 read=37
+   ->  Incremental Sort  (cost=0.87..1119347.94 rows=2400177 width=48) (actual time=0.535..0.536 rows=20 loops=1)
+         Sort Key: created_at DESC, id
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=28 read=37
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..1011826.30 rows=2400177 width=48) (actual time=0.027..0.521 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: ((id <> 1) AND ((education)::text = ANY ('{B.Tech,MBA,M.Tech}'::text[])))
+               Rows Removed by Filter: 41
+               Buffers: shared hit=28 read=37
+ Planning Time: 0.147 ms
+ Execution Time: 0.552 ms
+(14 rows)
+
+===================================================================
+age 25-35 + location=kochi — COUNT
+                                                                                 QUERY PLAN                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=319063.02..319063.03 rows=1 width=4) (actual time=1298.193..1306.740 rows=1 loops=1)
+   Buffers: shared hit=582 read=178753
+   ->  Gather  (cost=319062.80..319063.01 rows=2 width=8) (actual time=1296.894..1306.720 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=582 read=178753
+         ->  Partial Aggregate  (cost=318062.80..318062.81 rows=1 width=8) (actual time=1283.767..1283.768 rows=1 loops=3)
+               Buffers: shared hit=582 read=178753
+               ->  Parallel Bitmap Heap Scan on candidates c  (cost=5310.80..317968.59 rows=37686 width=0) (actual time=64.220..1279.211 rows=28798 loops=3)
+                     Recheck Cond: ((tenant_id = 1) AND (lower((location)::text) = 'kochi'::text))
+                     Rows Removed by Index Recheck: 1923213
+                     Filter: ((id <> 1) AND (date_of_birth <= '2001-12-22'::date) AND (date_of_birth > '1990-12-22'::date))
+                     Rows Removed by Filter: 93729
+                     Heap Blocks: exact=16190 lossy=45103
+                     Buffers: shared hit=582 read=178753
+                     ->  Bitmap Index Scan on ix_candidates_tenant_location_lower  (cost=0.00..5288.19 rows=381575 width=0) (actual time=61.595..61.596 rows=367582 loops=1)
+                           Index Cond: ((tenant_id = 1) AND (lower((location)::text) = 'kochi'::text))
+                           Buffers: shared read=318
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.124 ms
+ JIT:
+   Functions: 23
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.734 ms (Deform 0.481 ms), Inlining 0.000 ms, Optimization 0.712 ms, Emission 13.140 ms, Total 15.586 ms
+ Execution Time: 1307.273 ms
+(26 rows)
+
+age 25-35 + location=kochi — page
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12.15..247.08 rows=20 width=48) (actual time=6.533..6.539 rows=20 loops=1)
+   Buffers: shared hit=111 read=1335
+   ->  Incremental Sort  (cost=12.15..1062444.47 rows=90446 width=48) (actual time=6.531..6.534 rows=20 loops=1)
+         Sort Key: created_at DESC, id
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=111 read=1335
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..1058375.03 rows=90446 width=48) (actual time=1.246..6.501 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: ((id <> 1) AND (date_of_birth <= '2001-12-22'::date) AND (date_of_birth > '1990-12-22'::date) AND (lower((location)::text) = 'kochi'::text))
+               Rows Removed by Filter: 1412
+               Buffers: shared hit=111 read=1335
+ Planning Time: 0.151 ms
+ Execution Time: 6.600 ms
+(14 rows)
+
+===================================================================
+deep page 5000 — page (its COUNT is the unfiltered COUNT above)
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=17626.43..17629.95 rows=20 width=48) (actual time=366.460..366.495 rows=20 loops=1)
+   Buffers: shared hit=9065 read=91700
+   ->  Incremental Sort  (cost=0.58..1313000.62 rows=7447797 width=48) (actual time=0.058..363.115 rows=100000 loops=1)
+         Sort Key: created_at DESC, id
+         Presorted Key: created_at
+         Full-sort Groups: 3123  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=9065 read=91700
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..983897.05 rows=7447797 width=48) (actual time=0.019..329.884 rows=100001 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=9065 read=91700
+ Planning Time: 0.123 ms
+ Execution Time: 366.512 ms
+(14 rows)
+
+===================================================================
+sortBy=lastLoginAt desc — page (its COUNT is the unfiltered COUNT above)
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=364455.46..364457.80 rows=20 width=49) (actual time=1815.574..1824.339 rows=20 loops=1)
+   Buffers: shared hit=16225 read=202297
+   ->  Gather Merge  (cost=364455.46..1088597.45 rows=6206498 width=49) (actual time=1812.526..1821.288 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=16225 read=202297
+         ->  Sort  (cost=363455.44..371213.56 rows=3103249 width=49) (actual time=1797.158..1797.160 rows=16 loops=3)
+               Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=16225 read=202297
+               Worker 0:  Sort Method: top-N heapsort  Memory: 28kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..280879.10 rows=3103249 width=49) (actual time=3.281..822.349 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=16090 read=202288
+ Planning:
+   Buffers: shared hit=5 read=2
+ Planning Time: 0.124 ms
+ JIT:
+   Functions: 14
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.270 ms (Deform 0.558 ms), Inlining 0.000 ms, Optimization 0.731 ms, Emission 12.051 ms, Total 14.052 ms
+ Execution Time: 1824.823 ms
+(24 rows)
+
+===================================================================
+keyset — first page (the only statement: no COUNT)
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.58..4.28 rows=21 width=48) (actual time=0.371..0.374 rows=21 loops=1)
+   Buffers: shared hit=1 read=25
+   ->  Incremental Sort  (cost=0.58..1313000.62 rows=7447797 width=48) (actual time=0.370..0.371 rows=21 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=1 read=25
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..983897.05 rows=7447797 width=48) (actual time=0.146..0.354 rows=22 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=1 read=25
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.174 ms
+ Execution Time: 0.390 ms
+(16 rows)
+
+keyset — at the depth of page 5000 (cursor after row 99,980)
+                                                                                   QUERY PLAN                                                                                    
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.59..4.47 rows=21 width=48) (actual time=0.062..0.065 rows=21 loops=1)
+   Buffers: shared hit=24 read=2
+   ->  Incremental Sort  (cost=0.59..1360338.02 rows=7353569 width=48) (actual time=0.062..0.062 rows=21 loops=1)
+         Sort Key: created_at DESC, id DESC
+         Presorted Key: created_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=24 read=2
+         ->  Index Scan Backward using ix_candidates_tenant_created_at on candidates c  (cost=0.43..1035283.30 rows=7353569 width=48) (actual time=0.026..0.053 rows=22 loops=1)
+               Index Cond: ((tenant_id = 1) AND (created_at <= '2026-11-27 16:13:05+00'::timestamp with time zone))
+               Filter: ((id <> 1) AND (ROW(created_at, id) < ROW('2026-11-27 16:13:05+00'::timestamp with time zone, 8067160)))
+               Rows Removed by Filter: 1
+               Buffers: shared hit=24 read=2
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.124 ms
+ Execution Time: 0.087 ms
+(16 rows)
+

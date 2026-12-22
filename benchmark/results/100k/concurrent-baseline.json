@@ -1,0 +1,10711 @@
+{
+ "label": "concurrent-baseline",
+ "base": "http://localhost:5080",
+ "at": "2026-12-22T17:39:29.374Z",
+ "results": [
+  {
+   "scenario": "unfiltered",
+   "description": "Unfiltered page 1 (default sort created_at desc) — COUNT(*) over the whole tenant",
+   "path": "/api/candidates/search?page=1&pageSize=20",
+   "concurrency": 8,
+   "warmupDiscarded": 50,
+   "requests": 500,
+   "wallSeconds": 2,
+   "rps": 248.3,
+   "errors": 0,
+   "timeouts": 0,
+   "statusCounts": {
+    "200": 500
+   },
+   "e2eMs": {
+    "n": 500,
+    "avg": 32,
+    "p50": 30.8,
+    "p95": 42.8,
+    "p99": 51.6,
+    "max": 55.7
+   },
+   "server": {
+    "dbCountMs": {
+     "n": 500,
+     "avg": 25.9,
+     "p50": 24.4,
+     "p95": 35,
+     "p99": 43.3,
+     "max": 51.6
+    },
+    "dbPageMs": {
+     "n": 500,
+     "avg": 2.3,
+     "p50": 1.7,
+     "p95": 5.3,
+     "p99": 8.1,
+     "max": 13.4
+    },
+    "dbTotalMs": {
+     "n": 500,
+     "avg": 28.1,
+     "p50": 26.9,
+     "p95": 38.7,
+     "p99": 46.9,
+     "max": 53.2
+    },
+    "appMs": {
+     "n": 500,
+     "avg": 29,
+     "p50": 27.9,
+     "p95": 39.4,
+     "p99": 47.6,
+     "max": 53.9
+    }
+   },
+   "outsideAppMs": {
+    "n": 500,
+    "avg": 3.1,
+    "p50": 2.6,
+    "p95": 6.1,
+    "p99": 8.5,
+    "max": 10.4
+   },
+   "firstErrors": [],
+   "samples": [
+    {
+     "ms": 32,
+     "status": 200,
+     "db-count": 26.282,
+     "db-page": 1.862,
+     "app": 28.769
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 21.801,
+     "db-page": 1.673,
+     "app": 24.038
+    },
+    {
+     "ms": 51.8,
+     "status": 200,
+     "db-count": 33.767,
+     "db-page": 13.435,
+     "app": 47.684
+    },
+    {
+     "ms": 32.4,
+     "status": 200,
+     "db-count": 26.842,
+     "db-page": 1.48,
+     "app": 28.779
+    },
+    {
+     "ms": 28.5,
+     "status": 200,
+     "db-count": 22.227,
+     "db-page": 1.102,
+     "app": 23.846
+    },
+    {
+     "ms": 50.5,
+     "status": 200,
+     "db-count": 33.171,
+     "db-page": 13.016,
+     "app": 46.672
+    },
+    {
+     "ms": 35.4,
+     "status": 200,
+     "db-count": 27.82,
+     "db-page": 4.149,
+     "app": 32.458
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 26.843,
+     "db-page": 1.216,
+     "app": 28.527
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 18.019,
+     "db-page": 1.351,
+     "app": 20.064
+    },
+    {
+     "ms": 24.2,
+     "status": 200,
+     "db-count": 17.886,
+     "db-page": 1.237,
+     "app": 19.817
+    },
+    {
+     "ms": 33.5,
+     "status": 200,
+     "db-count": 18.387,
+     "db-page": 1.607,
+     "app": 28.898
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 16.752,
+     "db-page": 1.362,
+     "app": 18.758
+    },
+    {
+     "ms": 42.7,
+     "status": 200,
+     "db-count": 23.838,
+     "db-page": 7.947,
+     "app": 40.087
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 17.966,
+     "db-page": 1.341,
+     "app": 19.907
+    },
+    {
+     "ms": 28.8,
+     "status": 200,
+     "db-count": 22.808,
+     "db-page": 1.835,
+     "app": 25.355
+    },
+    {
+     "ms": 25.6,
+     "status": 200,
+     "db-count": 21.129,
+     "db-page": 1.433,
+     "app": 23.069
+    },
+    {
+     "ms": 33.9,
+     "status": 200,
+     "db-count": 26.014,
+     "db-page": 1.522,
+     "app": 28.222
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 24.746,
+     "db-page": 1.007,
+     "app": 26.429
+    },
+    {
+     "ms": 28.1,
+     "status": 200,
+     "db-count": 23.45,
+     "db-page": 1.118,
+     "app": 25.181
+    },
+    {
+     "ms": 29.6,
+     "status": 200,
+     "db-count": 25.834,
+     "db-page": 1.293,
+     "app": 27.909
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 23.735,
+     "db-page": 2.433,
+     "app": 26.896
+    },
+    {
+     "ms": 35.2,
+     "status": 200,
+     "db-count": 27.351,
+     "db-page": 2.027,
+     "app": 30.214
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 23.386,
+     "db-page": 1.346,
+     "app": 25.291
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 27.338,
+     "db-page": 1.369,
+     "app": 29.519
+    },
+    {
+     "ms": 29.5,
+     "status": 200,
+     "db-count": 22.309,
+     "db-page": 2.314,
+     "app": 25.387
+    },
+    {
+     "ms": 31.9,
+     "status": 200,
+     "db-count": 28.011,
+     "db-page": 1.32,
+     "app": 30.181
+    },
+    {
+     "ms": 39.4,
+     "status": 200,
+     "db-count": 34.395,
+     "db-page": 0.989,
+     "app": 36.225
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 21.326,
+     "db-page": 1.519,
+     "app": 24.175
+    },
+    {
+     "ms": 29.5,
+     "status": 200,
+     "db-count": 21.668,
+     "db-page": 4.28,
+     "app": 26.659
+    },
+    {
+     "ms": 35.9,
+     "status": 200,
+     "db-count": 29.94,
+     "db-page": 0.952,
+     "app": 31.775
+    },
+    {
+     "ms": 31.8,
+     "status": 200,
+     "db-count": 25.43,
+     "db-page": 0.97,
+     "app": 26.967
+    },
+    {
+     "ms": 33.4,
+     "status": 200,
+     "db-count": 24.864,
+     "db-page": 1.742,
+     "app": 27.111
+    },
+    {
+     "ms": 33.2,
+     "status": 200,
+     "db-count": 22.455,
+     "db-page": 4.264,
+     "app": 27.171
+    },
+    {
+     "ms": 31,
+     "status": 200,
+     "db-count": 23.974,
+     "db-page": 3.583,
+     "app": 28.372
+    },
+    {
+     "ms": 30.8,
+     "status": 200,
+     "db-count": 23.25,
+     "db-page": 2.538,
+     "app": 26.517
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 23.301,
+     "db-page": 2.745,
+     "app": 26.816
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 21.55,
+     "db-page": 2.701,
+     "app": 25.008
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 25.649,
+     "db-page": 1.507,
+     "app": 27.879
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 23.404,
+     "db-page": 1.006,
+     "app": 25.049
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 23.005,
+     "db-page": 1.257,
+     "app": 24.903
+    },
+    {
+     "ms": 30.9,
+     "status": 200,
+     "db-count": 23.809,
+     "db-page": 1.071,
+     "app": 25.425
+    },
+    {
+     "ms": 30.9,
+     "status": 200,
+     "db-count": 24.453,
+     "db-page": 1.678,
+     "app": 26.864
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 23.06,
+     "db-page": 2.888,
+     "app": 26.695
+    },
+    {
+     "ms": 37.7,
+     "status": 200,
+     "db-count": 29.749,
+     "db-page": 4.111,
+     "app": 34.619
+    },
+    {
+     "ms": 28.8,
+     "status": 200,
+     "db-count": 25.087,
+     "db-page": 1.111,
+     "app": 26.89
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 22.585,
+     "db-page": 1.245,
+     "app": 24.584
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 22.534,
+     "db-page": 1.528,
+     "app": 24.786
+    },
+    {
+     "ms": 30,
+     "status": 200,
+     "db-count": 23.952,
+     "db-page": 1.494,
+     "app": 26.043
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 24.218,
+     "db-page": 1.515,
+     "app": 26.499
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 23.378,
+     "db-page": 1.304,
+     "app": 25.399
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 21.872,
+     "db-page": 1.363,
+     "app": 23.934
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 26.107,
+     "db-page": 1.015,
+     "app": 27.938
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 28.018,
+     "db-page": 1.22,
+     "app": 30.576
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 24.197,
+     "db-page": 1.127,
+     "app": 26.015
+    },
+    {
+     "ms": 26.3,
+     "status": 200,
+     "db-count": 19.825,
+     "db-page": 1.687,
+     "app": 22.201
+    },
+    {
+     "ms": 38.4,
+     "status": 200,
+     "db-count": 31.183,
+     "db-page": 2.283,
+     "app": 34.18
+    },
+    {
+     "ms": 28,
+     "status": 200,
+     "db-count": 23.018,
+     "db-page": 1.085,
+     "app": 24.89
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 21.584,
+     "db-page": 1.013,
+     "app": 23.467
+    },
+    {
+     "ms": 33.3,
+     "status": 200,
+     "db-count": 26.001,
+     "db-page": 2.677,
+     "app": 29.4
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 22.457,
+     "db-page": 2.019,
+     "app": 25.317
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 27.351,
+     "db-page": 3.76,
+     "app": 31.941
+    },
+    {
+     "ms": 31.7,
+     "status": 200,
+     "db-count": 25.005,
+     "db-page": 1.289,
+     "app": 27.255
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 24.394,
+     "db-page": 1.885,
+     "app": 27.253
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 25.567,
+     "db-page": 1.278,
+     "app": 29.436
+    },
+    {
+     "ms": 36.9,
+     "status": 200,
+     "db-count": 27.454,
+     "db-page": 3.973,
+     "app": 32.198
+    },
+    {
+     "ms": 30.8,
+     "status": 200,
+     "db-count": 25.726,
+     "db-page": 1.085,
+     "app": 27.542
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 27.96,
+     "db-page": 1.297,
+     "app": 30.023
+    },
+    {
+     "ms": 31.9,
+     "status": 200,
+     "db-count": 26.784,
+     "db-page": 1.771,
+     "app": 29.632
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 20.31,
+     "db-page": 3.789,
+     "app": 25.025
+    },
+    {
+     "ms": 32.3,
+     "status": 200,
+     "db-count": 23.901,
+     "db-page": 4.891,
+     "app": 29.737
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 23.385,
+     "db-page": 1.626,
+     "app": 25.75
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 20.842,
+     "db-page": 1.183,
+     "app": 22.797
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 23.853,
+     "db-page": 1.326,
+     "app": 26.011
+    },
+    {
+     "ms": 29.4,
+     "status": 200,
+     "db-count": 24.463,
+     "db-page": 2.38,
+     "app": 27.355
+    },
+    {
+     "ms": 33.7,
+     "status": 200,
+     "db-count": 27.683,
+     "db-page": 1.136,
+     "app": 29.618
+    },
+    {
+     "ms": 31.5,
+     "status": 200,
+     "db-count": 26.815,
+     "db-page": 1.106,
+     "app": 28.484
+    },
+    {
+     "ms": 33.6,
+     "status": 200,
+     "db-count": 28.581,
+     "db-page": 2.197,
+     "app": 31.529
+    },
+    {
+     "ms": 25.7,
+     "status": 200,
+     "db-count": 20.302,
+     "db-page": 1.4,
+     "app": 22.509
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 18.857,
+     "db-page": 1.456,
+     "app": 20.991
+    },
+    {
+     "ms": 25.9,
+     "status": 200,
+     "db-count": 21.894,
+     "db-page": 1.315,
+     "app": 23.978
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 24.823,
+     "db-page": 1.744,
+     "app": 27.315
+    },
+    {
+     "ms": 35.3,
+     "status": 200,
+     "db-count": 27.17,
+     "db-page": 2.207,
+     "app": 29.979
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 21.348,
+     "db-page": 1.592,
+     "app": 23.671
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 18.76,
+     "db-page": 5.256,
+     "app": 24.678
+    },
+    {
+     "ms": 35.8,
+     "status": 200,
+     "db-count": 26.793,
+     "db-page": 4.366,
+     "app": 31.919
+    },
+    {
+     "ms": 35.4,
+     "status": 200,
+     "db-count": 30.047,
+     "db-page": 1.856,
+     "app": 32.622
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 22.984,
+     "db-page": 4.776,
+     "app": 28.456
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 23.805,
+     "db-page": 2.304,
+     "app": 26.969
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 23.479,
+     "db-page": 2.28,
+     "app": 26.537
+    },
+    {
+     "ms": 39.8,
+     "status": 200,
+     "db-count": 27.522,
+     "db-page": 9.727,
+     "app": 38.053
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 23.176,
+     "db-page": 2.546,
+     "app": 26.393
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 22.589,
+     "db-page": 1.443,
+     "app": 24.683
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 24.936,
+     "db-page": 1.198,
+     "app": 26.779
+    },
+    {
+     "ms": 29.1,
+     "status": 200,
+     "db-count": 23.547,
+     "db-page": 1.156,
+     "app": 25.379
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 18.807,
+     "db-page": 2.169,
+     "app": 21.617
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 22.446,
+     "db-page": 1.284,
+     "app": 24.297
+    },
+    {
+     "ms": 28,
+     "status": 200,
+     "db-count": 19.902,
+     "db-page": 3.185,
+     "app": 23.936
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 20.213,
+     "db-page": 1.086,
+     "app": 22.057
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 19.273,
+     "db-page": 1.741,
+     "app": 25.509
+    },
+    {
+     "ms": 30.6,
+     "status": 200,
+     "db-count": 22.712,
+     "db-page": 4.066,
+     "app": 27.827
+    },
+    {
+     "ms": 39,
+     "status": 200,
+     "db-count": 34.731,
+     "db-page": 1.692,
+     "app": 37.105
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 26.266,
+     "db-page": 3.154,
+     "app": 30.304
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 23.835,
+     "db-page": 1.25,
+     "app": 25.699
+    },
+    {
+     "ms": 32.1,
+     "status": 200,
+     "db-count": 27.627,
+     "db-page": 2.301,
+     "app": 30.671
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 26.498,
+     "db-page": 1.595,
+     "app": 28.856
+    },
+    {
+     "ms": 30.9,
+     "status": 200,
+     "db-count": 24.474,
+     "db-page": 1.287,
+     "app": 26.632
+    },
+    {
+     "ms": 37.5,
+     "status": 200,
+     "db-count": 32.352,
+     "db-page": 2.437,
+     "app": 35.633
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 23.265,
+     "db-page": 2.486,
+     "app": 26.691
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 18.04,
+     "db-page": 1.224,
+     "app": 19.979
+    },
+    {
+     "ms": 25.3,
+     "status": 200,
+     "db-count": 18.705,
+     "db-page": 2.529,
+     "app": 21.874
+    },
+    {
+     "ms": 27.5,
+     "status": 200,
+     "db-count": 21.443,
+     "db-page": 3.036,
+     "app": 25.154
+    },
+    {
+     "ms": 41.7,
+     "status": 200,
+     "db-count": 34.289,
+     "db-page": 1.736,
+     "app": 36.962
+    },
+    {
+     "ms": 28.2,
+     "status": 200,
+     "db-count": 22.713,
+     "db-page": 1.36,
+     "app": 24.832
+    },
+    {
+     "ms": 33.6,
+     "status": 200,
+     "db-count": 29.432,
+     "db-page": 1.221,
+     "app": 31.202
+    },
+    {
+     "ms": 40.1,
+     "status": 200,
+     "db-count": 29.697,
+     "db-page": 4.988,
+     "app": 35.356
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 23.072,
+     "db-page": 1.209,
+     "app": 24.886
+    },
+    {
+     "ms": 33.9,
+     "status": 200,
+     "db-count": 25.25,
+     "db-page": 5.164,
+     "app": 31.183
+    },
+    {
+     "ms": 33.2,
+     "status": 200,
+     "db-count": 28.33,
+     "db-page": 2.655,
+     "app": 31.762
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 25.816,
+     "db-page": 4.739,
+     "app": 31.27
+    },
+    {
+     "ms": 51.6,
+     "status": 200,
+     "db-count": 34.657,
+     "db-page": 9.259,
+     "app": 44.786
+    },
+    {
+     "ms": 47,
+     "status": 200,
+     "db-count": 39.936,
+     "db-page": 1.733,
+     "app": 42.453
+    },
+    {
+     "ms": 39,
+     "status": 200,
+     "db-count": 26.68,
+     "db-page": 1.192,
+     "app": 28.63
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 18.617,
+     "db-page": 1.33,
+     "app": 20.827
+    },
+    {
+     "ms": 31.5,
+     "status": 200,
+     "db-count": 21.771,
+     "db-page": 2.775,
+     "app": 25.38
+    },
+    {
+     "ms": 42.3,
+     "status": 200,
+     "db-count": 35.048,
+     "db-page": 3.665,
+     "app": 39.447
+    },
+    {
+     "ms": 29.1,
+     "status": 200,
+     "db-count": 18.323,
+     "db-page": 1.092,
+     "app": 20.648
+    },
+    {
+     "ms": 34.1,
+     "status": 200,
+     "db-count": 28.409,
+     "db-page": 3.066,
+     "app": 32.15
+    },
+    {
+     "ms": 34.8,
+     "status": 200,
+     "db-count": 27.489,
+     "db-page": 3.422,
+     "app": 31.651
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 17.04,
+     "db-page": 1.541,
+     "app": 19.331
+    },
+    {
+     "ms": 28,
+     "status": 200,
+     "db-count": 21.405,
+     "db-page": 1.354,
+     "app": 23.497
+    },
+    {
+     "ms": 32.9,
+     "status": 200,
+     "db-count": 26.673,
+     "db-page": 1.436,
+     "app": 28.836
+    },
+    {
+     "ms": 40.8,
+     "status": 200,
+     "db-count": 33.684,
+     "db-page": 2.076,
+     "app": 36.249
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 23.059,
+     "db-page": 2.511,
+     "app": 26.258
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 23.162,
+     "db-page": 1.938,
+     "app": 25.86
+    },
+    {
+     "ms": 26.3,
+     "status": 200,
+     "db-count": 21.988,
+     "db-page": 1.591,
+     "app": 24.228
+    },
+    {
+     "ms": 30,
+     "status": 200,
+     "db-count": 25.19,
+     "db-page": 1.44,
+     "app": 27.33
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 24.27,
+     "db-page": 1.207,
+     "app": 26.131
+    },
+    {
+     "ms": 30.3,
+     "status": 200,
+     "db-count": 25.174,
+     "db-page": 1.953,
+     "app": 28.372
+    },
+    {
+     "ms": 40.9,
+     "status": 200,
+     "db-count": 34.802,
+     "db-page": 0.948,
+     "app": 36.39
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 23.665,
+     "db-page": 1.523,
+     "app": 25.839
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 25.025,
+     "db-page": 2.101,
+     "app": 27.929
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 24.765,
+     "db-page": 2.221,
+     "app": 27.756
+    },
+    {
+     "ms": 30.8,
+     "status": 200,
+     "db-count": 27.245,
+     "db-page": 1.288,
+     "app": 29.244
+    },
+    {
+     "ms": 30.6,
+     "status": 200,
+     "db-count": 23.397,
+     "db-page": 3.094,
+     "app": 27.8
+    },
+    {
+     "ms": 35.8,
+     "status": 200,
+     "db-count": 30.359,
+     "db-page": 1.256,
+     "app": 32.505
+    },
+    {
+     "ms": 34.3,
+     "status": 200,
+     "db-count": 24.326,
+     "db-page": 7.675,
+     "app": 32.836
+    },
+    {
+     "ms": 38.2,
+     "status": 200,
+     "db-count": 27.587,
+     "db-page": 1.446,
+     "app": 30.667
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 23.499,
+     "db-page": 1.272,
+     "app": 25.549
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 23.579,
+     "db-page": 1.23,
+     "app": 25.469
+    },
+    {
+     "ms": 35.8,
+     "status": 200,
+     "db-count": 29.115,
+     "db-page": 3.925,
+     "app": 33.725
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 21.62,
+     "db-page": 2.661,
+     "app": 24.953
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 23.479,
+     "db-page": 1.628,
+     "app": 25.867
+    },
+    {
+     "ms": 30.2,
+     "status": 200,
+     "db-count": 22.386,
+     "db-page": 5.546,
+     "app": 28.683
+    },
+    {
+     "ms": 36.5,
+     "status": 200,
+     "db-count": 28.273,
+     "db-page": 1.337,
+     "app": 30.414
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 22.564,
+     "db-page": 1.663,
+     "app": 24.933
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 22.167,
+     "db-page": 1.14,
+     "app": 24.008
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 22.922,
+     "db-page": 1.733,
+     "app": 25.327
+    },
+    {
+     "ms": 24.4,
+     "status": 200,
+     "db-count": 19.417,
+     "db-page": 1.022,
+     "app": 21.078
+    },
+    {
+     "ms": 32,
+     "status": 200,
+     "db-count": 23.645,
+     "db-page": 3.812,
+     "app": 28.195
+    },
+    {
+     "ms": 30.7,
+     "status": 200,
+     "db-count": 22.954,
+     "db-page": 2.957,
+     "app": 26.921
+    },
+    {
+     "ms": 33.5,
+     "status": 200,
+     "db-count": 28.805,
+     "db-page": 2.514,
+     "app": 32.116
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 23.803,
+     "db-page": 1.178,
+     "app": 25.659
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 24.022,
+     "db-page": 1.684,
+     "app": 26.469
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 22.664,
+     "db-page": 1.153,
+     "app": 24.364
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 24.024,
+     "db-page": 1.924,
+     "app": 26.516
+    },
+    {
+     "ms": 29.3,
+     "status": 200,
+     "db-count": 23.807,
+     "db-page": 1.667,
+     "app": 25.922
+    },
+    {
+     "ms": 25.7,
+     "status": 200,
+     "db-count": 21.325,
+     "db-page": 1.341,
+     "app": 23.435
+    },
+    {
+     "ms": 29.7,
+     "status": 200,
+     "db-count": 22.892,
+     "db-page": 4.696,
+     "app": 28.318
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 20.899,
+     "db-page": 1.34,
+     "app": 22.975
+    },
+    {
+     "ms": 28.8,
+     "status": 200,
+     "db-count": 24.467,
+     "db-page": 1.236,
+     "app": 26.469
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 26.25,
+     "db-page": 1.637,
+     "app": 28.533
+    },
+    {
+     "ms": 37.5,
+     "status": 200,
+     "db-count": 29.49,
+     "db-page": 3.923,
+     "app": 34.069
+    },
+    {
+     "ms": 28.5,
+     "status": 200,
+     "db-count": 22.633,
+     "db-page": 3.635,
+     "app": 27
+    },
+    {
+     "ms": 33.2,
+     "status": 200,
+     "db-count": 24.361,
+     "db-page": 3.846,
+     "app": 28.841
+    },
+    {
+     "ms": 32.9,
+     "status": 200,
+     "db-count": 28.39,
+     "db-page": 1.414,
+     "app": 30.467
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 18.749,
+     "db-page": 2.812,
+     "app": 22.087
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 21.522,
+     "db-page": 4.931,
+     "app": 27.165
+    },
+    {
+     "ms": 27.5,
+     "status": 200,
+     "db-count": 21.859,
+     "db-page": 2.744,
+     "app": 25.416
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 21.032,
+     "db-page": 1.719,
+     "app": 23.561
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 22.928,
+     "db-page": 1.61,
+     "app": 25.294
+    },
+    {
+     "ms": 30.7,
+     "status": 200,
+     "db-count": 23.127,
+     "db-page": 3.542,
+     "app": 27.839
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 18.17,
+     "db-page": 1.369,
+     "app": 21.327
+    },
+    {
+     "ms": 38.9,
+     "status": 200,
+     "db-count": 24.36,
+     "db-page": 7.106,
+     "app": 32.099
+    },
+    {
+     "ms": 29.7,
+     "status": 200,
+     "db-count": 21.851,
+     "db-page": 1.952,
+     "app": 24.459
+    },
+    {
+     "ms": 40.3,
+     "status": 200,
+     "db-count": 25.37,
+     "db-page": 7.71,
+     "app": 33.706
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 21.805,
+     "db-page": 1.095,
+     "app": 23.61
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 24.38,
+     "db-page": 1.199,
+     "app": 26.247
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 21.817,
+     "db-page": 0.992,
+     "app": 23.513
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 20.368,
+     "db-page": 1.13,
+     "app": 22.31
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 28.939,
+     "db-page": 2.579,
+     "app": 32.264
+    },
+    {
+     "ms": 29.5,
+     "status": 200,
+     "db-count": 25.635,
+     "db-page": 1.748,
+     "app": 28.046
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 20.635,
+     "db-page": 1.161,
+     "app": 22.605
+    },
+    {
+     "ms": 29.8,
+     "status": 200,
+     "db-count": 25.325,
+     "db-page": 2.291,
+     "app": 28.33
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 22.729,
+     "db-page": 2.059,
+     "app": 25.543
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 21.593,
+     "db-page": 2.079,
+     "app": 24.511
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 23.649,
+     "db-page": 1.249,
+     "app": 25.582
+    },
+    {
+     "ms": 29.8,
+     "status": 200,
+     "db-count": 22.371,
+     "db-page": 2.051,
+     "app": 25.014
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 23.498,
+     "db-page": 1.399,
+     "app": 25.676
+    },
+    {
+     "ms": 33.3,
+     "status": 200,
+     "db-count": 27.758,
+     "db-page": 1.989,
+     "app": 30.587
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 28.705,
+     "db-page": 1.342,
+     "app": 30.686
+    },
+    {
+     "ms": 30.5,
+     "status": 200,
+     "db-count": 24.077,
+     "db-page": 1.22,
+     "app": 25.945
+    },
+    {
+     "ms": 34.6,
+     "status": 200,
+     "db-count": 25.724,
+     "db-page": 5.861,
+     "app": 32.429
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 26.175,
+     "db-page": 2.242,
+     "app": 29.061
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 26.163,
+     "db-page": 2.06,
+     "app": 28.863
+    },
+    {
+     "ms": 33.9,
+     "status": 200,
+     "db-count": 28.512,
+     "db-page": 1.248,
+     "app": 30.344
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 21.654,
+     "db-page": 1.343,
+     "app": 23.811
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 19.559,
+     "db-page": 2.516,
+     "app": 22.727
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 21.925,
+     "db-page": 1.203,
+     "app": 23.849
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 24.83,
+     "db-page": 1.074,
+     "app": 26.597
+    },
+    {
+     "ms": 35.2,
+     "status": 200,
+     "db-count": 28.887,
+     "db-page": 2.17,
+     "app": 31.675
+    },
+    {
+     "ms": 45.2,
+     "status": 200,
+     "db-count": 39.381,
+     "db-page": 2.215,
+     "app": 42.302
+    },
+    {
+     "ms": 27.4,
+     "status": 200,
+     "db-count": 22.521,
+     "db-page": 1.254,
+     "app": 24.48
+    },
+    {
+     "ms": 28.1,
+     "status": 200,
+     "db-count": 22.433,
+     "db-page": 1.314,
+     "app": 24.792
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 21.488,
+     "db-page": 1.985,
+     "app": 24.059
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 20.302,
+     "db-page": 1.688,
+     "app": 22.678
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 23.903,
+     "db-page": 1.192,
+     "app": 25.851
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 27.778,
+     "db-page": 1.27,
+     "app": 29.78
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 18.119,
+     "db-page": 1.154,
+     "app": 20.064
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 26.997,
+     "db-page": 1.583,
+     "app": 29.176
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 22.939,
+     "db-page": 1.245,
+     "app": 25.016
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 22.678,
+     "db-page": 1.173,
+     "app": 24.381
+    },
+    {
+     "ms": 32.5,
+     "status": 200,
+     "db-count": 29.183,
+     "db-page": 1.238,
+     "app": 31.135
+    },
+    {
+     "ms": 33.1,
+     "status": 200,
+     "db-count": 25.013,
+     "db-page": 4.038,
+     "app": 29.785
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 23.324,
+     "db-page": 4.367,
+     "app": 28.481
+    },
+    {
+     "ms": 28.2,
+     "status": 200,
+     "db-count": 23.189,
+     "db-page": 2.929,
+     "app": 26.842
+    },
+    {
+     "ms": 34.1,
+     "status": 200,
+     "db-count": 30.261,
+     "db-page": 1.484,
+     "app": 32.521
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 20.544,
+     "db-page": 3.012,
+     "app": 24.222
+    },
+    {
+     "ms": 32.6,
+     "status": 200,
+     "db-count": 26.211,
+     "db-page": 3.527,
+     "app": 30.385
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 24.025,
+     "db-page": 1.712,
+     "app": 26.384
+    },
+    {
+     "ms": 30.8,
+     "status": 200,
+     "db-count": 24.331,
+     "db-page": 4.509,
+     "app": 29.577
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 24.204,
+     "db-page": 1.681,
+     "app": 26.48
+    },
+    {
+     "ms": 24.5,
+     "status": 200,
+     "db-count": 21.169,
+     "db-page": 1.349,
+     "app": 23.105
+    },
+    {
+     "ms": 40.3,
+     "status": 200,
+     "db-count": 34.314,
+     "db-page": 3.534,
+     "app": 38.509
+    },
+    {
+     "ms": 28,
+     "status": 200,
+     "db-count": 24.158,
+     "db-page": 1.272,
+     "app": 26.177
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 20.818,
+     "db-page": 1.638,
+     "app": 23.093
+    },
+    {
+     "ms": 30,
+     "status": 200,
+     "db-count": 25.219,
+     "db-page": 1.28,
+     "app": 27.22
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 22.897,
+     "db-page": 1.276,
+     "app": 24.917
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 24.044,
+     "db-page": 1.172,
+     "app": 25.982
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 22.252,
+     "db-page": 1.383,
+     "app": 24.365
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 22.328,
+     "db-page": 1.927,
+     "app": 25.046
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 26.466,
+     "db-page": 1.092,
+     "app": 28.36
+    },
+    {
+     "ms": 30.6,
+     "status": 200,
+     "db-count": 26.335,
+     "db-page": 2.099,
+     "app": 29.162
+    },
+    {
+     "ms": 25.8,
+     "status": 200,
+     "db-count": 22.019,
+     "db-page": 1.087,
+     "app": 23.774
+    },
+    {
+     "ms": 33.7,
+     "status": 200,
+     "db-count": 26.288,
+     "db-page": 1.602,
+     "app": 29.054
+    },
+    {
+     "ms": 38.4,
+     "status": 200,
+     "db-count": 26.593,
+     "db-page": 1.836,
+     "app": 29.139
+    },
+    {
+     "ms": 28.5,
+     "status": 200,
+     "db-count": 22.296,
+     "db-page": 1.211,
+     "app": 24.195
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 21.502,
+     "db-page": 1.103,
+     "app": 23.241
+    },
+    {
+     "ms": 28.5,
+     "status": 200,
+     "db-count": 22.718,
+     "db-page": 1.261,
+     "app": 24.767
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 21.862,
+     "db-page": 3.412,
+     "app": 25.987
+    },
+    {
+     "ms": 24.9,
+     "status": 200,
+     "db-count": 20.34,
+     "db-page": 1.327,
+     "app": 22.455
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 22.815,
+     "db-page": 4.531,
+     "app": 27.89
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 18.919,
+     "db-page": 3.959,
+     "app": 23.686
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 20.853,
+     "db-page": 1.239,
+     "app": 22.808
+    },
+    {
+     "ms": 25.6,
+     "status": 200,
+     "db-count": 19.113,
+     "db-page": 1.565,
+     "app": 21.375
+    },
+    {
+     "ms": 37,
+     "status": 200,
+     "db-count": 26.282,
+     "db-page": 2.54,
+     "app": 29.603
+    },
+    {
+     "ms": 32.4,
+     "status": 200,
+     "db-count": 22.796,
+     "db-page": 1.125,
+     "app": 24.567
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 25.225,
+     "db-page": 2.031,
+     "app": 28.001
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 22.323,
+     "db-page": 1.461,
+     "app": 24.631
+    },
+    {
+     "ms": 36.7,
+     "status": 200,
+     "db-count": 29.9,
+     "db-page": 1.141,
+     "app": 31.768
+    },
+    {
+     "ms": 30.8,
+     "status": 200,
+     "db-count": 27.206,
+     "db-page": 1.261,
+     "app": 29.05
+    },
+    {
+     "ms": 46.7,
+     "status": 200,
+     "db-count": 35.707,
+     "db-page": 4.093,
+     "app": 44.602
+    },
+    {
+     "ms": 22,
+     "status": 200,
+     "db-count": 17.611,
+     "db-page": 2.309,
+     "app": 20.57
+    },
+    {
+     "ms": 29.1,
+     "status": 200,
+     "db-count": 24.198,
+     "db-page": 1.501,
+     "app": 26.552
+    },
+    {
+     "ms": 27.4,
+     "status": 200,
+     "db-count": 21.865,
+     "db-page": 2.885,
+     "app": 25.779
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 21.078,
+     "db-page": 1.598,
+     "app": 23.281
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 21.358,
+     "db-page": 2.214,
+     "app": 24.167
+    },
+    {
+     "ms": 31.7,
+     "status": 200,
+     "db-count": 20.692,
+     "db-page": 7.987,
+     "app": 29.352
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 22.585,
+     "db-page": 1.723,
+     "app": 25.041
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 22.538,
+     "db-page": 2.722,
+     "app": 25.897
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 21.462,
+     "db-page": 1.105,
+     "app": 23.128
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 20.305,
+     "db-page": 1.575,
+     "app": 22.349
+    },
+    {
+     "ms": 30.3,
+     "status": 200,
+     "db-count": 24.049,
+     "db-page": 1.314,
+     "app": 25.839
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 20.976,
+     "db-page": 1.256,
+     "app": 22.587
+    },
+    {
+     "ms": 25.3,
+     "status": 200,
+     "db-count": 21.789,
+     "db-page": 1.231,
+     "app": 23.735
+    },
+    {
+     "ms": 31.8,
+     "status": 200,
+     "db-count": 26.714,
+     "db-page": 1.19,
+     "app": 28.563
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 19.435,
+     "db-page": 4.628,
+     "app": 24.73
+    },
+    {
+     "ms": 37.5,
+     "status": 200,
+     "db-count": 29.819,
+     "db-page": 2.031,
+     "app": 32.553
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 22.195,
+     "db-page": 4.202,
+     "app": 27.126
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 21.639,
+     "db-page": 1.138,
+     "app": 23.42
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 18.547,
+     "db-page": 1.201,
+     "app": 20.355
+    },
+    {
+     "ms": 41.2,
+     "status": 200,
+     "db-count": 35.568,
+     "db-page": 3.272,
+     "app": 39.435
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 26.238,
+     "db-page": 1.17,
+     "app": 27.901
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 23.578,
+     "db-page": 1.244,
+     "app": 25.646
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 23.185,
+     "db-page": 1.036,
+     "app": 24.967
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 19.824,
+     "db-page": 1.474,
+     "app": 21.894
+    },
+    {
+     "ms": 33.4,
+     "status": 200,
+     "db-count": 27.438,
+     "db-page": 1.273,
+     "app": 29.388
+    },
+    {
+     "ms": 35.1,
+     "status": 200,
+     "db-count": 27.317,
+     "db-page": 2.897,
+     "app": 30.705
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 27.372,
+     "db-page": 1.002,
+     "app": 28.973
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 23.547,
+     "db-page": 1.046,
+     "app": 25.411
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 20.751,
+     "db-page": 3.661,
+     "app": 25.12
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 28.964,
+     "db-page": 1.906,
+     "app": 31.661
+    },
+    {
+     "ms": 31.4,
+     "status": 200,
+     "db-count": 25.36,
+     "db-page": 3.41,
+     "app": 29.423
+    },
+    {
+     "ms": 25.1,
+     "status": 200,
+     "db-count": 20.344,
+     "db-page": 2.018,
+     "app": 23.181
+    },
+    {
+     "ms": 32,
+     "status": 200,
+     "db-count": 24.666,
+     "db-page": 1.535,
+     "app": 26.901
+    },
+    {
+     "ms": 33.6,
+     "status": 200,
+     "db-count": 22.641,
+     "db-page": 2.811,
+     "app": 28.92
+    },
+    {
+     "ms": 37.2,
+     "status": 200,
+     "db-count": 26.844,
+     "db-page": 3.898,
+     "app": 31.267
+    },
+    {
+     "ms": 37.3,
+     "status": 200,
+     "db-count": 27.319,
+     "db-page": 3.717,
+     "app": 31.497
+    },
+    {
+     "ms": 25.3,
+     "status": 200,
+     "db-count": 19.08,
+     "db-page": 1.125,
+     "app": 20.995
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 23.324,
+     "db-page": 1.4,
+     "app": 25.546
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 23.304,
+     "db-page": 1.599,
+     "app": 25.677
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 24.153,
+     "db-page": 1.275,
+     "app": 26.167
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 22.525,
+     "db-page": 1.405,
+     "app": 24.481
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 20.539,
+     "db-page": 1.928,
+     "app": 23.021
+    },
+    {
+     "ms": 32.1,
+     "status": 200,
+     "db-count": 27.16,
+     "db-page": 1.326,
+     "app": 29.105
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 23.832,
+     "db-page": 0.935,
+     "app": 25.456
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 28.274,
+     "db-page": 0.911,
+     "app": 29.65
+    },
+    {
+     "ms": 35.9,
+     "status": 200,
+     "db-count": 32.167,
+     "db-page": 1.229,
+     "app": 34.158
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 21.152,
+     "db-page": 1.793,
+     "app": 23.879
+    },
+    {
+     "ms": 31,
+     "status": 200,
+     "db-count": 26.476,
+     "db-page": 2.166,
+     "app": 29.368
+    },
+    {
+     "ms": 34.4,
+     "status": 200,
+     "db-count": 23.445,
+     "db-page": 4.392,
+     "app": 28.39
+    },
+    {
+     "ms": 35.6,
+     "status": 200,
+     "db-count": 29.036,
+     "db-page": 1.232,
+     "app": 30.849
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 25.057,
+     "db-page": 1.082,
+     "app": 26.789
+    },
+    {
+     "ms": 25.1,
+     "status": 200,
+     "db-count": 21.756,
+     "db-page": 1.176,
+     "app": 23.595
+    },
+    {
+     "ms": 34.4,
+     "status": 200,
+     "db-count": 27.203,
+     "db-page": 4.482,
+     "app": 32.415
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 21.845,
+     "db-page": 1.342,
+     "app": 23.761
+    },
+    {
+     "ms": 29.6,
+     "status": 200,
+     "db-count": 24.084,
+     "db-page": 1.988,
+     "app": 27.281
+    },
+    {
+     "ms": 38.8,
+     "status": 200,
+     "db-count": 34.545,
+     "db-page": 1.078,
+     "app": 36.359
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 22.472,
+     "db-page": 1.734,
+     "app": 24.92
+    },
+    {
+     "ms": 36.3,
+     "status": 200,
+     "db-count": 29.414,
+     "db-page": 1.463,
+     "app": 31.578
+    },
+    {
+     "ms": 32.4,
+     "status": 200,
+     "db-count": 23.955,
+     "db-page": 1.523,
+     "app": 30.342
+    },
+    {
+     "ms": 30.3,
+     "status": 200,
+     "db-count": 21.381,
+     "db-page": 5.127,
+     "app": 27.3
+    },
+    {
+     "ms": 22.7,
+     "status": 200,
+     "db-count": 16.915,
+     "db-page": 1.603,
+     "app": 19.121
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 21.649,
+     "db-page": 1.491,
+     "app": 23.88
+    },
+    {
+     "ms": 37.8,
+     "status": 200,
+     "db-count": 30.937,
+     "db-page": 4.711,
+     "app": 36.395
+    },
+    {
+     "ms": 37,
+     "status": 200,
+     "db-count": 27.344,
+     "db-page": 1.794,
+     "app": 29.921
+    },
+    {
+     "ms": 34.7,
+     "status": 200,
+     "db-count": 22.951,
+     "db-page": 2.213,
+     "app": 25.884
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 20.485,
+     "db-page": 1.555,
+     "app": 23.715
+    },
+    {
+     "ms": 35.2,
+     "status": 200,
+     "db-count": 27.714,
+     "db-page": 1.419,
+     "app": 29.804
+    },
+    {
+     "ms": 35.4,
+     "status": 200,
+     "db-count": 24.211,
+     "db-page": 5.008,
+     "app": 29.81
+    },
+    {
+     "ms": 36.5,
+     "status": 200,
+     "db-count": 33.342,
+     "db-page": 1.025,
+     "app": 34.857
+    },
+    {
+     "ms": 29.7,
+     "status": 200,
+     "db-count": 24.434,
+     "db-page": 3.201,
+     "app": 28.359
+    },
+    {
+     "ms": 35.3,
+     "status": 200,
+     "db-count": 24.416,
+     "db-page": 8.139,
+     "app": 33.345
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 28.3,
+     "db-page": 1.682,
+     "app": 30.729
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 23.956,
+     "db-page": 2.439,
+     "app": 27.106
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 23.557,
+     "db-page": 3.323,
+     "app": 27.436
+    },
+    {
+     "ms": 32,
+     "status": 200,
+     "db-count": 27.032,
+     "db-page": 1.723,
+     "app": 29.785
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 22.34,
+     "db-page": 1.105,
+     "app": 24.29
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 23.574,
+     "db-page": 3.591,
+     "app": 27.969
+    },
+    {
+     "ms": 22.9,
+     "status": 200,
+     "db-count": 19.27,
+     "db-page": 1.034,
+     "app": 20.92
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 22.546,
+     "db-page": 1.066,
+     "app": 24.392
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 24.39,
+     "db-page": 1.408,
+     "app": 26.562
+    },
+    {
+     "ms": 39.6,
+     "status": 200,
+     "db-count": 36.299,
+     "db-page": 1.21,
+     "app": 38.307
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 23.475,
+     "db-page": 1.792,
+     "app": 25.985
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 14.463,
+     "db-page": 2.089,
+     "app": 17.116
+    },
+    {
+     "ms": 26.3,
+     "status": 200,
+     "db-count": 22.862,
+     "db-page": 1.142,
+     "app": 24.583
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 25.574,
+     "db-page": 2.62,
+     "app": 28.983
+    },
+    {
+     "ms": 29.6,
+     "status": 200,
+     "db-count": 23.255,
+     "db-page": 1.433,
+     "app": 25.212
+    },
+    {
+     "ms": 33.3,
+     "status": 200,
+     "db-count": 25.779,
+     "db-page": 3.685,
+     "app": 30.011
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 22.244,
+     "db-page": 1.365,
+     "app": 24.345
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 23.057,
+     "db-page": 1.21,
+     "app": 25.208
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 22.649,
+     "db-page": 2.198,
+     "app": 25.592
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 21.259,
+     "db-page": 1.213,
+     "app": 23.013
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 27.706,
+     "db-page": 1.319,
+     "app": 29.75
+    },
+    {
+     "ms": 30.1,
+     "status": 200,
+     "db-count": 26.085,
+     "db-page": 1.335,
+     "app": 28.263
+    },
+    {
+     "ms": 37.3,
+     "status": 200,
+     "db-count": 33.252,
+     "db-page": 1.112,
+     "app": 35
+    },
+    {
+     "ms": 29.8,
+     "status": 200,
+     "db-count": 25.915,
+     "db-page": 1.445,
+     "app": 28.023
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 22.513,
+     "db-page": 2.361,
+     "app": 25.61
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 18.127,
+     "db-page": 1.367,
+     "app": 20.139
+    },
+    {
+     "ms": 33,
+     "status": 200,
+     "db-count": 28.843,
+     "db-page": 1.595,
+     "app": 30.935
+    },
+    {
+     "ms": 29.7,
+     "status": 200,
+     "db-count": 26.02,
+     "db-page": 1.095,
+     "app": 27.841
+    },
+    {
+     "ms": 34.3,
+     "status": 200,
+     "db-count": 25.715,
+     "db-page": 1.232,
+     "app": 27.659
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 23.731,
+     "db-page": 1.719,
+     "app": 26.159
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 24.187,
+     "db-page": 1.526,
+     "app": 26.422
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 24.684,
+     "db-page": 1.359,
+     "app": 26.632
+    },
+    {
+     "ms": 35.3,
+     "status": 200,
+     "db-count": 29.906,
+     "db-page": 2.408,
+     "app": 33.037
+    },
+    {
+     "ms": 38.1,
+     "status": 200,
+     "db-count": 33.197,
+     "db-page": 2.973,
+     "app": 36.932
+    },
+    {
+     "ms": 35.5,
+     "status": 200,
+     "db-count": 29.433,
+     "db-page": 1.909,
+     "app": 32.088
+    },
+    {
+     "ms": 35.7,
+     "status": 200,
+     "db-count": 27.895,
+     "db-page": 3.075,
+     "app": 31.7
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 22.884,
+     "db-page": 1.426,
+     "app": 25.105
+    },
+    {
+     "ms": 34.2,
+     "status": 200,
+     "db-count": 30.203,
+     "db-page": 1.16,
+     "app": 32.049
+    },
+    {
+     "ms": 30.7,
+     "status": 200,
+     "db-count": 23.429,
+     "db-page": 4.592,
+     "app": 28.746
+    },
+    {
+     "ms": 31.5,
+     "status": 200,
+     "db-count": 23.196,
+     "db-page": 2.103,
+     "app": 26.023
+    },
+    {
+     "ms": 29.8,
+     "status": 200,
+     "db-count": 23.464,
+     "db-page": 2.97,
+     "app": 27.336
+    },
+    {
+     "ms": 24.1,
+     "status": 200,
+     "db-count": 19.851,
+     "db-page": 1.202,
+     "app": 21.89
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 18.532,
+     "db-page": 2.375,
+     "app": 21.603
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 20.236,
+     "db-page": 1.565,
+     "app": 22.453
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 29.778,
+     "db-page": 1.862,
+     "app": 32.372
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 28.492,
+     "db-page": 1.713,
+     "app": 30.868
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 24.392,
+     "db-page": 5.81,
+     "app": 30.871
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 28.492,
+     "db-page": 1.701,
+     "app": 30.799
+    },
+    {
+     "ms": 40,
+     "status": 200,
+     "db-count": 31.268,
+     "db-page": 4.926,
+     "app": 36.878
+    },
+    {
+     "ms": 35.3,
+     "status": 200,
+     "db-count": 27.751,
+     "db-page": 2.335,
+     "app": 30.759
+    },
+    {
+     "ms": 33.9,
+     "status": 200,
+     "db-count": 29.073,
+     "db-page": 1.461,
+     "app": 31.252
+    },
+    {
+     "ms": 33.9,
+     "status": 200,
+     "db-count": 30.548,
+     "db-page": 1.549,
+     "app": 32.686
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 28.289,
+     "db-page": 1.127,
+     "app": 30.211
+    },
+    {
+     "ms": 41.3,
+     "status": 200,
+     "db-count": 33.386,
+     "db-page": 1.931,
+     "app": 35.965
+    },
+    {
+     "ms": 39.9,
+     "status": 200,
+     "db-count": 28.885,
+     "db-page": 4.571,
+     "app": 34.128
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 28.752,
+     "db-page": 1.092,
+     "app": 30.42
+    },
+    {
+     "ms": 44.5,
+     "status": 200,
+     "db-count": 37.473,
+     "db-page": 1.285,
+     "app": 39.434
+    },
+    {
+     "ms": 42.8,
+     "status": 200,
+     "db-count": 37.262,
+     "db-page": 1.478,
+     "app": 39.412
+    },
+    {
+     "ms": 41,
+     "status": 200,
+     "db-count": 34.707,
+     "db-page": 2.086,
+     "app": 37.567
+    },
+    {
+     "ms": 41.7,
+     "status": 200,
+     "db-count": 34.345,
+     "db-page": 2.705,
+     "app": 37.651
+    },
+    {
+     "ms": 34.7,
+     "status": 200,
+     "db-count": 29.438,
+     "db-page": 1.065,
+     "app": 31.206
+    },
+    {
+     "ms": 34.7,
+     "status": 200,
+     "db-count": 26.366,
+     "db-page": 6.486,
+     "app": 33.532
+    },
+    {
+     "ms": 40.7,
+     "status": 200,
+     "db-count": 33.3,
+     "db-page": 4.426,
+     "app": 38.482
+    },
+    {
+     "ms": 36.3,
+     "status": 200,
+     "db-count": 26.078,
+     "db-page": 1.755,
+     "app": 28.5
+    },
+    {
+     "ms": 32.4,
+     "status": 200,
+     "db-count": 26.594,
+     "db-page": 3.151,
+     "app": 30.484
+    },
+    {
+     "ms": 35.6,
+     "status": 200,
+     "db-count": 30.166,
+     "db-page": 2.579,
+     "app": 33.466
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 25.498,
+     "db-page": 2.753,
+     "app": 28.982
+    },
+    {
+     "ms": 42.3,
+     "status": 200,
+     "db-count": 33.91,
+     "db-page": 2.602,
+     "app": 37.149
+    },
+    {
+     "ms": 38.6,
+     "status": 200,
+     "db-count": 31.199,
+     "db-page": 1.131,
+     "app": 33.178
+    },
+    {
+     "ms": 36.9,
+     "status": 200,
+     "db-count": 30.464,
+     "db-page": 3.646,
+     "app": 34.882
+    },
+    {
+     "ms": 52.3,
+     "status": 200,
+     "db-count": 43.872,
+     "db-page": 3.011,
+     "app": 47.608
+    },
+    {
+     "ms": 44.4,
+     "status": 200,
+     "db-count": 36.034,
+     "db-page": 4.052,
+     "app": 40.844
+    },
+    {
+     "ms": 41.9,
+     "status": 200,
+     "db-count": 35.039,
+     "db-page": 4.668,
+     "app": 40.623
+    },
+    {
+     "ms": 40.1,
+     "status": 200,
+     "db-count": 34.6,
+     "db-page": 2.719,
+     "app": 38.16
+    },
+    {
+     "ms": 33.7,
+     "status": 200,
+     "db-count": 27.456,
+     "db-page": 2.489,
+     "app": 30.76
+    },
+    {
+     "ms": 44.1,
+     "status": 200,
+     "db-count": 33.761,
+     "db-page": 8.147,
+     "app": 42.737
+    },
+    {
+     "ms": 47.7,
+     "status": 200,
+     "db-count": 35.972,
+     "db-page": 5.481,
+     "app": 42.22
+    },
+    {
+     "ms": 40.4,
+     "status": 200,
+     "db-count": 36.759,
+     "db-page": 1.59,
+     "app": 39.287
+    },
+    {
+     "ms": 33,
+     "status": 200,
+     "db-count": 26.851,
+     "db-page": 1.566,
+     "app": 29.221
+    },
+    {
+     "ms": 55.7,
+     "status": 200,
+     "db-count": 51.643,
+     "db-page": 1.379,
+     "app": 53.882
+    },
+    {
+     "ms": 52.6,
+     "status": 200,
+     "db-count": 42.47,
+     "db-page": 7.733,
+     "app": 51.18
+    },
+    {
+     "ms": 32.9,
+     "status": 200,
+     "db-count": 28.433,
+     "db-page": 2.301,
+     "app": 31.55
+    },
+    {
+     "ms": 32.9,
+     "status": 200,
+     "db-count": 27.662,
+     "db-page": 2.759,
+     "app": 31.319
+    },
+    {
+     "ms": 38.6,
+     "status": 200,
+     "db-count": 34.882,
+     "db-page": 1.351,
+     "app": 36.959
+    },
+    {
+     "ms": 48.9,
+     "status": 200,
+     "db-count": 43.335,
+     "db-page": 2.229,
+     "app": 46.357
+    },
+    {
+     "ms": 55.1,
+     "status": 200,
+     "db-count": 50.049,
+     "db-page": 3.178,
+     "app": 53.89
+    },
+    {
+     "ms": 35.2,
+     "status": 200,
+     "db-count": 30.854,
+     "db-page": 1.911,
+     "app": 33.766
+    },
+    {
+     "ms": 37.2,
+     "status": 200,
+     "db-count": 32.888,
+     "db-page": 1.563,
+     "app": 35.232
+    },
+    {
+     "ms": 34.2,
+     "status": 200,
+     "db-count": 25.102,
+     "db-page": 1.322,
+     "app": 27.21
+    },
+    {
+     "ms": 51,
+     "status": 200,
+     "db-count": 46.538,
+     "db-page": 2.165,
+     "app": 49.493
+    },
+    {
+     "ms": 35.6,
+     "status": 200,
+     "db-count": 29.594,
+     "db-page": 3.169,
+     "app": 33.589
+    },
+    {
+     "ms": 45.5,
+     "status": 200,
+     "db-count": 40.051,
+     "db-page": 1.934,
+     "app": 42.739
+    },
+    {
+     "ms": 45.6,
+     "status": 200,
+     "db-count": 37.306,
+     "db-page": 3.877,
+     "app": 43.022
+    },
+    {
+     "ms": 34.9,
+     "status": 200,
+     "db-count": 30.196,
+     "db-page": 1.499,
+     "app": 32.52
+    },
+    {
+     "ms": 37.3,
+     "status": 200,
+     "db-count": 32.503,
+     "db-page": 1.417,
+     "app": 34.865
+    },
+    {
+     "ms": 34.9,
+     "status": 200,
+     "db-count": 30.804,
+     "db-page": 1.525,
+     "app": 33.135
+    },
+    {
+     "ms": 36.7,
+     "status": 200,
+     "db-count": 32.194,
+     "db-page": 2.151,
+     "app": 35.114
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 22.465,
+     "db-page": 4.773,
+     "app": 27.999
+    },
+    {
+     "ms": 31.8,
+     "status": 200,
+     "db-count": 26.487,
+     "db-page": 1.344,
+     "app": 28.752
+    },
+    {
+     "ms": 35.4,
+     "status": 200,
+     "db-count": 30.563,
+     "db-page": 1.567,
+     "app": 32.728
+    },
+    {
+     "ms": 39.7,
+     "status": 200,
+     "db-count": 33.302,
+     "db-page": 3.18,
+     "app": 37.118
+    },
+    {
+     "ms": 36.2,
+     "status": 200,
+     "db-count": 30.944,
+     "db-page": 1.531,
+     "app": 33.33
+    },
+    {
+     "ms": 40.2,
+     "status": 200,
+     "db-count": 33.68,
+     "db-page": 1.407,
+     "app": 35.833
+    },
+    {
+     "ms": 48.4,
+     "status": 200,
+     "db-count": 41.963,
+     "db-page": 2.032,
+     "app": 44.771
+    },
+    {
+     "ms": 40.4,
+     "status": 200,
+     "db-count": 29.534,
+     "db-page": 2.687,
+     "app": 34.024
+    },
+    {
+     "ms": 47.2,
+     "status": 200,
+     "db-count": 40.788,
+     "db-page": 1.448,
+     "app": 42.99
+    },
+    {
+     "ms": 30,
+     "status": 200,
+     "db-count": 26.102,
+     "db-page": 1.166,
+     "app": 28.509
+    },
+    {
+     "ms": 37.4,
+     "status": 200,
+     "db-count": 29.378,
+     "db-page": 5.677,
+     "app": 35.803
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 23.373,
+     "db-page": 1.223,
+     "app": 25.413
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 27.675,
+     "db-page": 3.372,
+     "app": 31.834
+    },
+    {
+     "ms": 33,
+     "status": 200,
+     "db-count": 24.201,
+     "db-page": 1.674,
+     "app": 27.209
+    },
+    {
+     "ms": 34.8,
+     "status": 200,
+     "db-count": 29.159,
+     "db-page": 2.878,
+     "app": 32.628
+    },
+    {
+     "ms": 39.6,
+     "status": 200,
+     "db-count": 35.05,
+     "db-page": 1.4,
+     "app": 37.266
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 27.44,
+     "db-page": 1.735,
+     "app": 29.951
+    },
+    {
+     "ms": 33.6,
+     "status": 200,
+     "db-count": 28.386,
+     "db-page": 2.95,
+     "app": 31.986
+    },
+    {
+     "ms": 38,
+     "status": 200,
+     "db-count": 30.96,
+     "db-page": 1.759,
+     "app": 33.609
+    },
+    {
+     "ms": 47.9,
+     "status": 200,
+     "db-count": 43.868,
+     "db-page": 1.747,
+     "app": 46.392
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 28.691,
+     "db-page": 3.07,
+     "app": 32.529
+    },
+    {
+     "ms": 37.2,
+     "status": 200,
+     "db-count": 33.412,
+     "db-page": 1.385,
+     "app": 35.638
+    },
+    {
+     "ms": 37,
+     "status": 200,
+     "db-count": 29.335,
+     "db-page": 5.525,
+     "app": 35.643
+    },
+    {
+     "ms": 43.8,
+     "status": 200,
+     "db-count": 32.668,
+     "db-page": 6.08,
+     "app": 39.631
+    },
+    {
+     "ms": 41.4,
+     "status": 200,
+     "db-count": 31.875,
+     "db-page": 5.329,
+     "app": 38.823
+    },
+    {
+     "ms": 42,
+     "status": 200,
+     "db-count": 37.352,
+     "db-page": 1.365,
+     "app": 39.416
+    },
+    {
+     "ms": 37.8,
+     "status": 200,
+     "db-count": 31.111,
+     "db-page": 2.295,
+     "app": 34.343
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 24.464,
+     "db-page": 1.703,
+     "app": 27.013
+    },
+    {
+     "ms": 33.3,
+     "status": 200,
+     "db-count": 28.795,
+     "db-page": 1.32,
+     "app": 30.842
+    },
+    {
+     "ms": 36.5,
+     "status": 200,
+     "db-count": 25.023,
+     "db-page": 6.347,
+     "app": 32.206
+    },
+    {
+     "ms": 42.2,
+     "status": 200,
+     "db-count": 27.712,
+     "db-page": 4.055,
+     "app": 32.501
+    },
+    {
+     "ms": 36.3,
+     "status": 200,
+     "db-count": 29.249,
+     "db-page": 3.311,
+     "app": 33.477
+    },
+    {
+     "ms": 39.1,
+     "status": 200,
+     "db-count": 30.089,
+     "db-page": 2.811,
+     "app": 33.508
+    },
+    {
+     "ms": 38.7,
+     "status": 200,
+     "db-count": 30.385,
+     "db-page": 2.711,
+     "app": 33.861
+    },
+    {
+     "ms": 36.2,
+     "status": 200,
+     "db-count": 27.133,
+     "db-page": 2.298,
+     "app": 30.261
+    },
+    {
+     "ms": 45.4,
+     "status": 200,
+     "db-count": 41.599,
+     "db-page": 1.464,
+     "app": 43.841
+    },
+    {
+     "ms": 43.1,
+     "status": 200,
+     "db-count": 34.013,
+     "db-page": 1.387,
+     "app": 36.397
+    },
+    {
+     "ms": 39.6,
+     "status": 200,
+     "db-count": 32.476,
+     "db-page": 1.871,
+     "app": 35.172
+    },
+    {
+     "ms": 35.6,
+     "status": 200,
+     "db-count": 30.537,
+     "db-page": 2.419,
+     "app": 33.692
+    },
+    {
+     "ms": 29.4,
+     "status": 200,
+     "db-count": 24.626,
+     "db-page": 1.116,
+     "app": 26.504
+    },
+    {
+     "ms": 44.1,
+     "status": 200,
+     "db-count": 38.517,
+     "db-page": 1.246,
+     "app": 40.591
+    },
+    {
+     "ms": 40.8,
+     "status": 200,
+     "db-count": 34.096,
+     "db-page": 1.104,
+     "app": 36.003
+    },
+    {
+     "ms": 37.6,
+     "status": 200,
+     "db-count": 25.492,
+     "db-page": 1.909,
+     "app": 32.452
+    },
+    {
+     "ms": 28.1,
+     "status": 200,
+     "db-count": 24.233,
+     "db-page": 1.288,
+     "app": 26.879
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 26.579,
+     "db-page": 3.936,
+     "app": 31.321
+    },
+    {
+     "ms": 35.6,
+     "status": 200,
+     "db-count": 31.148,
+     "db-page": 1.403,
+     "app": 33.259
+    },
+    {
+     "ms": 38.4,
+     "status": 200,
+     "db-count": 30.679,
+     "db-page": 5.446,
+     "app": 36.843
+    },
+    {
+     "ms": 37.3,
+     "status": 200,
+     "db-count": 32.956,
+     "db-page": 2.448,
+     "app": 36.132
+    },
+    {
+     "ms": 32,
+     "status": 200,
+     "db-count": 26.994,
+     "db-page": 2.11,
+     "app": 29.922
+    },
+    {
+     "ms": 25.9,
+     "status": 200,
+     "db-count": 21.786,
+     "db-page": 1.305,
+     "app": 23.84
+    },
+    {
+     "ms": 31.9,
+     "status": 200,
+     "db-count": 28.957,
+     "db-page": 1.056,
+     "app": 30.744
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 21.376,
+     "db-page": 1.318,
+     "app": 23.537
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 24.201,
+     "db-page": 1.065,
+     "app": 26.083
+    },
+    {
+     "ms": 36.1,
+     "status": 200,
+     "db-count": 27.415,
+     "db-page": 3.157,
+     "app": 34.932
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 24.087,
+     "db-page": 1.235,
+     "app": 26.022
+    },
+    {
+     "ms": 25.3,
+     "status": 200,
+     "db-count": 21.932,
+     "db-page": 0.921,
+     "app": 23.413
+    },
+    {
+     "ms": 38.2,
+     "status": 200,
+     "db-count": 28.093,
+     "db-page": 5.953,
+     "app": 34.707
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 22.057,
+     "db-page": 1.092,
+     "app": 23.816
+    },
+    {
+     "ms": 24.6,
+     "status": 200,
+     "db-count": 18.497,
+     "db-page": 4.225,
+     "app": 23.368
+    },
+    {
+     "ms": 30.5,
+     "status": 200,
+     "db-count": 21.235,
+     "db-page": 6.076,
+     "app": 28.095
+    },
+    {
+     "ms": 34.3,
+     "status": 200,
+     "db-count": 23.917,
+     "db-page": 4.034,
+     "app": 28.688
+    },
+    {
+     "ms": 24.5,
+     "status": 200,
+     "db-count": 20.407,
+     "db-page": 1.239,
+     "app": 22.268
+    },
+    {
+     "ms": 26.5,
+     "status": 200,
+     "db-count": 22.644,
+     "db-page": 1.48,
+     "app": 24.845
+    },
+    {
+     "ms": 22.4,
+     "status": 200,
+     "db-count": 19.027,
+     "db-page": 1.02,
+     "app": 20.71
+    },
+    {
+     "ms": 26.5,
+     "status": 200,
+     "db-count": 21.792,
+     "db-page": 2.119,
+     "app": 24.598
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 22.595,
+     "db-page": 0.84,
+     "app": 24.092
+    },
+    {
+     "ms": 22,
+     "status": 200,
+     "db-count": 18.405,
+     "db-page": 1.128,
+     "app": 20.191
+    },
+    {
+     "ms": 27.4,
+     "status": 200,
+     "db-count": 24.599,
+     "db-page": 0.988,
+     "app": 26.223
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 21.921,
+     "db-page": 0.731,
+     "app": 23.244
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 19.667,
+     "db-page": 0.89,
+     "app": 21.256
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 20.55,
+     "db-page": 0.849,
+     "app": 22.047
+    }
+   ]
+  },
+  {
+   "scenario": "education",
+   "description": "Education multi-select: education IN (B.Tech, MBA, M.Tech)",
+   "path": "/api/candidates/search?education=B.Tech,MBA,M.Tech&page=1&pageSize=20",
+   "concurrency": 8,
+   "warmupDiscarded": 50,
+   "requests": 500,
+   "wallSeconds": 1.4,
+   "rps": 350.8,
+   "errors": 0,
+   "timeouts": 0,
+   "statusCounts": {
+    "200": 500
+   },
+   "e2eMs": {
+    "n": 500,
+    "avg": 22.7,
+    "p50": 21.9,
+    "p95": 30.7,
+    "p99": 34.5,
+    "max": 42.5
+   },
+   "server": {
+    "dbCountMs": {
+     "n": 500,
+     "avg": 15.9,
+     "p50": 15.1,
+     "p95": 22.3,
+     "p99": 26.4,
+     "max": 31.9
+    },
+    "dbPageMs": {
+     "n": 500,
+     "avg": 2.7,
+     "p50": 2.1,
+     "p95": 6.2,
+     "p99": 7.7,
+     "max": 10.3
+    },
+    "dbTotalMs": {
+     "n": 500,
+     "avg": 18.6,
+     "p50": 17.8,
+     "p95": 26.2,
+     "p99": 30.6,
+     "max": 37.2
+    },
+    "appMs": {
+     "n": 500,
+     "avg": 19.5,
+     "p50": 18.7,
+     "p95": 27.3,
+     "p99": 31.2,
+     "max": 38
+    }
+   },
+   "outsideAppMs": {
+    "n": 500,
+    "avg": 3.2,
+    "p50": 2.8,
+    "p95": 6.5,
+    "p99": 8.3,
+    "max": 9.7
+   },
+   "firstErrors": [],
+   "samples": [
+    {
+     "ms": 22.9,
+     "status": 200,
+     "db-count": 17.274,
+     "db-page": 1.493,
+     "app": 19.403
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 20.225,
+     "db-page": 2.298,
+     "app": 23.285
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 17.762,
+     "db-page": 1.309,
+     "app": 19.81
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 16.704,
+     "db-page": 1.945,
+     "app": 19.113
+    },
+    {
+     "ms": 20.9,
+     "status": 200,
+     "db-count": 15.933,
+     "db-page": 2.389,
+     "app": 18.839
+    },
+    {
+     "ms": 23.9,
+     "status": 200,
+     "db-count": 18.066,
+     "db-page": 2.071,
+     "app": 20.833
+    },
+    {
+     "ms": 33.6,
+     "status": 200,
+     "db-count": 24.662,
+     "db-page": 5.941,
+     "app": 31.234
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 20.967,
+     "db-page": 2.389,
+     "app": 23.974
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 12.373,
+     "db-page": 1.685,
+     "app": 14.696
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 17.786,
+     "db-page": 3.89,
+     "app": 22.556
+    },
+    {
+     "ms": 29.1,
+     "status": 200,
+     "db-count": 23.564,
+     "db-page": 1.677,
+     "app": 25.83
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 17.433,
+     "db-page": 1.802,
+     "app": 19.814
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 20.397,
+     "db-page": 2.054,
+     "app": 23.08
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 16.334,
+     "db-page": 1.724,
+     "app": 18.627
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 14.384,
+     "db-page": 2.947,
+     "app": 19.131
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 17.17,
+     "db-page": 2.073,
+     "app": 19.941
+    },
+    {
+     "ms": 22.3,
+     "status": 200,
+     "db-count": 13.083,
+     "db-page": 1.766,
+     "app": 21.1
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 21.753,
+     "db-page": 1.725,
+     "app": 24.096
+    },
+    {
+     "ms": 21.4,
+     "status": 200,
+     "db-count": 17.757,
+     "db-page": 1.535,
+     "app": 19.841
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 15.549,
+     "db-page": 2.23,
+     "app": 18.582
+    },
+    {
+     "ms": 23,
+     "status": 200,
+     "db-count": 14.454,
+     "db-page": 2.514,
+     "app": 17.666
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 13.669,
+     "db-page": 1.989,
+     "app": 16.869
+    },
+    {
+     "ms": 23.7,
+     "status": 200,
+     "db-count": 14.163,
+     "db-page": 5.262,
+     "app": 20.145
+    },
+    {
+     "ms": 28.5,
+     "status": 200,
+     "db-count": 16.945,
+     "db-page": 7.282,
+     "app": 27.13
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 13.306,
+     "db-page": 1.947,
+     "app": 16.038
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 15.55,
+     "db-page": 1.576,
+     "app": 17.711
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 14.915,
+     "db-page": 1.277,
+     "app": 16.985
+    },
+    {
+     "ms": 22.9,
+     "status": 200,
+     "db-count": 15.868,
+     "db-page": 2.003,
+     "app": 18.519
+    },
+    {
+     "ms": 31,
+     "status": 200,
+     "db-count": 19.518,
+     "db-page": 7.233,
+     "app": 27.408
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 13.622,
+     "db-page": 1.565,
+     "app": 15.907
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 14.491,
+     "db-page": 2.334,
+     "app": 17.643
+    },
+    {
+     "ms": 25.7,
+     "status": 200,
+     "db-count": 14.751,
+     "db-page": 3.217,
+     "app": 18.753
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 14.159,
+     "db-page": 3.751,
+     "app": 18.681
+    },
+    {
+     "ms": 20.3,
+     "status": 200,
+     "db-count": 14.187,
+     "db-page": 1.628,
+     "app": 16.676
+    },
+    {
+     "ms": 18.7,
+     "status": 200,
+     "db-count": 13.77,
+     "db-page": 1.783,
+     "app": 16.216
+    },
+    {
+     "ms": 18.6,
+     "status": 200,
+     "db-count": 12.568,
+     "db-page": 3.319,
+     "app": 16.773
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 21.131,
+     "db-page": 2.054,
+     "app": 25.112
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 19.065,
+     "db-page": 2.971,
+     "app": 22.74
+    },
+    {
+     "ms": 22.7,
+     "status": 200,
+     "db-count": 18.087,
+     "db-page": 1.745,
+     "app": 20.646
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 13.902,
+     "db-page": 3.08,
+     "app": 17.705
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.003,
+     "db-page": 1.562,
+     "app": 16.359
+    },
+    {
+     "ms": 21.9,
+     "status": 200,
+     "db-count": 12.783,
+     "db-page": 6.443,
+     "app": 19.779
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 19.115,
+     "db-page": 5.626,
+     "app": 25.291
+    },
+    {
+     "ms": 22.2,
+     "status": 200,
+     "db-count": 12.001,
+     "db-page": 1.566,
+     "app": 14.314
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 13.778,
+     "db-page": 2.5,
+     "app": 17.001
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 17.463,
+     "db-page": 2.485,
+     "app": 21.118
+    },
+    {
+     "ms": 24.4,
+     "status": 200,
+     "db-count": 16.012,
+     "db-page": 5.702,
+     "app": 22.589
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 13.457,
+     "db-page": 1.601,
+     "app": 16.502
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 13.636,
+     "db-page": 2.772,
+     "app": 17.558
+    },
+    {
+     "ms": 29.5,
+     "status": 200,
+     "db-count": 20.417,
+     "db-page": 5.318,
+     "app": 26.545
+    },
+    {
+     "ms": 30.3,
+     "status": 200,
+     "db-count": 23.365,
+     "db-page": 3.718,
+     "app": 27.963
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 19.128,
+     "db-page": 2.729,
+     "app": 24.744
+    },
+    {
+     "ms": 26.3,
+     "status": 200,
+     "db-count": 19.089,
+     "db-page": 3.445,
+     "app": 23.301
+    },
+    {
+     "ms": 20.1,
+     "status": 200,
+     "db-count": 13.959,
+     "db-page": 2.843,
+     "app": 17.429
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 12.433,
+     "db-page": 4.094,
+     "app": 17.241
+    },
+    {
+     "ms": 21.2,
+     "status": 200,
+     "db-count": 14.888,
+     "db-page": 2.145,
+     "app": 17.659
+    },
+    {
+     "ms": 25,
+     "status": 200,
+     "db-count": 17.214,
+     "db-page": 3.973,
+     "app": 21.933
+    },
+    {
+     "ms": 23.9,
+     "status": 200,
+     "db-count": 14.276,
+     "db-page": 5.63,
+     "app": 20.728
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 21.557,
+     "db-page": 1.2,
+     "app": 23.57
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 22.015,
+     "db-page": 1.442,
+     "app": 24.142
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 20.303,
+     "db-page": 1.46,
+     "app": 22.722
+    },
+    {
+     "ms": 22.4,
+     "status": 200,
+     "db-count": 12.624,
+     "db-page": 4.506,
+     "app": 18.02
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 15.919,
+     "db-page": 1.648,
+     "app": 18.317
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 13.897,
+     "db-page": 2.329,
+     "app": 16.892
+    },
+    {
+     "ms": 23.9,
+     "status": 200,
+     "db-count": 16.971,
+     "db-page": 4.308,
+     "app": 22.026
+    },
+    {
+     "ms": 18.5,
+     "status": 200,
+     "db-count": 11.305,
+     "db-page": 4.999,
+     "app": 17.167
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 18.353,
+     "db-page": 1.702,
+     "app": 20.817
+    },
+    {
+     "ms": 21.9,
+     "status": 200,
+     "db-count": 17.565,
+     "db-page": 1.584,
+     "app": 19.844
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 18.261,
+     "db-page": 1.854,
+     "app": 20.738
+    },
+    {
+     "ms": 24.9,
+     "status": 200,
+     "db-count": 13.492,
+     "db-page": 1.856,
+     "app": 15.906
+    },
+    {
+     "ms": 23,
+     "status": 200,
+     "db-count": 13.318,
+     "db-page": 1.429,
+     "app": 15.799
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 13.78,
+     "db-page": 1.337,
+     "app": 15.572
+    },
+    {
+     "ms": 22.8,
+     "status": 200,
+     "db-count": 15.344,
+     "db-page": 1.708,
+     "app": 17.84
+    },
+    {
+     "ms": 20.8,
+     "status": 200,
+     "db-count": 13.265,
+     "db-page": 1.414,
+     "app": 15.502
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 13.307,
+     "db-page": 4.417,
+     "app": 18.426
+    },
+    {
+     "ms": 35,
+     "status": 200,
+     "db-count": 24.752,
+     "db-page": 1.93,
+     "app": 27.258
+    },
+    {
+     "ms": 30.4,
+     "status": 200,
+     "db-count": 19.836,
+     "db-page": 2.692,
+     "app": 23.036
+    },
+    {
+     "ms": 28.8,
+     "status": 200,
+     "db-count": 20.895,
+     "db-page": 1.525,
+     "app": 22.901
+    },
+    {
+     "ms": 30.9,
+     "status": 200,
+     "db-count": 21.762,
+     "db-page": 1.486,
+     "app": 24.304
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 14.659,
+     "db-page": 1.414,
+     "app": 16.604
+    },
+    {
+     "ms": 22.2,
+     "status": 200,
+     "db-count": 17.981,
+     "db-page": 1.724,
+     "app": 20.473
+    },
+    {
+     "ms": 22.4,
+     "status": 200,
+     "db-count": 14.902,
+     "db-page": 1.506,
+     "app": 17.246
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 13.492,
+     "db-page": 2.338,
+     "app": 16.652
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 14.304,
+     "db-page": 1.615,
+     "app": 16.626
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 22.36,
+     "db-page": 1.502,
+     "app": 24.503
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 15.828,
+     "db-page": 1.735,
+     "app": 18.2
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 17.95,
+     "db-page": 2.036,
+     "app": 20.595
+    },
+    {
+     "ms": 42.5,
+     "status": 200,
+     "db-count": 31.864,
+     "db-page": 5.302,
+     "app": 38.03
+    },
+    {
+     "ms": 25.6,
+     "status": 200,
+     "db-count": 15.303,
+     "db-page": 5.404,
+     "app": 21.494
+    },
+    {
+     "ms": 24.5,
+     "status": 200,
+     "db-count": 19.73,
+     "db-page": 1.677,
+     "app": 22.028
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 13.538,
+     "db-page": 1.335,
+     "app": 15.633
+    },
+    {
+     "ms": 22.3,
+     "status": 200,
+     "db-count": 13.441,
+     "db-page": 1.438,
+     "app": 15.68
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 16.717,
+     "db-page": 2.016,
+     "app": 19.646
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 21.248,
+     "db-page": 7.378,
+     "app": 29.44
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 16.783,
+     "db-page": 1.387,
+     "app": 18.763
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 13.185,
+     "db-page": 1.389,
+     "app": 15.217
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 9.932,
+     "db-page": 2.713,
+     "app": 13.309
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 14.167,
+     "db-page": 1.096,
+     "app": 15.955
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 14.932,
+     "db-page": 4.909,
+     "app": 20.547
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 12.644,
+     "db-page": 1.512,
+     "app": 15.677
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 16.696,
+     "db-page": 1.356,
+     "app": 18.717
+    },
+    {
+     "ms": 22.8,
+     "status": 200,
+     "db-count": 15.476,
+     "db-page": 2.797,
+     "app": 18.808
+    },
+    {
+     "ms": 18.5,
+     "status": 200,
+     "db-count": 11.368,
+     "db-page": 3.905,
+     "app": 15.719
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 15.944,
+     "db-page": 1.784,
+     "app": 18.489
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 13.301,
+     "db-page": 6.23,
+     "app": 24.906
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 13.843,
+     "db-page": 1.687,
+     "app": 16.213
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 14.863,
+     "db-page": 3.068,
+     "app": 18.634
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 14.823,
+     "db-page": 4.325,
+     "app": 19.857
+    },
+    {
+     "ms": 23,
+     "status": 200,
+     "db-count": 15.743,
+     "db-page": 1.803,
+     "app": 18.278
+    },
+    {
+     "ms": 17.7,
+     "status": 200,
+     "db-count": 13.433,
+     "db-page": 1.379,
+     "app": 15.685
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 12.933,
+     "db-page": 1.088,
+     "app": 14.776
+    },
+    {
+     "ms": 18.5,
+     "status": 200,
+     "db-count": 12.51,
+     "db-page": 1.898,
+     "app": 15.187
+    },
+    {
+     "ms": 16.2,
+     "status": 200,
+     "db-count": 12.025,
+     "db-page": 1.242,
+     "app": 13.986
+    },
+    {
+     "ms": 16.1,
+     "status": 200,
+     "db-count": 11.298,
+     "db-page": 1.97,
+     "app": 13.936
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 12.631,
+     "db-page": 1.433,
+     "app": 14.779
+    },
+    {
+     "ms": 15.8,
+     "status": 200,
+     "db-count": 11.018,
+     "db-page": 1.476,
+     "app": 13.283
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 14.458,
+     "db-page": 2.017,
+     "app": 17.182
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 13.822,
+     "db-page": 4.103,
+     "app": 18.62
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 12.581,
+     "db-page": 5.965,
+     "app": 19.168
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.07,
+     "db-page": 2.725,
+     "app": 17.324
+    },
+    {
+     "ms": 24.9,
+     "status": 200,
+     "db-count": 19.637,
+     "db-page": 1.875,
+     "app": 22.221
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 19.636,
+     "db-page": 1.759,
+     "app": 22.112
+    },
+    {
+     "ms": 22.7,
+     "status": 200,
+     "db-count": 13.753,
+     "db-page": 5.71,
+     "app": 20.283
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 11.742,
+     "db-page": 1.475,
+     "app": 14.079
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 15.878,
+     "db-page": 2.16,
+     "app": 18.82
+    },
+    {
+     "ms": 17.3,
+     "status": 200,
+     "db-count": 13.308,
+     "db-page": 1.409,
+     "app": 15.456
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 13.525,
+     "db-page": 1.924,
+     "app": 16.017
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 15.76,
+     "db-page": 1.801,
+     "app": 18.336
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 12.662,
+     "db-page": 1.17,
+     "app": 14.634
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 11.915,
+     "db-page": 1.895,
+     "app": 14.421
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 11.16,
+     "db-page": 3.615,
+     "app": 15.523
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 14.941,
+     "db-page": 3.996,
+     "app": 19.729
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 11.517,
+     "db-page": 1.462,
+     "app": 13.736
+    },
+    {
+     "ms": 18.2,
+     "status": 200,
+     "db-count": 12.194,
+     "db-page": 1.334,
+     "app": 14.151
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 14.656,
+     "db-page": 2.571,
+     "app": 17.753
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 18.162,
+     "db-page": 1.331,
+     "app": 20.138
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 18.586,
+     "db-page": 1.249,
+     "app": 20.476
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 15.544,
+     "db-page": 1.491,
+     "app": 17.733
+    },
+    {
+     "ms": 26.4,
+     "status": 200,
+     "db-count": 16.093,
+     "db-page": 7.469,
+     "app": 24.244
+    },
+    {
+     "ms": 17.7,
+     "status": 200,
+     "db-count": 12.721,
+     "db-page": 1.218,
+     "app": 14.533
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 16.409,
+     "db-page": 1.431,
+     "app": 18.45
+    },
+    {
+     "ms": 24.9,
+     "status": 200,
+     "db-count": 17.589,
+     "db-page": 1.713,
+     "app": 22.419
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 14.803,
+     "db-page": 2.238,
+     "app": 17.755
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 11.869,
+     "db-page": 4.704,
+     "app": 17.412
+    },
+    {
+     "ms": 15.5,
+     "status": 200,
+     "db-count": 11.611,
+     "db-page": 1.724,
+     "app": 13.858
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 13.014,
+     "db-page": 1.903,
+     "app": 15.546
+    },
+    {
+     "ms": 20.1,
+     "status": 200,
+     "db-count": 13.047,
+     "db-page": 1.582,
+     "app": 15.232
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 14.029,
+     "db-page": 2.849,
+     "app": 17.62
+    },
+    {
+     "ms": 27,
+     "status": 200,
+     "db-count": 17.153,
+     "db-page": 7.665,
+     "app": 25.385
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 16.823,
+     "db-page": 6.924,
+     "app": 24.492
+    },
+    {
+     "ms": 24.7,
+     "status": 200,
+     "db-count": 19.64,
+     "db-page": 2.373,
+     "app": 22.603
+    },
+    {
+     "ms": 20.8,
+     "status": 200,
+     "db-count": 16.753,
+     "db-page": 2.333,
+     "app": 19.739
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 13.493,
+     "db-page": 2.484,
+     "app": 16.769
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 14.237,
+     "db-page": 2.192,
+     "app": 17.239
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 13.958,
+     "db-page": 3.576,
+     "app": 18.374
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 13.829,
+     "db-page": 2.021,
+     "app": 16.656
+    },
+    {
+     "ms": 24.2,
+     "status": 200,
+     "db-count": 16.379,
+     "db-page": 1.271,
+     "app": 18.419
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 15.273,
+     "db-page": 2.117,
+     "app": 18.064
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 15.692,
+     "db-page": 1.661,
+     "app": 18.135
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 15.579,
+     "db-page": 1.268,
+     "app": 17.542
+    },
+    {
+     "ms": 20.9,
+     "status": 200,
+     "db-count": 13.716,
+     "db-page": 2.278,
+     "app": 16.586
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 13.42,
+     "db-page": 1.291,
+     "app": 15.531
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 12.37,
+     "db-page": 2.063,
+     "app": 15.105
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 12.4,
+     "db-page": 3.056,
+     "app": 16.199
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 10.578,
+     "db-page": 6.26,
+     "app": 17.605
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 18.712,
+     "db-page": 1.508,
+     "app": 21.036
+    },
+    {
+     "ms": 25.3,
+     "status": 200,
+     "db-count": 17.858,
+     "db-page": 2.117,
+     "app": 20.704
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 13.812,
+     "db-page": 1.885,
+     "app": 16.205
+    },
+    {
+     "ms": 22.9,
+     "status": 200,
+     "db-count": 13.471,
+     "db-page": 1.846,
+     "app": 15.859
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 14.968,
+     "db-page": 1.355,
+     "app": 17.051
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 15,
+     "db-page": 2.471,
+     "app": 18.027
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 13.175,
+     "db-page": 1.3,
+     "app": 15.23
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 12.279,
+     "db-page": 1.55,
+     "app": 14.49
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 12.885,
+     "db-page": 1.574,
+     "app": 15.115
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 13.743,
+     "db-page": 2.98,
+     "app": 17.377
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 16.287,
+     "db-page": 2.098,
+     "app": 19.09
+    },
+    {
+     "ms": 22,
+     "status": 200,
+     "db-count": 17.275,
+     "db-page": 2.059,
+     "app": 20.038
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 14.127,
+     "db-page": 1.845,
+     "app": 16.45
+    },
+    {
+     "ms": 28.2,
+     "status": 200,
+     "db-count": 15.22,
+     "db-page": 4.181,
+     "app": 20.095
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 13.561,
+     "db-page": 5.761,
+     "app": 20.093
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 16.052,
+     "db-page": 5.951,
+     "app": 22.839
+    },
+    {
+     "ms": 22.3,
+     "status": 200,
+     "db-count": 13.668,
+     "db-page": 5.898,
+     "app": 20.312
+    },
+    {
+     "ms": 22.7,
+     "status": 200,
+     "db-count": 18.39,
+     "db-page": 2.302,
+     "app": 21.5
+    },
+    {
+     "ms": 20.9,
+     "status": 200,
+     "db-count": 15.847,
+     "db-page": 2.354,
+     "app": 18.987
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 13.133,
+     "db-page": 1.605,
+     "app": 17.364
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 13.695,
+     "db-page": 1.582,
+     "app": 15.854
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 10.963,
+     "db-page": 2.156,
+     "app": 13.813
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 10.97,
+     "db-page": 2.18,
+     "app": 13.813
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 12.642,
+     "db-page": 4.01,
+     "app": 17.281
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 13.005,
+     "db-page": 3.687,
+     "app": 17.342
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 13.627,
+     "db-page": 1.666,
+     "app": 15.899
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 13.681,
+     "db-page": 1.581,
+     "app": 15.84
+    },
+    {
+     "ms": 17.8,
+     "status": 200,
+     "db-count": 13.711,
+     "db-page": 1.537,
+     "app": 15.755
+    },
+    {
+     "ms": 16.6,
+     "status": 200,
+     "db-count": 9.412,
+     "db-page": 4.083,
+     "app": 13.891
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 10.956,
+     "db-page": 3.357,
+     "app": 20.77
+    },
+    {
+     "ms": 22.7,
+     "status": 200,
+     "db-count": 11.631,
+     "db-page": 2.683,
+     "app": 20.77
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 13.605,
+     "db-page": 1.408,
+     "app": 15.679
+    },
+    {
+     "ms": 15.8,
+     "status": 200,
+     "db-count": 11.909,
+     "db-page": 1.762,
+     "app": 14.409
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 12.121,
+     "db-page": 1.316,
+     "app": 13.944
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 12.74,
+     "db-page": 1.56,
+     "app": 14.875
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 23.104,
+     "db-page": 1.266,
+     "app": 24.94
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 15.08,
+     "db-page": 4.152,
+     "app": 19.743
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 14.513,
+     "db-page": 1.455,
+     "app": 16.733
+    },
+    {
+     "ms": 22.4,
+     "status": 200,
+     "db-count": 18.699,
+     "db-page": 1.632,
+     "app": 21.088
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 15.45,
+     "db-page": 1.785,
+     "app": 20.35
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 18.75,
+     "db-page": 2.042,
+     "app": 21.482
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 12.817,
+     "db-page": 2.293,
+     "app": 15.945
+    },
+    {
+     "ms": 24.6,
+     "status": 200,
+     "db-count": 15.01,
+     "db-page": 2.646,
+     "app": 18.569
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 12.79,
+     "db-page": 1.299,
+     "app": 14.723
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 11.69,
+     "db-page": 1.334,
+     "app": 13.588
+    },
+    {
+     "ms": 18.6,
+     "status": 200,
+     "db-count": 14.519,
+     "db-page": 1.68,
+     "app": 16.827
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 14.271,
+     "db-page": 2.106,
+     "app": 17.136
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 9.531,
+     "db-page": 1.27,
+     "app": 11.647
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 12.533,
+     "db-page": 2.246,
+     "app": 15.437
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 11.452,
+     "db-page": 1.722,
+     "app": 13.654
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 11.749,
+     "db-page": 1.393,
+     "app": 13.644
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 11.786,
+     "db-page": 1.339,
+     "app": 13.615
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 13.849,
+     "db-page": 5.524,
+     "app": 20.5
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 17.644,
+     "db-page": 3.315,
+     "app": 21.638
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 17.056,
+     "db-page": 1.396,
+     "app": 19.164
+    },
+    {
+     "ms": 21.4,
+     "status": 200,
+     "db-count": 14.823,
+     "db-page": 1.585,
+     "app": 17.224
+    },
+    {
+     "ms": 17.5,
+     "status": 200,
+     "db-count": 13.335,
+     "db-page": 1.478,
+     "app": 15.482
+    },
+    {
+     "ms": 15.3,
+     "status": 200,
+     "db-count": 11.504,
+     "db-page": 1.608,
+     "app": 13.747
+    },
+    {
+     "ms": 16.2,
+     "status": 200,
+     "db-count": 11.531,
+     "db-page": 1.89,
+     "app": 13.944
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 11.595,
+     "db-page": 1.267,
+     "app": 13.47
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 12.491,
+     "db-page": 3.849,
+     "app": 17.055
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 14.002,
+     "db-page": 1.814,
+     "app": 16.466
+    },
+    {
+     "ms": 17.8,
+     "status": 200,
+     "db-count": 13.057,
+     "db-page": 1.582,
+     "app": 15.325
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 12.949,
+     "db-page": 2.543,
+     "app": 16.098
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 16.181,
+     "db-page": 2.447,
+     "app": 20.033
+    },
+    {
+     "ms": 20.1,
+     "status": 200,
+     "db-count": 14.915,
+     "db-page": 2.35,
+     "app": 17.821
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 24.365,
+     "db-page": 1.791,
+     "app": 26.692
+    },
+    {
+     "ms": 18,
+     "status": 200,
+     "db-count": 14.043,
+     "db-page": 2.325,
+     "app": 16.863
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 16.315,
+     "db-page": 1.624,
+     "app": 19.653
+    },
+    {
+     "ms": 25.6,
+     "status": 200,
+     "db-count": 17.659,
+     "db-page": 2.51,
+     "app": 20.872
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 13.713,
+     "db-page": 1.946,
+     "app": 16.355
+    },
+    {
+     "ms": 25.2,
+     "status": 200,
+     "db-count": 20.265,
+     "db-page": 3.058,
+     "app": 23.848
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 14.543,
+     "db-page": 1.538,
+     "app": 16.988
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 22.377,
+     "db-page": 2.128,
+     "app": 25.355
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 16.153,
+     "db-page": 2.534,
+     "app": 19.524
+    },
+    {
+     "ms": 22.2,
+     "status": 200,
+     "db-count": 16.821,
+     "db-page": 2.429,
+     "app": 20.895
+    },
+    {
+     "ms": 27.7,
+     "status": 200,
+     "db-count": 22.316,
+     "db-page": 2.323,
+     "app": 25.451
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 15.522,
+     "db-page": 3.015,
+     "app": 19.534
+    },
+    {
+     "ms": 20.8,
+     "status": 200,
+     "db-count": 15.631,
+     "db-page": 2.007,
+     "app": 18.286
+    },
+    {
+     "ms": 20.6,
+     "status": 200,
+     "db-count": 14.563,
+     "db-page": 1.949,
+     "app": 17.298
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 18.521,
+     "db-page": 4.92,
+     "app": 24.478
+    },
+    {
+     "ms": 28.2,
+     "status": 200,
+     "db-count": 20.447,
+     "db-page": 5.262,
+     "app": 26.506
+    },
+    {
+     "ms": 26.5,
+     "status": 200,
+     "db-count": 16.875,
+     "db-page": 4.902,
+     "app": 22.546
+    },
+    {
+     "ms": 28.8,
+     "status": 200,
+     "db-count": 14.429,
+     "db-page": 6.789,
+     "app": 25.799
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 14.056,
+     "db-page": 1.945,
+     "app": 16.932
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 16.325,
+     "db-page": 1.256,
+     "app": 18.568
+    },
+    {
+     "ms": 22.4,
+     "status": 200,
+     "db-count": 16.133,
+     "db-page": 1.693,
+     "app": 18.67
+    },
+    {
+     "ms": 22,
+     "status": 200,
+     "db-count": 14.817,
+     "db-page": 1.625,
+     "app": 17.154
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 13.217,
+     "db-page": 1.392,
+     "app": 15.464
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 15.318,
+     "db-page": 3.881,
+     "app": 19.971
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 11.739,
+     "db-page": 1.876,
+     "app": 14.411
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 11.949,
+     "db-page": 1.668,
+     "app": 14.166
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 14.426,
+     "db-page": 1.699,
+     "app": 16.904
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 13.348,
+     "db-page": 1.778,
+     "app": 15.866
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 13.557,
+     "db-page": 9.217,
+     "app": 23.303
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 11.957,
+     "db-page": 1.925,
+     "app": 14.646
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 11.335,
+     "db-page": 3.349,
+     "app": 15.426
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 16.68,
+     "db-page": 1.631,
+     "app": 19.073
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 11.833,
+     "db-page": 3.949,
+     "app": 16.458
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 16.804,
+     "db-page": 6.774,
+     "app": 24.468
+    },
+    {
+     "ms": 18.1,
+     "status": 200,
+     "db-count": 13.72,
+     "db-page": 1.861,
+     "app": 16.307
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 21.182,
+     "db-page": 1.555,
+     "app": 23.349
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 11.155,
+     "db-page": 1.759,
+     "app": 13.573
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 14.213,
+     "db-page": 2.274,
+     "app": 17.237
+    },
+    {
+     "ms": 21.9,
+     "status": 200,
+     "db-count": 15.563,
+     "db-page": 3.969,
+     "app": 20.558
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 17.879,
+     "db-page": 2.395,
+     "app": 21.075
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 12.174,
+     "db-page": 4.589,
+     "app": 17.858
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 13.767,
+     "db-page": 2.878,
+     "app": 17.438
+    },
+    {
+     "ms": 28.2,
+     "status": 200,
+     "db-count": 17.935,
+     "db-page": 2.443,
+     "app": 21.993
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 12.922,
+     "db-page": 2.134,
+     "app": 16.014
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 10.803,
+     "db-page": 3.47,
+     "app": 17.054
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 14.366,
+     "db-page": 2.016,
+     "app": 17.215
+    },
+    {
+     "ms": 21.9,
+     "status": 200,
+     "db-count": 15.072,
+     "db-page": 4.095,
+     "app": 20.006
+    },
+    {
+     "ms": 27.5,
+     "status": 200,
+     "db-count": 11.119,
+     "db-page": 10.301,
+     "app": 22.393
+    },
+    {
+     "ms": 29.7,
+     "status": 200,
+     "db-count": 20.53,
+     "db-page": 5.989,
+     "app": 27.36
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 17.281,
+     "db-page": 1.738,
+     "app": 19.959
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 17.262,
+     "db-page": 1.589,
+     "app": 19.664
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 19.295,
+     "db-page": 1.547,
+     "app": 21.749
+    },
+    {
+     "ms": 22.8,
+     "status": 200,
+     "db-count": 13.432,
+     "db-page": 4.643,
+     "app": 18.818
+    },
+    {
+     "ms": 24.2,
+     "status": 200,
+     "db-count": 17.093,
+     "db-page": 1.459,
+     "app": 19.367
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 11.168,
+     "db-page": 1.716,
+     "app": 14.144
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 15.972,
+     "db-page": 1.821,
+     "app": 21.818
+    },
+    {
+     "ms": 23.5,
+     "status": 200,
+     "db-count": 15.911,
+     "db-page": 2.69,
+     "app": 19.279
+    },
+    {
+     "ms": 24,
+     "status": 200,
+     "db-count": 17.103,
+     "db-page": 1.497,
+     "app": 19.279
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 22.329,
+     "db-page": 1.628,
+     "app": 25.054
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 20.612,
+     "db-page": 2.078,
+     "app": 25.217
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 20.422,
+     "db-page": 1.23,
+     "app": 23.869
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 13.569,
+     "db-page": 2.839,
+     "app": 17.137
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 15.465,
+     "db-page": 1.083,
+     "app": 17.171
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 16.269,
+     "db-page": 2.187,
+     "app": 19.275
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 11.197,
+     "db-page": 2.247,
+     "app": 14.86
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 15.299,
+     "db-page": 1.548,
+     "app": 18.181
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 12.543,
+     "db-page": 1.59,
+     "app": 14.755
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 13.723,
+     "db-page": 4.288,
+     "app": 18.739
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 12.449,
+     "db-page": 4.285,
+     "app": 17.439
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 16.632,
+     "db-page": 1.463,
+     "app": 18.76
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 14.578,
+     "db-page": 2.902,
+     "app": 18.204
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 14.117,
+     "db-page": 1.297,
+     "app": 16.166
+    },
+    {
+     "ms": 24.4,
+     "status": 200,
+     "db-count": 16.215,
+     "db-page": 5.191,
+     "app": 22.053
+    },
+    {
+     "ms": 16.2,
+     "status": 200,
+     "db-count": 11.756,
+     "db-page": 1.565,
+     "app": 13.832
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 14.936,
+     "db-page": 5.127,
+     "app": 20.808
+    },
+    {
+     "ms": 18.7,
+     "status": 200,
+     "db-count": 12.11,
+     "db-page": 1.577,
+     "app": 14.455
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.781,
+     "db-page": 2.136,
+     "app": 17.482
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 14.697,
+     "db-page": 4.472,
+     "app": 19.762
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 14.597,
+     "db-page": 2.862,
+     "app": 18.263
+    },
+    {
+     "ms": 23.7,
+     "status": 200,
+     "db-count": 13.54,
+     "db-page": 5.097,
+     "app": 19.358
+    },
+    {
+     "ms": 25.7,
+     "status": 200,
+     "db-count": 18.638,
+     "db-page": 2.434,
+     "app": 21.769
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 13.223,
+     "db-page": 2.171,
+     "app": 16.227
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 13.891,
+     "db-page": 2.076,
+     "app": 16.851
+    },
+    {
+     "ms": 16.6,
+     "status": 200,
+     "db-count": 13.028,
+     "db-page": 1.231,
+     "app": 14.894
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 15.455,
+     "db-page": 1.828,
+     "app": 18.044
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 15.042,
+     "db-page": 2.064,
+     "app": 19.081
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 22.199,
+     "db-page": 3.622,
+     "app": 26.561
+    },
+    {
+     "ms": 18,
+     "status": 200,
+     "db-count": 13.337,
+     "db-page": 1.908,
+     "app": 16.624
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 13.097,
+     "db-page": 2.955,
+     "app": 16.71
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 12.982,
+     "db-page": 2.098,
+     "app": 15.738
+    },
+    {
+     "ms": 18.2,
+     "status": 200,
+     "db-count": 13.824,
+     "db-page": 1.582,
+     "app": 16.095
+    },
+    {
+     "ms": 18.1,
+     "status": 200,
+     "db-count": 12.705,
+     "db-page": 2.701,
+     "app": 16.095
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 12.659,
+     "db-page": 1.872,
+     "app": 15.36
+    },
+    {
+     "ms": 23.5,
+     "status": 200,
+     "db-count": 16.506,
+     "db-page": 3.885,
+     "app": 21.187
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 15.655,
+     "db-page": 1.917,
+     "app": 18.8
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 15.333,
+     "db-page": 4.878,
+     "app": 20.948
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 14.339,
+     "db-page": 2.059,
+     "app": 17.08
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 17.044,
+     "db-page": 5.673,
+     "app": 23.596
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 20.435,
+     "db-page": 1.525,
+     "app": 22.767
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 20.363,
+     "db-page": 2.89,
+     "app": 23.903
+    },
+    {
+     "ms": 26.3,
+     "status": 200,
+     "db-count": 17.17,
+     "db-page": 3.184,
+     "app": 21.144
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 19.099,
+     "db-page": 1.223,
+     "app": 21.134
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 17.11,
+     "db-page": 1.731,
+     "app": 19.62
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 19.085,
+     "db-page": 2.245,
+     "app": 22.099
+    },
+    {
+     "ms": 28.4,
+     "status": 200,
+     "db-count": 16.674,
+     "db-page": 7.443,
+     "app": 24.909
+    },
+    {
+     "ms": 24.2,
+     "status": 200,
+     "db-count": 18.088,
+     "db-page": 3.26,
+     "app": 22.094
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 14.754,
+     "db-page": 3.289,
+     "app": 18.793
+    },
+    {
+     "ms": 21.3,
+     "status": 200,
+     "db-count": 16.801,
+     "db-page": 2.29,
+     "app": 19.875
+    },
+    {
+     "ms": 29.6,
+     "status": 200,
+     "db-count": 23.394,
+     "db-page": 3.894,
+     "app": 28.057
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 21.706,
+     "db-page": 2.945,
+     "app": 25.463
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 17.712,
+     "db-page": 6.682,
+     "app": 25.064
+    },
+    {
+     "ms": 21.4,
+     "status": 200,
+     "db-count": 16.277,
+     "db-page": 1.748,
+     "app": 19.003
+    },
+    {
+     "ms": 27.5,
+     "status": 200,
+     "db-count": 16.406,
+     "db-page": 6.803,
+     "app": 25.052
+    },
+    {
+     "ms": 32.1,
+     "status": 200,
+     "db-count": 22.829,
+     "db-page": 6.114,
+     "app": 29.696
+    },
+    {
+     "ms": 20.3,
+     "status": 200,
+     "db-count": 15.147,
+     "db-page": 2.476,
+     "app": 18.396
+    },
+    {
+     "ms": 30.5,
+     "status": 200,
+     "db-count": 20.557,
+     "db-page": 7.131,
+     "app": 28.398
+    },
+    {
+     "ms": 22.8,
+     "status": 200,
+     "db-count": 17.056,
+     "db-page": 1.41,
+     "app": 19.345
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 15.448,
+     "db-page": 1.492,
+     "app": 17.674
+    },
+    {
+     "ms": 31.2,
+     "status": 200,
+     "db-count": 24.604,
+     "db-page": 2.249,
+     "app": 27.6
+    },
+    {
+     "ms": 26.9,
+     "status": 200,
+     "db-count": 14.717,
+     "db-page": 2.016,
+     "app": 17.461
+    },
+    {
+     "ms": 23.3,
+     "status": 200,
+     "db-count": 18.714,
+     "db-page": 1.608,
+     "app": 21.241
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.906,
+     "db-page": 3,
+     "app": 18.774
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 16.839,
+     "db-page": 1.397,
+     "app": 19.028
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 15.249,
+     "db-page": 3.066,
+     "app": 19.153
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 13.943,
+     "db-page": 3.033,
+     "app": 17.699
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 20.078,
+     "db-page": 1.392,
+     "app": 22.488
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 13.366,
+     "db-page": 3.295,
+     "app": 17.658
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 13.22,
+     "db-page": 2.307,
+     "app": 16.315
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 13.493,
+     "db-page": 1.359,
+     "app": 15.477
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.247,
+     "db-page": 1.938,
+     "app": 16.855
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 17.867,
+     "db-page": 3.447,
+     "app": 22.104
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 15.782,
+     "db-page": 4.063,
+     "app": 20.597
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 12.625,
+     "db-page": 1.822,
+     "app": 15.194
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 14.074,
+     "db-page": 2.988,
+     "app": 17.837
+    },
+    {
+     "ms": 19.5,
+     "status": 200,
+     "db-count": 14.586,
+     "db-page": 1.315,
+     "app": 16.693
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 13.214,
+     "db-page": 2.125,
+     "app": 16.094
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 12.419,
+     "db-page": 1.646,
+     "app": 14.827
+    },
+    {
+     "ms": 27.1,
+     "status": 200,
+     "db-count": 16.147,
+     "db-page": 7.046,
+     "app": 24.177
+    },
+    {
+     "ms": 23.7,
+     "status": 200,
+     "db-count": 13.607,
+     "db-page": 7.446,
+     "app": 21.788
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 17.092,
+     "db-page": 2.678,
+     "app": 20.412
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 16.595,
+     "db-page": 3.114,
+     "app": 20.375
+    },
+    {
+     "ms": 18.2,
+     "status": 200,
+     "db-count": 13.082,
+     "db-page": 1.553,
+     "app": 15.496
+    },
+    {
+     "ms": 17.8,
+     "status": 200,
+     "db-count": 13.059,
+     "db-page": 1.646,
+     "app": 15.404
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 11.592,
+     "db-page": 1.364,
+     "app": 13.658
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 12.749,
+     "db-page": 1.849,
+     "app": 15.245
+    },
+    {
+     "ms": 17.8,
+     "status": 200,
+     "db-count": 13.652,
+     "db-page": 1.356,
+     "app": 15.837
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 12.679,
+     "db-page": 1.23,
+     "app": 14.658
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 14.695,
+     "db-page": 1.437,
+     "app": 16.776
+    },
+    {
+     "ms": 24.7,
+     "status": 200,
+     "db-count": 18.825,
+     "db-page": 2.299,
+     "app": 21.695
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.787,
+     "db-page": 2.943,
+     "app": 18.368
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 13.31,
+     "db-page": 1.85,
+     "app": 15.761
+    },
+    {
+     "ms": 23,
+     "status": 200,
+     "db-count": 17.192,
+     "db-page": 2.653,
+     "app": 20.537
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 12.68,
+     "db-page": 5.286,
+     "app": 18.632
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 14.408,
+     "db-page": 1.588,
+     "app": 16.804
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 15.137,
+     "db-page": 4.356,
+     "app": 24.763
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 14.897,
+     "db-page": 1.448,
+     "app": 17.06
+    },
+    {
+     "ms": 21.3,
+     "status": 200,
+     "db-count": 16.941,
+     "db-page": 1.65,
+     "app": 19.306
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 15.309,
+     "db-page": 2.944,
+     "app": 19.074
+    },
+    {
+     "ms": 29.9,
+     "status": 200,
+     "db-count": 20.899,
+     "db-page": 4.661,
+     "app": 26.34
+    },
+    {
+     "ms": 27.8,
+     "status": 200,
+     "db-count": 22.397,
+     "db-page": 1.334,
+     "app": 24.712
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 19.474,
+     "db-page": 2.025,
+     "app": 22.22
+    },
+    {
+     "ms": 20.1,
+     "status": 200,
+     "db-count": 15.971,
+     "db-page": 1.412,
+     "app": 18.286
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 15.642,
+     "db-page": 1.407,
+     "app": 18.283
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 15.117,
+     "db-page": 2.838,
+     "app": 18.957
+    },
+    {
+     "ms": 18.2,
+     "status": 200,
+     "db-count": 13.528,
+     "db-page": 1.985,
+     "app": 16.208
+    },
+    {
+     "ms": 30.6,
+     "status": 200,
+     "db-count": 18.322,
+     "db-page": 5.631,
+     "app": 24.787
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 17.481,
+     "db-page": 1.775,
+     "app": 19.893
+    },
+    {
+     "ms": 24.1,
+     "status": 200,
+     "db-count": 14.418,
+     "db-page": 2.192,
+     "app": 17.439
+    },
+    {
+     "ms": 24.8,
+     "status": 200,
+     "db-count": 16.769,
+     "db-page": 1.896,
+     "app": 19.528
+    },
+    {
+     "ms": 34.7,
+     "status": 200,
+     "db-count": 24.286,
+     "db-page": 7.626,
+     "app": 32.598
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 15.738,
+     "db-page": 2.57,
+     "app": 19.064
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 14.002,
+     "db-page": 2.488,
+     "app": 17.069
+    },
+    {
+     "ms": 30.3,
+     "status": 200,
+     "db-count": 23.996,
+     "db-page": 2.572,
+     "app": 27.388
+    },
+    {
+     "ms": 28.7,
+     "status": 200,
+     "db-count": 20.655,
+     "db-page": 1.824,
+     "app": 23.344
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 20.604,
+     "db-page": 1.957,
+     "app": 23.157
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 20.97,
+     "db-page": 1.708,
+     "app": 23.137
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 20.513,
+     "db-page": 1.671,
+     "app": 22.691
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 20.055,
+     "db-page": 3.386,
+     "app": 24.154
+    },
+    {
+     "ms": 24.1,
+     "status": 200,
+     "db-count": 16.633,
+     "db-page": 2.068,
+     "app": 19.383
+    },
+    {
+     "ms": 32.4,
+     "status": 200,
+     "db-count": 22.077,
+     "db-page": 6.174,
+     "app": 29.113
+    },
+    {
+     "ms": 33.1,
+     "status": 200,
+     "db-count": 26.25,
+     "db-page": 2.019,
+     "app": 29.015
+    },
+    {
+     "ms": 25.2,
+     "status": 200,
+     "db-count": 18.686,
+     "db-page": 3.081,
+     "app": 22.654
+    },
+    {
+     "ms": 25.1,
+     "status": 200,
+     "db-count": 15.25,
+     "db-page": 5.235,
+     "app": 21.291
+    },
+    {
+     "ms": 25.5,
+     "status": 200,
+     "db-count": 18.651,
+     "db-page": 2.65,
+     "app": 23.826
+    },
+    {
+     "ms": 34.5,
+     "status": 200,
+     "db-count": 27.923,
+     "db-page": 4.457,
+     "app": 33.051
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 14.941,
+     "db-page": 1.417,
+     "app": 17.187
+    },
+    {
+     "ms": 27.2,
+     "status": 200,
+     "db-count": 19.166,
+     "db-page": 2.898,
+     "app": 25.431
+    },
+    {
+     "ms": 32.6,
+     "status": 200,
+     "db-count": 24.19,
+     "db-page": 4.614,
+     "app": 29.706
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 15.334,
+     "db-page": 1.983,
+     "app": 18.722
+    },
+    {
+     "ms": 26.7,
+     "status": 200,
+     "db-count": 21.272,
+     "db-page": 1.973,
+     "app": 24.033
+    },
+    {
+     "ms": 28.6,
+     "status": 200,
+     "db-count": 19.287,
+     "db-page": 1.542,
+     "app": 21.764
+    },
+    {
+     "ms": 29.4,
+     "status": 200,
+     "db-count": 20.34,
+     "db-page": 5.424,
+     "app": 27.077
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 22.22,
+     "db-page": 1.568,
+     "app": 24.583
+    },
+    {
+     "ms": 28,
+     "status": 200,
+     "db-count": 21.227,
+     "db-page": 1.891,
+     "app": 23.983
+    },
+    {
+     "ms": 32.2,
+     "status": 200,
+     "db-count": 21.64,
+     "db-page": 5.683,
+     "app": 28.197
+    },
+    {
+     "ms": 30.7,
+     "status": 200,
+     "db-count": 19.694,
+     "db-page": 6.479,
+     "app": 27.148
+    },
+    {
+     "ms": 27.4,
+     "status": 200,
+     "db-count": 20.246,
+     "db-page": 2.455,
+     "app": 23.829
+    },
+    {
+     "ms": 32.7,
+     "status": 200,
+     "db-count": 24.348,
+     "db-page": 2.34,
+     "app": 28
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 18.187,
+     "db-page": 3.956,
+     "app": 23.069
+    },
+    {
+     "ms": 24.1,
+     "status": 200,
+     "db-count": 17.081,
+     "db-page": 2.059,
+     "app": 21.466
+    },
+    {
+     "ms": 32.3,
+     "status": 200,
+     "db-count": 20.88,
+     "db-page": 4.325,
+     "app": 30.033
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 16.471,
+     "db-page": 1.512,
+     "app": 18.943
+    },
+    {
+     "ms": 38,
+     "status": 200,
+     "db-count": 26.392,
+     "db-page": 1.972,
+     "app": 29.754
+    },
+    {
+     "ms": 29.2,
+     "status": 200,
+     "db-count": 21.007,
+     "db-page": 2.051,
+     "app": 23.916
+    },
+    {
+     "ms": 27.9,
+     "status": 200,
+     "db-count": 19.599,
+     "db-page": 2.987,
+     "app": 23.513
+    },
+    {
+     "ms": 28.3,
+     "status": 200,
+     "db-count": 20.747,
+     "db-page": 1.233,
+     "app": 22.735
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 20.214,
+     "db-page": 1.621,
+     "app": 22.393
+    },
+    {
+     "ms": 26.1,
+     "status": 200,
+     "db-count": 17.234,
+     "db-page": 1.969,
+     "app": 24.273
+    },
+    {
+     "ms": 26.6,
+     "status": 200,
+     "db-count": 20.742,
+     "db-page": 1.19,
+     "app": 23.14
+    },
+    {
+     "ms": 25.7,
+     "status": 200,
+     "db-count": 19.778,
+     "db-page": 1.887,
+     "app": 22.897
+    },
+    {
+     "ms": 27.9,
+     "status": 200,
+     "db-count": 13.811,
+     "db-page": 8.789,
+     "app": 23.164
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 15.081,
+     "db-page": 1.931,
+     "app": 17.649
+    },
+    {
+     "ms": 18.7,
+     "status": 200,
+     "db-count": 12.818,
+     "db-page": 1.865,
+     "app": 15.222
+    },
+    {
+     "ms": 25.4,
+     "status": 200,
+     "db-count": 12.818,
+     "db-page": 8.718,
+     "app": 21.991
+    },
+    {
+     "ms": 19.4,
+     "status": 200,
+     "db-count": 13.366,
+     "db-page": 1.839,
+     "app": 15.782
+    },
+    {
+     "ms": 33.8,
+     "status": 200,
+     "db-count": 27.579,
+     "db-page": 3.31,
+     "app": 31.64
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 14.339,
+     "db-page": 3.247,
+     "app": 18.241
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 16.286,
+     "db-page": 2.067,
+     "app": 19.109
+    },
+    {
+     "ms": 27.5,
+     "status": 200,
+     "db-count": 21.235,
+     "db-page": 2.509,
+     "app": 24.507
+    },
+    {
+     "ms": 24.3,
+     "status": 200,
+     "db-count": 17.226,
+     "db-page": 4.106,
+     "app": 21.992
+    },
+    {
+     "ms": 27.3,
+     "status": 200,
+     "db-count": 21.038,
+     "db-page": 3.654,
+     "app": 25.358
+    },
+    {
+     "ms": 24.1,
+     "status": 200,
+     "db-count": 16.332,
+     "db-page": 3.208,
+     "app": 20.263
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 17.073,
+     "db-page": 2.269,
+     "app": 20.034
+    },
+    {
+     "ms": 29,
+     "status": 200,
+     "db-count": 16.355,
+     "db-page": 1.997,
+     "app": 20.697
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 18.052,
+     "db-page": 3.287,
+     "app": 22.216
+    },
+    {
+     "ms": 23.9,
+     "status": 200,
+     "db-count": 15.122,
+     "db-page": 2.665,
+     "app": 18.914
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 13.771,
+     "db-page": 5.007,
+     "app": 19.708
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 27.145,
+     "db-page": 2.664,
+     "app": 30.653
+    },
+    {
+     "ms": 30.6,
+     "status": 200,
+     "db-count": 19.487,
+     "db-page": 2.765,
+     "app": 22.917
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 16.235,
+     "db-page": 4.076,
+     "app": 21.107
+    },
+    {
+     "ms": 34,
+     "status": 200,
+     "db-count": 21.7,
+     "db-page": 5.755,
+     "app": 28.292
+    },
+    {
+     "ms": 34.7,
+     "status": 200,
+     "db-count": 24.521,
+     "db-page": 7.47,
+     "app": 33.135
+    },
+    {
+     "ms": 21.9,
+     "status": 200,
+     "db-count": 16.922,
+     "db-page": 2.49,
+     "app": 20.235
+    },
+    {
+     "ms": 32.8,
+     "status": 200,
+     "db-count": 26.921,
+     "db-page": 3.086,
+     "app": 30.953
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 20.77,
+     "db-page": 3.087,
+     "app": 25.073
+    },
+    {
+     "ms": 21.4,
+     "status": 200,
+     "db-count": 15.283,
+     "db-page": 1.807,
+     "app": 18.002
+    },
+    {
+     "ms": 17.1,
+     "status": 200,
+     "db-count": 13.36,
+     "db-page": 1.668,
+     "app": 15.819
+    },
+    {
+     "ms": 28.9,
+     "status": 200,
+     "db-count": 15.161,
+     "db-page": 1.275,
+     "app": 24.216
+    },
+    {
+     "ms": 27.6,
+     "status": 200,
+     "db-count": 14.733,
+     "db-page": 1.72,
+     "app": 23.984
+    },
+    {
+     "ms": 21.3,
+     "status": 200,
+     "db-count": 17.452,
+     "db-page": 1.671,
+     "app": 20.01
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 13.454,
+     "db-page": 1.58,
+     "app": 15.772
+    },
+    {
+     "ms": 22.3,
+     "status": 200,
+     "db-count": 14.566,
+     "db-page": 5.081,
+     "app": 20.494
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 12.961,
+     "db-page": 1.538,
+     "app": 15.232
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 13.454,
+     "db-page": 4.362,
+     "app": 18.375
+    },
+    {
+     "ms": 21.1,
+     "status": 200,
+     "db-count": 16.722,
+     "db-page": 1.49,
+     "app": 18.955
+    },
+    {
+     "ms": 18.2,
+     "status": 200,
+     "db-count": 13.499,
+     "db-page": 2.794,
+     "app": 16.987
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 13.324,
+     "db-page": 1.581,
+     "app": 15.67
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 15.618,
+     "db-page": 1.338,
+     "app": 17.665
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 15.845,
+     "db-page": 1.124,
+     "app": 17.626
+    },
+    {
+     "ms": 26.2,
+     "status": 200,
+     "db-count": 14.032,
+     "db-page": 4.525,
+     "app": 19.392
+    },
+    {
+     "ms": 26,
+     "status": 200,
+     "db-count": 14.353,
+     "db-page": 7.838,
+     "app": 22.88
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 11.782,
+     "db-page": 2.439,
+     "app": 14.925
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 12.056,
+     "db-page": 1.522,
+     "app": 14.337
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 14.595,
+     "db-page": 1.242,
+     "app": 16.588
+    },
+    {
+     "ms": 17.3,
+     "status": 200,
+     "db-count": 12.747,
+     "db-page": 1.667,
+     "app": 15.084
+    },
+    {
+     "ms": 20.6,
+     "status": 200,
+     "db-count": 14.427,
+     "db-page": 2.4,
+     "app": 17.537
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 14.082,
+     "db-page": 1.841,
+     "app": 17.678
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 15.668,
+     "db-page": 1.836,
+     "app": 18.276
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 12.159,
+     "db-page": 1.311,
+     "app": 14.128
+    },
+    {
+     "ms": 18.5,
+     "status": 200,
+     "db-count": 12.734,
+     "db-page": 1.007,
+     "app": 14.384
+    },
+    {
+     "ms": 23.9,
+     "status": 200,
+     "db-count": 15.414,
+     "db-page": 1.448,
+     "app": 17.586
+    },
+    {
+     "ms": 23.8,
+     "status": 200,
+     "db-count": 15.401,
+     "db-page": 2.077,
+     "app": 18.211
+    },
+    {
+     "ms": 24,
+     "status": 200,
+     "db-count": 15.374,
+     "db-page": 2.367,
+     "app": 18.282
+    },
+    {
+     "ms": 23.5,
+     "status": 200,
+     "db-count": 18.623,
+     "db-page": 1.473,
+     "app": 20.859
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 12.66,
+     "db-page": 1.736,
+     "app": 15.063
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 15.583,
+     "db-page": 1.318,
+     "app": 17.493
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 14.426,
+     "db-page": 1.222,
+     "app": 16.241
+    },
+    {
+     "ms": 15.6,
+     "status": 200,
+     "db-count": 12.262,
+     "db-page": 1.516,
+     "app": 14.319
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 9.371,
+     "db-page": 1.056,
+     "app": 11.51
+    }
+   ]
+  },
+  {
+   "scenario": "age-location",
+   "description": "Age 25-35 + location=kochi (lowercase: exercises the lower(location) functional index)",
+   "path": "/api/candidates/search?minAge=25&maxAge=35&location=kochi&page=1&pageSize=20",
+   "concurrency": 8,
+   "warmupDiscarded": 50,
+   "requests": 500,
+   "wallSeconds": 1,
+   "rps": 507.7,
+   "errors": 0,
+   "timeouts": 0,
+   "statusCounts": {
+    "200": 500
+   },
+   "e2eMs": {
+    "n": 500,
+    "avg": 15.6,
+    "p50": 14.1,
+    "p95": 25.2,
+    "p99": 40.4,
+    "max": 57.8
+   },
+   "server": {
+    "dbCountMs": {
+     "n": 500,
+     "avg": 6.6,
+     "p50": 5.7,
+     "p95": 10.7,
+     "p99": 19.4,
+     "max": 33.4
+    },
+    "dbPageMs": {
+     "n": 500,
+     "avg": 4.8,
+     "p50": 3.9,
+     "p95": 9.1,
+     "p99": 18.6,
+     "max": 33.8
+    },
+    "dbTotalMs": {
+     "n": 500,
+     "avg": 11.3,
+     "p50": 10,
+     "p95": 19.5,
+     "p99": 35.3,
+     "max": 52.1
+    },
+    "appMs": {
+     "n": 500,
+     "avg": 12.1,
+     "p50": 10.7,
+     "p95": 20.7,
+     "p99": 36,
+     "max": 53.1
+    }
+   },
+   "outsideAppMs": {
+    "n": 500,
+    "avg": 3.5,
+    "p50": 3.1,
+    "p95": 6.6,
+    "p99": 9.2,
+    "max": 18.9
+   },
+   "firstErrors": [],
+   "samples": [
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 4.207,
+     "db-page": 6.519,
+     "app": 11.383
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 8.068,
+     "db-page": 2.757,
+     "app": 11.46
+    },
+    {
+     "ms": 14.6,
+     "status": 200,
+     "db-count": 8.157,
+     "db-page": 2.732,
+     "app": 11.49
+    },
+    {
+     "ms": 14.9,
+     "status": 200,
+     "db-count": 8.117,
+     "db-page": 2.811,
+     "app": 11.446
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 8.367,
+     "db-page": 4.498,
+     "app": 13.341
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 8.244,
+     "db-page": 2.554,
+     "app": 11.248
+    },
+    {
+     "ms": 12.4,
+     "status": 200,
+     "db-count": 3.946,
+     "db-page": 6.635,
+     "app": 10.979
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 7.941,
+     "db-page": 2.688,
+     "app": 11.003
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 6.876,
+     "db-page": 2.639,
+     "app": 10.078
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.254,
+     "db-page": 2.498,
+     "app": 7.392
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 3.985,
+     "db-page": 2.783,
+     "app": 7.395
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 3.98,
+     "db-page": 5.074,
+     "app": 9.621
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 4.188,
+     "db-page": 4.882,
+     "app": 9.52
+    },
+    {
+     "ms": 10.3,
+     "status": 200,
+     "db-count": 4.035,
+     "db-page": 2.738,
+     "app": 7.23
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 4.014,
+     "db-page": 3.969,
+     "app": 8.371
+    },
+    {
+     "ms": 12.6,
+     "status": 200,
+     "db-count": 6.009,
+     "db-page": 3.91,
+     "app": 10.516
+    },
+    {
+     "ms": 9,
+     "status": 200,
+     "db-count": 4.135,
+     "db-page": 3.014,
+     "app": 7.798
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 8.968,
+     "db-page": 2.831,
+     "app": 12.455
+    },
+    {
+     "ms": 12.3,
+     "status": 200,
+     "db-count": 4.598,
+     "db-page": 4.469,
+     "app": 9.697
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 4.599,
+     "db-page": 4.433,
+     "app": 9.617
+    },
+    {
+     "ms": 13,
+     "status": 200,
+     "db-count": 6.762,
+     "db-page": 2.712,
+     "app": 10.102
+    },
+    {
+     "ms": 12.9,
+     "status": 200,
+     "db-count": 6.633,
+     "db-page": 2.896,
+     "app": 10.153
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 3.834,
+     "db-page": 2.944,
+     "app": 7.402
+    },
+    {
+     "ms": 9.5,
+     "status": 200,
+     "db-count": 3.516,
+     "db-page": 2.657,
+     "app": 6.723
+    },
+    {
+     "ms": 8.7,
+     "status": 200,
+     "db-count": 4.36,
+     "db-page": 2.473,
+     "app": 7.502
+    },
+    {
+     "ms": 9.4,
+     "status": 200,
+     "db-count": 4.318,
+     "db-page": 3.118,
+     "app": 8.212
+    },
+    {
+     "ms": 14.2,
+     "status": 200,
+     "db-count": 4.527,
+     "db-page": 3.376,
+     "app": 8.598
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 6.095,
+     "db-page": 3.539,
+     "app": 10.284
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 4.487,
+     "db-page": 4.293,
+     "app": 9.331
+    },
+    {
+     "ms": 13.6,
+     "status": 200,
+     "db-count": 4.549,
+     "db-page": 4.816,
+     "app": 9.805
+    },
+    {
+     "ms": 13.6,
+     "status": 200,
+     "db-count": 6.041,
+     "db-page": 3.42,
+     "app": 9.852
+    },
+    {
+     "ms": 14.6,
+     "status": 200,
+     "db-count": 8.125,
+     "db-page": 2.83,
+     "app": 11.385
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 7.471,
+     "db-page": 2.186,
+     "app": 10.347
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.157,
+     "db-page": 3.969,
+     "app": 8.901
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 6.727,
+     "db-page": 4.924,
+     "app": 12.397
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 5.714,
+     "db-page": 3.976,
+     "app": 10.366
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 5.033,
+     "db-page": 4.455,
+     "app": 10.17
+    },
+    {
+     "ms": 12.2,
+     "status": 200,
+     "db-count": 5.527,
+     "db-page": 3.172,
+     "app": 9.26
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 4.078,
+     "db-page": 3.537,
+     "app": 8.503
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 8.228,
+     "db-page": 2.959,
+     "app": 12.029
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 6.937,
+     "db-page": 4.237,
+     "app": 11.714
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 7.362,
+     "db-page": 7.414,
+     "app": 15.562
+    },
+    {
+     "ms": 12.2,
+     "status": 200,
+     "db-count": 4.513,
+     "db-page": 4.107,
+     "app": 9.219
+    },
+    {
+     "ms": 12.4,
+     "status": 200,
+     "db-count": 4.721,
+     "db-page": 4.196,
+     "app": 9.451
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 8.17,
+     "db-page": 4.108,
+     "app": 12.86
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 9.906,
+     "db-page": 3.777,
+     "app": 14.219
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 6.133,
+     "db-page": 3.537,
+     "app": 10.244
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 7.615,
+     "db-page": 3.514,
+     "app": 11.827
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 5.719,
+     "db-page": 4.773,
+     "app": 11.217
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 5.827,
+     "db-page": 4.374,
+     "app": 13.565
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 5.192,
+     "db-page": 5.293,
+     "app": 11.278
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 6.674,
+     "db-page": 3.896,
+     "app": 11.236
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 7.438,
+     "db-page": 5.894,
+     "app": 14.144
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 6.673,
+     "db-page": 4.379,
+     "app": 12.077
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 6.318,
+     "db-page": 7.882,
+     "app": 15.027
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 7.407,
+     "db-page": 3.567,
+     "app": 11.668
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 7.438,
+     "db-page": 3.148,
+     "app": 11.256
+    },
+    {
+     "ms": 15.6,
+     "status": 200,
+     "db-count": 5.831,
+     "db-page": 2.787,
+     "app": 9.388
+    },
+    {
+     "ms": 13,
+     "status": 200,
+     "db-count": 5.739,
+     "db-page": 3.098,
+     "app": 9.377
+    },
+    {
+     "ms": 12.6,
+     "status": 200,
+     "db-count": 4.91,
+     "db-page": 3.056,
+     "app": 8.646
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 5.374,
+     "db-page": 5.219,
+     "app": 11.341
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 7.985,
+     "db-page": 5.387,
+     "app": 14.193
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 4.83,
+     "db-page": 2.901,
+     "app": 8.302
+    },
+    {
+     "ms": 15.3,
+     "status": 200,
+     "db-count": 7.733,
+     "db-page": 4.638,
+     "app": 12.933
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 4.874,
+     "db-page": 4.293,
+     "app": 9.914
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 4.181,
+     "db-page": 3.105,
+     "app": 7.886
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 5.255,
+     "db-page": 2.804,
+     "app": 8.753
+    },
+    {
+     "ms": 14.9,
+     "status": 200,
+     "db-count": 7.16,
+     "db-page": 4.074,
+     "app": 11.761
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 4.142,
+     "db-page": 3.859,
+     "app": 8.758
+    },
+    {
+     "ms": 10.1,
+     "status": 200,
+     "db-count": 3.977,
+     "db-page": 2.964,
+     "app": 7.631
+    },
+    {
+     "ms": 9.7,
+     "status": 200,
+     "db-count": 4.03,
+     "db-page": 2.887,
+     "app": 7.664
+    },
+    {
+     "ms": 12.9,
+     "status": 200,
+     "db-count": 4.567,
+     "db-page": 3.672,
+     "app": 8.829
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 8.397,
+     "db-page": 2.683,
+     "app": 11.607
+    },
+    {
+     "ms": 12.3,
+     "status": 200,
+     "db-count": 5.064,
+     "db-page": 3.251,
+     "app": 8.748
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.527,
+     "db-page": 3.701,
+     "app": 8.683
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.595,
+     "db-page": 2.758,
+     "app": 10.022
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 6.083,
+     "db-page": 3.429,
+     "app": 10.161
+    },
+    {
+     "ms": 10.1,
+     "status": 200,
+     "db-count": 5.678,
+     "db-page": 2.657,
+     "app": 9.032
+    },
+    {
+     "ms": 10.7,
+     "status": 200,
+     "db-count": 5.366,
+     "db-page": 3.427,
+     "app": 9.498
+    },
+    {
+     "ms": 11.1,
+     "status": 200,
+     "db-count": 4.498,
+     "db-page": 3.125,
+     "app": 8.262
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 5.048,
+     "db-page": 4.778,
+     "app": 10.499
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 5.475,
+     "db-page": 3.013,
+     "app": 9.428
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 5.814,
+     "db-page": 5.614,
+     "app": 12.096
+    },
+    {
+     "ms": 12.1,
+     "status": 200,
+     "db-count": 5.124,
+     "db-page": 4.222,
+     "app": 10.008
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 6.804,
+     "db-page": 4.6,
+     "app": 12.004
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 4.094,
+     "db-page": 5.116,
+     "app": 9.88
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.949,
+     "db-page": 2.594,
+     "app": 10.844
+    },
+    {
+     "ms": 12.2,
+     "status": 200,
+     "db-count": 4.893,
+     "db-page": 5.01,
+     "app": 10.651
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 7.621,
+     "db-page": 4.296,
+     "app": 13.613
+    },
+    {
+     "ms": 13.6,
+     "status": 200,
+     "db-count": 6.337,
+     "db-page": 3.93,
+     "app": 11.039
+    },
+    {
+     "ms": 12.4,
+     "status": 200,
+     "db-count": 4.014,
+     "db-page": 4.239,
+     "app": 9.086
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 3.985,
+     "db-page": 4.238,
+     "app": 9.006
+    },
+    {
+     "ms": 14.6,
+     "status": 200,
+     "db-count": 5.157,
+     "db-page": 4.2,
+     "app": 10.028
+    },
+    {
+     "ms": 15.6,
+     "status": 200,
+     "db-count": 4.941,
+     "db-page": 4.651,
+     "app": 10.363
+    },
+    {
+     "ms": 18.5,
+     "status": 200,
+     "db-count": 7.777,
+     "db-page": 6.279,
+     "app": 14.685
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 5.735,
+     "db-page": 5.447,
+     "app": 11.973
+    },
+    {
+     "ms": 14.3,
+     "status": 200,
+     "db-count": 4.368,
+     "db-page": 5.612,
+     "app": 10.759
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 5.61,
+     "db-page": 4.972,
+     "app": 11.272
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 7.384,
+     "db-page": 2.763,
+     "app": 10.709
+    },
+    {
+     "ms": 11.1,
+     "status": 200,
+     "db-count": 6.08,
+     "db-page": 2.896,
+     "app": 9.636
+    },
+    {
+     "ms": 12.4,
+     "status": 200,
+     "db-count": 6.029,
+     "db-page": 2.863,
+     "app": 9.741
+    },
+    {
+     "ms": 9.5,
+     "status": 200,
+     "db-count": 3.595,
+     "db-page": 3.02,
+     "app": 7.421
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 8.22,
+     "db-page": 4.249,
+     "app": 13.364
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 8.198,
+     "db-page": 4.365,
+     "app": 13.419
+    },
+    {
+     "ms": 14.2,
+     "status": 200,
+     "db-count": 4.953,
+     "db-page": 4.244,
+     "app": 10.169
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 8.077,
+     "db-page": 2.886,
+     "app": 12.753
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 5.669,
+     "db-page": 6.258,
+     "app": 12.853
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 5.622,
+     "db-page": 3.464,
+     "app": 10.06
+    },
+    {
+     "ms": 12.6,
+     "status": 200,
+     "db-count": 3.811,
+     "db-page": 2.45,
+     "app": 6.897
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 3.832,
+     "db-page": 2.891,
+     "app": 7.357
+    },
+    {
+     "ms": 13.6,
+     "status": 200,
+     "db-count": 5.281,
+     "db-page": 3.224,
+     "app": 9.2
+    },
+    {
+     "ms": 14.8,
+     "status": 200,
+     "db-count": 5.183,
+     "db-page": 5.4,
+     "app": 11.209
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 5.144,
+     "db-page": 3.5,
+     "app": 9.011
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 5.159,
+     "db-page": 3.345,
+     "app": 8.975
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 6.536,
+     "db-page": 2.948,
+     "app": 10.264
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 5.512,
+     "db-page": 2.948,
+     "app": 9.029
+    },
+    {
+     "ms": 12,
+     "status": 200,
+     "db-count": 4.643,
+     "db-page": 2.798,
+     "app": 8.085
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 5.75,
+     "db-page": 3.119,
+     "app": 9.473
+    },
+    {
+     "ms": 12.9,
+     "status": 200,
+     "db-count": 7.439,
+     "db-page": 3.165,
+     "app": 11.142
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 5.732,
+     "db-page": 2.816,
+     "app": 9.199
+    },
+    {
+     "ms": 14.2,
+     "status": 200,
+     "db-count": 5.339,
+     "db-page": 4.514,
+     "app": 10.465
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 5.325,
+     "db-page": 2.447,
+     "app": 8.261
+    },
+    {
+     "ms": 12,
+     "status": 200,
+     "db-count": 4.268,
+     "db-page": 3.785,
+     "app": 8.474
+    },
+    {
+     "ms": 9.8,
+     "status": 200,
+     "db-count": 4.646,
+     "db-page": 2.697,
+     "app": 7.816
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.736,
+     "db-page": 2.743,
+     "app": 7.919
+    },
+    {
+     "ms": 10,
+     "status": 200,
+     "db-count": 3.812,
+     "db-page": 3.15,
+     "app": 7.524
+    },
+    {
+     "ms": 11.1,
+     "status": 200,
+     "db-count": 4.189,
+     "db-page": 4.597,
+     "app": 9.387
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 4.173,
+     "db-page": 3.096,
+     "app": 7.909
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 4.227,
+     "db-page": 5.636,
+     "app": 10.499
+    },
+    {
+     "ms": 10.8,
+     "status": 200,
+     "db-count": 4.301,
+     "db-page": 3.133,
+     "app": 7.924
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.873,
+     "db-page": 2.981,
+     "app": 10.326
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 4.093,
+     "db-page": 3.192,
+     "app": 7.722
+    },
+    {
+     "ms": 9.3,
+     "status": 200,
+     "db-count": 4.137,
+     "db-page": 3.061,
+     "app": 7.592
+    },
+    {
+     "ms": 12.3,
+     "status": 200,
+     "db-count": 5.768,
+     "db-page": 3.652,
+     "app": 10.053
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 4.135,
+     "db-page": 3.863,
+     "app": 8.614
+    },
+    {
+     "ms": 12.4,
+     "status": 200,
+     "db-count": 5.616,
+     "db-page": 2.661,
+     "app": 8.872
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.504,
+     "db-page": 2.58,
+     "app": 8.796
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.62,
+     "db-page": 2.902,
+     "app": 9.256
+    },
+    {
+     "ms": 9.8,
+     "status": 200,
+     "db-count": 4.186,
+     "db-page": 2.852,
+     "app": 7.58
+    },
+    {
+     "ms": 14.3,
+     "status": 200,
+     "db-count": 6.322,
+     "db-page": 3.373,
+     "app": 10.358
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 4.426,
+     "db-page": 2.887,
+     "app": 7.911
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 6.432,
+     "db-page": 4.579,
+     "app": 11.598
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 5.089,
+     "db-page": 3.298,
+     "app": 8.99
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 7.189,
+     "db-page": 3.418,
+     "app": 11.317
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 4.372,
+     "db-page": 3.228,
+     "app": 8.115
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 7.046,
+     "db-page": 3.367,
+     "app": 10.958
+    },
+    {
+     "ms": 9.2,
+     "status": 200,
+     "db-count": 3.938,
+     "db-page": 2.908,
+     "app": 7.33
+    },
+    {
+     "ms": 11.7,
+     "status": 200,
+     "db-count": 5.084,
+     "db-page": 3.351,
+     "app": 9.299
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 6.015,
+     "db-page": 3.799,
+     "app": 10.546
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 5.175,
+     "db-page": 3.546,
+     "app": 9.331
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 6.334,
+     "db-page": 3.602,
+     "app": 10.702
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 6.332,
+     "db-page": 3.789,
+     "app": 10.775
+    },
+    {
+     "ms": 11.7,
+     "status": 200,
+     "db-count": 5.177,
+     "db-page": 3.625,
+     "app": 9.533
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 7.56,
+     "db-page": 3.387,
+     "app": 11.655
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 6.344,
+     "db-page": 3.081,
+     "app": 10.053
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 6.369,
+     "db-page": 3.306,
+     "app": 10.252
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 4.25,
+     "db-page": 4.281,
+     "app": 9.284
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 4.875,
+     "db-page": 6.005,
+     "app": 11.596
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 9.342,
+     "db-page": 2.439,
+     "app": 12.513
+    },
+    {
+     "ms": 17.7,
+     "status": 200,
+     "db-count": 8.368,
+     "db-page": 2.916,
+     "app": 11.982
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 7.734,
+     "db-page": 3.546,
+     "app": 11.921
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 4.023,
+     "db-page": 4.033,
+     "app": 8.805
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 7.729,
+     "db-page": 3.282,
+     "app": 11.607
+    },
+    {
+     "ms": 17.5,
+     "status": 200,
+     "db-count": 7.728,
+     "db-page": 3.197,
+     "app": 11.402
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 5.908,
+     "db-page": 2.646,
+     "app": 9.27
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 6.652,
+     "db-page": 2.818,
+     "app": 10.28
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 4.088,
+     "db-page": 4.073,
+     "app": 8.75
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 4.849,
+     "db-page": 3.506,
+     "app": 8.857
+    },
+    {
+     "ms": 11.7,
+     "status": 200,
+     "db-count": 4.761,
+     "db-page": 3.687,
+     "app": 8.896
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 4.877,
+     "db-page": 3.316,
+     "app": 8.929
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 4.386,
+     "db-page": 5.526,
+     "app": 10.547
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 4.386,
+     "db-page": 5.558,
+     "app": 10.537
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 9.827,
+     "db-page": 3.146,
+     "app": 13.602
+    },
+    {
+     "ms": 12.2,
+     "status": 200,
+     "db-count": 6.508,
+     "db-page": 2.766,
+     "app": 9.907
+    },
+    {
+     "ms": 11.3,
+     "status": 200,
+     "db-count": 4.993,
+     "db-page": 2.622,
+     "app": 8.372
+    },
+    {
+     "ms": 10.5,
+     "status": 200,
+     "db-count": 4.78,
+     "db-page": 2.744,
+     "app": 8.057
+    },
+    {
+     "ms": 9.1,
+     "status": 200,
+     "db-count": 3.66,
+     "db-page": 2.685,
+     "app": 6.975
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 4.701,
+     "db-page": 3.57,
+     "app": 8.851
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 5.39,
+     "db-page": 2.171,
+     "app": 8.327
+    },
+    {
+     "ms": 11.5,
+     "status": 200,
+     "db-count": 5.799,
+     "db-page": 2.389,
+     "app": 8.909
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 5.15,
+     "db-page": 4.493,
+     "app": 10.319
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 5.058,
+     "db-page": 6.938,
+     "app": 12.549
+    },
+    {
+     "ms": 11.5,
+     "status": 200,
+     "db-count": 3.844,
+     "db-page": 3.978,
+     "app": 8.339
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 4.424,
+     "db-page": 4.868,
+     "app": 9.805
+    },
+    {
+     "ms": 17.1,
+     "status": 200,
+     "db-count": 4.329,
+     "db-page": 5.007,
+     "app": 9.774
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 8.713,
+     "db-page": 3.071,
+     "app": 12.8
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 5.458,
+     "db-page": 3.824,
+     "app": 10.029
+    },
+    {
+     "ms": 13,
+     "status": 200,
+     "db-count": 6.402,
+     "db-page": 2.512,
+     "app": 10.035
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 3.802,
+     "db-page": 6.191,
+     "app": 10.865
+    },
+    {
+     "ms": 9.9,
+     "status": 200,
+     "db-count": 3.976,
+     "db-page": 2.89,
+     "app": 7.55
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 4.432,
+     "db-page": 3.475,
+     "app": 8.622
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 4.531,
+     "db-page": 2.669,
+     "app": 7.87
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.051,
+     "db-page": 3.149,
+     "app": 7.718
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 5.147,
+     "db-page": 3.929,
+     "app": 9.883
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 4.956,
+     "db-page": 3.484,
+     "app": 9.108
+    },
+    {
+     "ms": 14.3,
+     "status": 200,
+     "db-count": 7.573,
+     "db-page": 2.47,
+     "app": 10.73
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 4.811,
+     "db-page": 3.404,
+     "app": 8.797
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 4.759,
+     "db-page": 6.979,
+     "app": 12.497
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 4.417,
+     "db-page": 3.015,
+     "app": 8.142
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 3.939,
+     "db-page": 7.217,
+     "app": 11.824
+    },
+    {
+     "ms": 15.8,
+     "status": 200,
+     "db-count": 7.194,
+     "db-page": 2.985,
+     "app": 10.794
+    },
+    {
+     "ms": 10.2,
+     "status": 200,
+     "db-count": 4.904,
+     "db-page": 2.598,
+     "app": 8.282
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 4.94,
+     "db-page": 3.258,
+     "app": 12.8
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 4.771,
+     "db-page": 3.14,
+     "app": 8.552
+    },
+    {
+     "ms": 17.5,
+     "status": 200,
+     "db-count": 6.632,
+     "db-page": 4.061,
+     "app": 11.337
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 5.512,
+     "db-page": 3.077,
+     "app": 9.364
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 4.906,
+     "db-page": 3.446,
+     "app": 9.098
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 4.985,
+     "db-page": 3.745,
+     "app": 9.604
+    },
+    {
+     "ms": 12.8,
+     "status": 200,
+     "db-count": 4.996,
+     "db-page": 4.323,
+     "app": 10.078
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 5.088,
+     "db-page": 4.505,
+     "app": 10.32
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 6.61,
+     "db-page": 4.404,
+     "app": 11.742
+    },
+    {
+     "ms": 9.4,
+     "status": 200,
+     "db-count": 4.559,
+     "db-page": 2.833,
+     "app": 8.04
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 5.643,
+     "db-page": 3.484,
+     "app": 9.89
+    },
+    {
+     "ms": 10.7,
+     "status": 200,
+     "db-count": 4.589,
+     "db-page": 3.089,
+     "app": 8.336
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 5.562,
+     "db-page": 3.621,
+     "app": 9.838
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 4.606,
+     "db-page": 2.871,
+     "app": 8.157
+    },
+    {
+     "ms": 14.2,
+     "status": 200,
+     "db-count": 7.477,
+     "db-page": 3.506,
+     "app": 11.634
+    },
+    {
+     "ms": 12.8,
+     "status": 200,
+     "db-count": 4.259,
+     "db-page": 5.027,
+     "app": 9.926
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 8.425,
+     "db-page": 2.581,
+     "app": 12.001
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 4.182,
+     "db-page": 3.792,
+     "app": 8.634
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 4.775,
+     "db-page": 3.157,
+     "app": 8.571
+    },
+    {
+     "ms": 11.1,
+     "status": 200,
+     "db-count": 4.873,
+     "db-page": 3.409,
+     "app": 8.881
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 4.897,
+     "db-page": 5.896,
+     "app": 11.552
+    },
+    {
+     "ms": 10.1,
+     "status": 200,
+     "db-count": 4.711,
+     "db-page": 3.157,
+     "app": 8.447
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 5.13,
+     "db-page": 3.717,
+     "app": 9.566
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 5.417,
+     "db-page": 2.88,
+     "app": 9.006
+    },
+    {
+     "ms": 12.1,
+     "status": 200,
+     "db-count": 4.284,
+     "db-page": 3.236,
+     "app": 8.16
+    },
+    {
+     "ms": 16.2,
+     "status": 200,
+     "db-count": 8.896,
+     "db-page": 2.642,
+     "app": 12.214
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 4.807,
+     "db-page": 4.103,
+     "app": 9.549
+    },
+    {
+     "ms": 12.1,
+     "status": 200,
+     "db-count": 4.823,
+     "db-page": 4.07,
+     "app": 9.455
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 6.746,
+     "db-page": 3.001,
+     "app": 10.202
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.204,
+     "db-page": 3.818,
+     "app": 9.66
+    },
+    {
+     "ms": 9.9,
+     "status": 200,
+     "db-count": 4.035,
+     "db-page": 2.962,
+     "app": 7.634
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 6.979,
+     "db-page": 5.264,
+     "app": 12.972
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 6.824,
+     "db-page": 4.175,
+     "app": 11.741
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 4.341,
+     "db-page": 3.901,
+     "app": 8.848
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 4.166,
+     "db-page": 6.588,
+     "app": 11.397
+    },
+    {
+     "ms": 11.5,
+     "status": 200,
+     "db-count": 3.775,
+     "db-page": 5.719,
+     "app": 10.017
+    },
+    {
+     "ms": 9,
+     "status": 200,
+     "db-count": 3.831,
+     "db-page": 3.188,
+     "app": 7.556
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 8.418,
+     "db-page": 5.113,
+     "app": 14.149
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 4.884,
+     "db-page": 3.583,
+     "app": 9.094
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 4.838,
+     "db-page": 2.559,
+     "app": 8.318
+    },
+    {
+     "ms": 12.2,
+     "status": 200,
+     "db-count": 5.241,
+     "db-page": 3.202,
+     "app": 9.112
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.367,
+     "db-page": 3.581,
+     "app": 9.592
+    },
+    {
+     "ms": 10.3,
+     "status": 200,
+     "db-count": 5.175,
+     "db-page": 3.265,
+     "app": 9.032
+    },
+    {
+     "ms": 13.6,
+     "status": 200,
+     "db-count": 4.459,
+     "db-page": 5.5,
+     "app": 10.66
+    },
+    {
+     "ms": 14.6,
+     "status": 200,
+     "db-count": 7.393,
+     "db-page": 4.953,
+     "app": 12.939
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 10.222,
+     "db-page": 4.526,
+     "app": 15.45
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 7.132,
+     "db-page": 3.31,
+     "app": 11.213
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 5.609,
+     "db-page": 2.812,
+     "app": 9.293
+    },
+    {
+     "ms": 10.1,
+     "status": 200,
+     "db-count": 3.899,
+     "db-page": 2.903,
+     "app": 7.446
+    },
+    {
+     "ms": 11.5,
+     "status": 200,
+     "db-count": 3.351,
+     "db-page": 4.977,
+     "app": 8.941
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 5.493,
+     "db-page": 4.463,
+     "app": 12.261
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 4.694,
+     "db-page": 4.487,
+     "app": 9.865
+    },
+    {
+     "ms": 14.3,
+     "status": 200,
+     "db-count": 7.841,
+     "db-page": 3.422,
+     "app": 11.935
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 3.574,
+     "db-page": 3.728,
+     "app": 8.067
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 9.681,
+     "db-page": 3.184,
+     "app": 13.395
+    },
+    {
+     "ms": 10.8,
+     "status": 200,
+     "db-count": 3.543,
+     "db-page": 3.547,
+     "app": 7.643
+    },
+    {
+     "ms": 14.2,
+     "status": 200,
+     "db-count": 5.479,
+     "db-page": 2.955,
+     "app": 9.071
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 6.065,
+     "db-page": 5.495,
+     "app": 12.188
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 6.475,
+     "db-page": 2.767,
+     "app": 9.951
+    },
+    {
+     "ms": 10.2,
+     "status": 200,
+     "db-count": 5.105,
+     "db-page": 2.384,
+     "app": 8.227
+    },
+    {
+     "ms": 11.5,
+     "status": 200,
+     "db-count": 5.184,
+     "db-page": 3.168,
+     "app": 9.032
+    },
+    {
+     "ms": 11.4,
+     "status": 200,
+     "db-count": 5.208,
+     "db-page": 3.143,
+     "app": 9.023
+    },
+    {
+     "ms": 11.7,
+     "status": 200,
+     "db-count": 5.313,
+     "db-page": 2.976,
+     "app": 8.739
+    },
+    {
+     "ms": 15.3,
+     "status": 200,
+     "db-count": 8.44,
+     "db-page": 3.168,
+     "app": 12.284
+    },
+    {
+     "ms": 10.4,
+     "status": 200,
+     "db-count": 3.479,
+     "db-page": 3.928,
+     "app": 7.974
+    },
+    {
+     "ms": 9.1,
+     "status": 200,
+     "db-count": 3.844,
+     "db-page": 3.323,
+     "app": 7.827
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 5.254,
+     "db-page": 6.337,
+     "app": 12.343
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 5.294,
+     "db-page": 3.082,
+     "app": 9.129
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 4.469,
+     "db-page": 6.188,
+     "app": 11.331
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 4.631,
+     "db-page": 5.837,
+     "app": 11.085
+    },
+    {
+     "ms": 11.6,
+     "status": 200,
+     "db-count": 3.839,
+     "db-page": 3.359,
+     "app": 7.752
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 8.164,
+     "db-page": 4.969,
+     "app": 13.878
+    },
+    {
+     "ms": 17.1,
+     "status": 200,
+     "db-count": 7.18,
+     "db-page": 6.01,
+     "app": 13.937
+    },
+    {
+     "ms": 10.1,
+     "status": 200,
+     "db-count": 4.158,
+     "db-page": 2.996,
+     "app": 7.882
+    },
+    {
+     "ms": 9.9,
+     "status": 200,
+     "db-count": 3.649,
+     "db-page": 3.505,
+     "app": 7.887
+    },
+    {
+     "ms": 16.8,
+     "status": 200,
+     "db-count": 8.314,
+     "db-page": 3.727,
+     "app": 12.757
+    },
+    {
+     "ms": 12.3,
+     "status": 200,
+     "db-count": 5.404,
+     "db-page": 2.934,
+     "app": 9.046
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 4.945,
+     "db-page": 4.989,
+     "app": 10.704
+    },
+    {
+     "ms": 12.9,
+     "status": 200,
+     "db-count": 4.791,
+     "db-page": 5.178,
+     "app": 10.534
+    },
+    {
+     "ms": 10.8,
+     "status": 200,
+     "db-count": 4.164,
+     "db-page": 3.349,
+     "app": 8.152
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 6.37,
+     "db-page": 3.445,
+     "app": 10.471
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 6.404,
+     "db-page": 3.41,
+     "app": 10.269
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 7.437,
+     "db-page": 3.481,
+     "app": 11.716
+    },
+    {
+     "ms": 22.1,
+     "status": 200,
+     "db-count": 10.713,
+     "db-page": 4.672,
+     "app": 16.114
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 8.437,
+     "db-page": 4.475,
+     "app": 13.561
+    },
+    {
+     "ms": 21.6,
+     "status": 200,
+     "db-count": 13.51,
+     "db-page": 2.763,
+     "app": 16.884
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 6.327,
+     "db-page": 3.537,
+     "app": 10.524
+    },
+    {
+     "ms": 19.9,
+     "status": 200,
+     "db-count": 12.905,
+     "db-page": 3.31,
+     "app": 16.828
+    },
+    {
+     "ms": 15.8,
+     "status": 200,
+     "db-count": 8.42,
+     "db-page": 3.76,
+     "app": 12.943
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 5.622,
+     "db-page": 3.866,
+     "app": 10.208
+    },
+    {
+     "ms": 13.1,
+     "status": 200,
+     "db-count": 6.053,
+     "db-page": 4.439,
+     "app": 11.883
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 7.654,
+     "db-page": 3.434,
+     "app": 11.903
+    },
+    {
+     "ms": 17.4,
+     "status": 200,
+     "db-count": 5.485,
+     "db-page": 6.517,
+     "app": 12.682
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 5.388,
+     "db-page": 4.2,
+     "app": 10.185
+    },
+    {
+     "ms": 15.6,
+     "status": 200,
+     "db-count": 5.828,
+     "db-page": 6.178,
+     "app": 12.554
+    },
+    {
+     "ms": 10.6,
+     "status": 200,
+     "db-count": 5.332,
+     "db-page": 3.309,
+     "app": 9.097
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 5.01,
+     "db-page": 3.928,
+     "app": 9.581
+    },
+    {
+     "ms": 15.3,
+     "status": 200,
+     "db-count": 4.999,
+     "db-page": 3.834,
+     "app": 9.482
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 4.999,
+     "db-page": 3.832,
+     "app": 9.381
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 5.273,
+     "db-page": 3.52,
+     "app": 9.41
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 7.373,
+     "db-page": 3.259,
+     "app": 11.16
+    },
+    {
+     "ms": 14.9,
+     "status": 200,
+     "db-count": 7.823,
+     "db-page": 3.438,
+     "app": 12.06
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 5.116,
+     "db-page": 3.219,
+     "app": 9.507
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 7.362,
+     "db-page": 3.428,
+     "app": 11.492
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 5.115,
+     "db-page": 3.097,
+     "app": 8.863
+    },
+    {
+     "ms": 23.6,
+     "status": 200,
+     "db-count": 10.933,
+     "db-page": 8.284,
+     "app": 20.706
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 5.166,
+     "db-page": 3.408,
+     "app": 10.895
+    },
+    {
+     "ms": 15.8,
+     "status": 200,
+     "db-count": 8.53,
+     "db-page": 4.04,
+     "app": 13.253
+    },
+    {
+     "ms": 11,
+     "status": 200,
+     "db-count": 5.656,
+     "db-page": 2.64,
+     "app": 8.858
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 6.926,
+     "db-page": 4.178,
+     "app": 11.897
+    },
+    {
+     "ms": 12.8,
+     "status": 200,
+     "db-count": 6.259,
+     "db-page": 3.71,
+     "app": 10.663
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 6.372,
+     "db-page": 6.739,
+     "app": 14.037
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.537,
+     "db-page": 4.644,
+     "app": 10.794
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.539,
+     "db-page": 4.64,
+     "app": 10.792
+    },
+    {
+     "ms": 13,
+     "status": 200,
+     "db-count": 6.431,
+     "db-page": 3.398,
+     "app": 10.625
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 5.34,
+     "db-page": 5.086,
+     "app": 11.18
+    },
+    {
+     "ms": 16.8,
+     "status": 200,
+     "db-count": 5.343,
+     "db-page": 7.323,
+     "app": 13.395
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 5.33,
+     "db-page": 3.439,
+     "app": 9.419
+    },
+    {
+     "ms": 12.5,
+     "status": 200,
+     "db-count": 5.421,
+     "db-page": 4.682,
+     "app": 10.692
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 5.369,
+     "db-page": 3.711,
+     "app": 9.792
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 7.473,
+     "db-page": 3.381,
+     "app": 11.576
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 5.079,
+     "db-page": 3.943,
+     "app": 9.822
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 6.252,
+     "db-page": 6.908,
+     "app": 13.964
+    },
+    {
+     "ms": 14.3,
+     "status": 200,
+     "db-count": 5.855,
+     "db-page": 6.177,
+     "app": 12.849
+    },
+    {
+     "ms": 23.2,
+     "status": 200,
+     "db-count": 7.396,
+     "db-page": 7.131,
+     "app": 15.076
+    },
+    {
+     "ms": 21.5,
+     "status": 200,
+     "db-count": 7.821,
+     "db-page": 6.636,
+     "app": 15.046
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 7.992,
+     "db-page": 3.603,
+     "app": 12.399
+    },
+    {
+     "ms": 17.1,
+     "status": 200,
+     "db-count": 7.007,
+     "db-page": 4.591,
+     "app": 12.48
+    },
+    {
+     "ms": 17.7,
+     "status": 200,
+     "db-count": 5.933,
+     "db-page": 5.622,
+     "app": 12.559
+    },
+    {
+     "ms": 21.7,
+     "status": 200,
+     "db-count": 9.318,
+     "db-page": 5.618,
+     "app": 15.78
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 8.871,
+     "db-page": 4.7,
+     "app": 14.331
+    },
+    {
+     "ms": 20.7,
+     "status": 200,
+     "db-count": 7.33,
+     "db-page": 3.434,
+     "app": 12.913
+    },
+    {
+     "ms": 20.1,
+     "status": 200,
+     "db-count": 9.051,
+     "db-page": 3.369,
+     "app": 13.272
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 5.187,
+     "db-page": 4,
+     "app": 9.885
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 5.125,
+     "db-page": 4.112,
+     "app": 9.814
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 7.907,
+     "db-page": 3.173,
+     "app": 11.846
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 9.32,
+     "db-page": 5.782,
+     "app": 15.804
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 7.542,
+     "db-page": 3.375,
+     "app": 11.611
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 8.621,
+     "db-page": 3.918,
+     "app": 14.358
+    },
+    {
+     "ms": 12.1,
+     "status": 200,
+     "db-count": 6.326,
+     "db-page": 3.749,
+     "app": 10.849
+    },
+    {
+     "ms": 18.7,
+     "status": 200,
+     "db-count": 10.241,
+     "db-page": 4.477,
+     "app": 15.541
+    },
+    {
+     "ms": 11.1,
+     "status": 200,
+     "db-count": 4.626,
+     "db-page": 2.911,
+     "app": 8.434
+    },
+    {
+     "ms": 14.5,
+     "status": 200,
+     "db-count": 5.205,
+     "db-page": 4.168,
+     "app": 10.022
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 9.604,
+     "db-page": 4.096,
+     "app": 14.307
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 10.443,
+     "db-page": 3.048,
+     "app": 14.121
+    },
+    {
+     "ms": 15.5,
+     "status": 200,
+     "db-count": 7.55,
+     "db-page": 4.46,
+     "app": 12.544
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 7.6,
+     "db-page": 4.362,
+     "app": 12.52
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 5.394,
+     "db-page": 3.052,
+     "app": 9.219
+    },
+    {
+     "ms": 13.7,
+     "status": 200,
+     "db-count": 7.535,
+     "db-page": 3.307,
+     "app": 11.645
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 8.586,
+     "db-page": 6.249,
+     "app": 15.608
+    },
+    {
+     "ms": 22.5,
+     "status": 200,
+     "db-count": 5.639,
+     "db-page": 9.228,
+     "app": 16.07
+    },
+    {
+     "ms": 15.5,
+     "status": 200,
+     "db-count": 7.225,
+     "db-page": 6.327,
+     "app": 14.371
+    },
+    {
+     "ms": 19.7,
+     "status": 200,
+     "db-count": 5.719,
+     "db-page": 8.703,
+     "app": 15.085
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 5.578,
+     "db-page": 8.601,
+     "app": 14.869
+    },
+    {
+     "ms": 19.6,
+     "status": 200,
+     "db-count": 5.164,
+     "db-page": 8.862,
+     "app": 15.278
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 5.581,
+     "db-page": 8.994,
+     "app": 15.097
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 4.545,
+     "db-page": 9.303,
+     "app": 14.626
+    },
+    {
+     "ms": 25.2,
+     "status": 200,
+     "db-count": 9.11,
+     "db-page": 8.099,
+     "app": 18.022
+    },
+    {
+     "ms": 13.8,
+     "status": 200,
+     "db-count": 4.89,
+     "db-page": 4.273,
+     "app": 9.839
+    },
+    {
+     "ms": 31.1,
+     "status": 200,
+     "db-count": 14.354,
+     "db-page": 10.941,
+     "app": 26.135
+    },
+    {
+     "ms": 29.8,
+     "status": 200,
+     "db-count": 8.417,
+     "db-page": 15.607,
+     "app": 24.592
+    },
+    {
+     "ms": 27.4,
+     "status": 200,
+     "db-count": 16.486,
+     "db-page": 7.273,
+     "app": 24.277
+    },
+    {
+     "ms": 40.4,
+     "status": 200,
+     "db-count": 14.77,
+     "db-page": 18.646,
+     "app": 33.929
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 7.791,
+     "db-page": 5.288,
+     "app": 13.754
+    },
+    {
+     "ms": 20.3,
+     "status": 200,
+     "db-count": 5.437,
+     "db-page": 10.657,
+     "app": 16.623
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 10.261,
+     "db-page": 3.984,
+     "app": 15.123
+    },
+    {
+     "ms": 44.6,
+     "status": 200,
+     "db-count": 5.515,
+     "db-page": 29.775,
+     "app": 36.045
+    },
+    {
+     "ms": 31.6,
+     "status": 200,
+     "db-count": 5.407,
+     "db-page": 18.786,
+     "app": 24.986
+    },
+    {
+     "ms": 20.2,
+     "status": 200,
+     "db-count": 5.401,
+     "db-page": 3.797,
+     "app": 9.883
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 10.388,
+     "db-page": 6.304,
+     "app": 17.603
+    },
+    {
+     "ms": 25.2,
+     "status": 200,
+     "db-count": 11.724,
+     "db-page": 9.065,
+     "app": 21.556
+    },
+    {
+     "ms": 34.9,
+     "status": 200,
+     "db-count": 10.609,
+     "db-page": 13.501,
+     "app": 25.723
+    },
+    {
+     "ms": 36,
+     "status": 200,
+     "db-count": 5.772,
+     "db-page": 13.757,
+     "app": 28.562
+    },
+    {
+     "ms": 57.8,
+     "status": 200,
+     "db-count": 18.387,
+     "db-page": 33.761,
+     "app": 53.058
+    },
+    {
+     "ms": 45,
+     "status": 200,
+     "db-count": 16.886,
+     "db-page": 24.432,
+     "app": 41.944
+    },
+    {
+     "ms": 38.7,
+     "status": 200,
+     "db-count": 23.284,
+     "db-page": 13.047,
+     "app": 37.257
+    },
+    {
+     "ms": 51.5,
+     "status": 200,
+     "db-count": 33.355,
+     "db-page": 6.343,
+     "app": 40.583
+    },
+    {
+     "ms": 30.5,
+     "status": 200,
+     "db-count": 8.078,
+     "db-page": 11.683,
+     "app": 21.006
+    },
+    {
+     "ms": 35.8,
+     "status": 200,
+     "db-count": 15.243,
+     "db-page": 16.409,
+     "app": 32.538
+    },
+    {
+     "ms": 36,
+     "status": 200,
+     "db-count": 6.286,
+     "db-page": 15.407,
+     "app": 32.883
+    },
+    {
+     "ms": 35.5,
+     "status": 200,
+     "db-count": 21.369,
+     "db-page": 5.093,
+     "app": 27.243
+    },
+    {
+     "ms": 50.5,
+     "status": 200,
+     "db-count": 23.526,
+     "db-page": 23.61,
+     "app": 48.135
+    },
+    {
+     "ms": 18.9,
+     "status": 200,
+     "db-count": 10.741,
+     "db-page": 5.405,
+     "app": 16.919
+    },
+    {
+     "ms": 40,
+     "status": 200,
+     "db-count": 13.891,
+     "db-page": 3.578,
+     "app": 21.13
+    },
+    {
+     "ms": 16.8,
+     "status": 200,
+     "db-count": 8.976,
+     "db-page": 5.677,
+     "app": 15.589
+    },
+    {
+     "ms": 39.3,
+     "status": 200,
+     "db-count": 14.543,
+     "db-page": 17.876,
+     "app": 33.314
+    },
+    {
+     "ms": 36.9,
+     "status": 200,
+     "db-count": 23.773,
+     "db-page": 7.079,
+     "app": 31.657
+    },
+    {
+     "ms": 35.5,
+     "status": 200,
+     "db-count": 12.466,
+     "db-page": 17.507,
+     "app": 30.641
+    },
+    {
+     "ms": 40.4,
+     "status": 200,
+     "db-count": 19.388,
+     "db-page": 11.478,
+     "app": 31.896
+    },
+    {
+     "ms": 31.3,
+     "status": 200,
+     "db-count": 5.249,
+     "db-page": 16.068,
+     "app": 22.098
+    },
+    {
+     "ms": 18.8,
+     "status": 200,
+     "db-count": 10.513,
+     "db-page": 5.998,
+     "app": 17.351
+    },
+    {
+     "ms": 26.8,
+     "status": 200,
+     "db-count": 12.136,
+     "db-page": 6.96,
+     "app": 19.967
+    },
+    {
+     "ms": 29.1,
+     "status": 200,
+     "db-count": 15.939,
+     "db-page": 9.608,
+     "app": 26.436
+    },
+    {
+     "ms": 19,
+     "status": 200,
+     "db-count": 6.855,
+     "db-page": 8.634,
+     "app": 16.368
+    },
+    {
+     "ms": 21.8,
+     "status": 200,
+     "db-count": 11.456,
+     "db-page": 4.671,
+     "app": 17.095
+    },
+    {
+     "ms": 20.5,
+     "status": 200,
+     "db-count": 10.239,
+     "db-page": 4.527,
+     "app": 15.691
+    },
+    {
+     "ms": 18.4,
+     "status": 200,
+     "db-count": 5.552,
+     "db-page": 6.03,
+     "app": 12.928
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 6.075,
+     "db-page": 5.953,
+     "app": 12.769
+    },
+    {
+     "ms": 15.7,
+     "status": 200,
+     "db-count": 5.671,
+     "db-page": 5.986,
+     "app": 13.319
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 10.449,
+     "db-page": 5.224,
+     "app": 17.118
+    },
+    {
+     "ms": 19.2,
+     "status": 200,
+     "db-count": 10.387,
+     "db-page": 5.44,
+     "app": 16.982
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 8.884,
+     "db-page": 5.783,
+     "app": 15.441
+    },
+    {
+     "ms": 20.4,
+     "status": 200,
+     "db-count": 5.344,
+     "db-page": 8.767,
+     "app": 14.806
+    },
+    {
+     "ms": 17.7,
+     "status": 200,
+     "db-count": 9.674,
+     "db-page": 4.041,
+     "app": 14.407
+    },
+    {
+     "ms": 16,
+     "status": 200,
+     "db-count": 6.116,
+     "db-page": 5.679,
+     "app": 12.35
+    },
+    {
+     "ms": 22.6,
+     "status": 200,
+     "db-count": 10.762,
+     "db-page": 9.04,
+     "app": 20.634
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 7.885,
+     "db-page": 3.872,
+     "app": 12.62
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 5.769,
+     "db-page": 4.348,
+     "app": 10.999
+    },
+    {
+     "ms": 23,
+     "status": 200,
+     "db-count": 7.914,
+     "db-page": 9.688,
+     "app": 19.458
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 5.925,
+     "db-page": 13.576,
+     "app": 20.036
+    },
+    {
+     "ms": 20.2,
+     "status": 200,
+     "db-count": 7.158,
+     "db-page": 3.828,
+     "app": 16.716
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 8.799,
+     "db-page": 4.431,
+     "app": 14.554
+    },
+    {
+     "ms": 11.9,
+     "status": 200,
+     "db-count": 5.608,
+     "db-page": 4.388,
+     "app": 10.618
+    },
+    {
+     "ms": 19.1,
+     "status": 200,
+     "db-count": 7.009,
+     "db-page": 7.619,
+     "app": 15.559
+    },
+    {
+     "ms": 18.3,
+     "status": 200,
+     "db-count": 10.119,
+     "db-page": 4.378,
+     "app": 15.61
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 7.912,
+     "db-page": 3.81,
+     "app": 12.679
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.83,
+     "db-page": 4.276,
+     "app": 12.019
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 10.223,
+     "db-page": 3.716,
+     "app": 14.753
+    },
+    {
+     "ms": 16.4,
+     "status": 200,
+     "db-count": 8.482,
+     "db-page": 3.319,
+     "app": 12.78
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 5.834,
+     "db-page": 4.504,
+     "app": 11.102
+    },
+    {
+     "ms": 16.6,
+     "status": 200,
+     "db-count": 6.283,
+     "db-page": 5.259,
+     "app": 12.626
+    },
+    {
+     "ms": 20,
+     "status": 200,
+     "db-count": 8.833,
+     "db-page": 5.189,
+     "app": 14.812
+    },
+    {
+     "ms": 16.6,
+     "status": 200,
+     "db-count": 7.7,
+     "db-page": 4.487,
+     "app": 13.173
+    },
+    {
+     "ms": 18.7,
+     "status": 200,
+     "db-count": 9.373,
+     "db-page": 4.24,
+     "app": 14.448
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 5.809,
+     "db-page": 6.047,
+     "app": 12.884
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 6.574,
+     "db-page": 4.763,
+     "app": 13.013
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 6.742,
+     "db-page": 7.46,
+     "app": 16.637
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 5.634,
+     "db-page": 5.531,
+     "app": 12.049
+    },
+    {
+     "ms": 14.6,
+     "status": 200,
+     "db-count": 6.681,
+     "db-page": 4.628,
+     "app": 12.104
+    },
+    {
+     "ms": 21.2,
+     "status": 200,
+     "db-count": 6.636,
+     "db-page": 5.543,
+     "app": 14.471
+    },
+    {
+     "ms": 20.9,
+     "status": 200,
+     "db-count": 5.474,
+     "db-page": 8.157,
+     "app": 14.579
+    },
+    {
+     "ms": 23.1,
+     "status": 200,
+     "db-count": 13.31,
+     "db-page": 4.721,
+     "app": 18.95
+    },
+    {
+     "ms": 17.6,
+     "status": 200,
+     "db-count": 7.003,
+     "db-page": 5.543,
+     "app": 13.275
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 8.206,
+     "db-page": 4.479,
+     "app": 13.45
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 4.854,
+     "db-page": 4.937,
+     "app": 10.555
+    },
+    {
+     "ms": 14.1,
+     "status": 200,
+     "db-count": 5.864,
+     "db-page": 4.099,
+     "app": 10.692
+    },
+    {
+     "ms": 18,
+     "status": 200,
+     "db-count": 6.497,
+     "db-page": 4.706,
+     "app": 12.055
+    },
+    {
+     "ms": 15,
+     "status": 200,
+     "db-count": 7.197,
+     "db-page": 2.772,
+     "app": 10.673
+    },
+    {
+     "ms": 14.8,
+     "status": 200,
+     "db-count": 7.181,
+     "db-page": 2.796,
+     "app": 10.621
+    },
+    {
+     "ms": 12.9,
+     "status": 200,
+     "db-count": 7.217,
+     "db-page": 2.729,
+     "app": 10.65
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 5.415,
+     "db-page": 8.171,
+     "app": 14.401
+    },
+    {
+     "ms": 21,
+     "status": 200,
+     "db-count": 9.819,
+     "db-page": 6.385,
+     "app": 16.967
+    },
+    {
+     "ms": 17.2,
+     "status": 200,
+     "db-count": 9.684,
+     "db-page": 4.125,
+     "app": 14.566
+    },
+    {
+     "ms": 16.1,
+     "status": 200,
+     "db-count": 5.473,
+     "db-page": 3.849,
+     "app": 13.733
+    },
+    {
+     "ms": 13.8,
+     "status": 200,
+     "db-count": 5.634,
+     "db-page": 3.435,
+     "app": 9.998
+    },
+    {
+     "ms": 12.1,
+     "status": 200,
+     "db-count": 4.723,
+     "db-page": 3.989,
+     "app": 9.556
+    },
+    {
+     "ms": 12.8,
+     "status": 200,
+     "db-count": 5.061,
+     "db-page": 4.031,
+     "app": 10.83
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 5.592,
+     "db-page": 6.971,
+     "app": 13.178
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 6.033,
+     "db-page": 6.283,
+     "app": 13.104
+    },
+    {
+     "ms": 12.8,
+     "status": 200,
+     "db-count": 5.766,
+     "db-page": 3.616,
+     "app": 10.075
+    },
+    {
+     "ms": 17.9,
+     "status": 200,
+     "db-count": 5.767,
+     "db-page": 7.143,
+     "app": 13.555
+    },
+    {
+     "ms": 12.7,
+     "status": 200,
+     "db-count": 5.851,
+     "db-page": 2.953,
+     "app": 9.547
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 8.954,
+     "db-page": 4.21,
+     "app": 13.813
+    },
+    {
+     "ms": 12.6,
+     "status": 200,
+     "db-count": 5.62,
+     "db-page": 3.037,
+     "app": 9.233
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 5.65,
+     "db-page": 3.479,
+     "app": 10.585
+    },
+    {
+     "ms": 14.7,
+     "status": 200,
+     "db-count": 4.278,
+     "db-page": 5.23,
+     "app": 10.825
+    },
+    {
+     "ms": 14.4,
+     "status": 200,
+     "db-count": 6.238,
+     "db-page": 3.426,
+     "app": 10.4
+    },
+    {
+     "ms": 13.8,
+     "status": 200,
+     "db-count": 6.242,
+     "db-page": 3.672,
+     "app": 10.586
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 5.767,
+     "db-page": 5.135,
+     "app": 11.768
+    },
+    {
+     "ms": 12.6,
+     "status": 200,
+     "db-count": 4.92,
+     "db-page": 3.943,
+     "app": 9.581
+    },
+    {
+     "ms": 15.6,
+     "status": 200,
+     "db-count": 5.933,
+     "db-page": 7.312,
+     "app": 13.906
+    },
+    {
+     "ms": 14.9,
+     "status": 200,
+     "db-count": 6.009,
+     "db-page": 3.48,
+     "app": 10.232
+    },
+    {
+     "ms": 18,
+     "status": 200,
+     "db-count": 9.357,
+     "db-page": 3.466,
+     "app": 13.478
+    },
+    {
+     "ms": 15.2,
+     "status": 200,
+     "db-count": 7.596,
+     "db-page": 3.497,
+     "app": 11.822
+    },
+    {
+     "ms": 10.9,
+     "status": 200,
+     "db-count": 3.745,
+     "db-page": 3.58,
+     "app": 8.132
+    },
+    {
+     "ms": 9.6,
+     "status": 200,
+     "db-count": 4.35,
+     "db-page": 2.698,
+     "app": 7.794
+    },
+    {
+     "ms": 17.5,
+     "status": 200,
+     "db-count": 7.201,
+     "db-page": 3.772,
+     "app": 12.121
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 4.868,
+     "db-page": 3.956,
+     "app": 9.799
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 4.689,
+     "db-page": 3.762,
+     "app": 9.178
+    },
+    {
+     "ms": 16.1,
+     "status": 200,
+     "db-count": 5.203,
+     "db-page": 8.193,
+     "app": 14.133
+    },
+    {
+     "ms": 18.1,
+     "status": 200,
+     "db-count": 5.901,
+     "db-page": 7.153,
+     "app": 13.874
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.111,
+     "db-page": 3.422,
+     "app": 10.179
+    },
+    {
+     "ms": 16.1,
+     "status": 200,
+     "db-count": 5.041,
+     "db-page": 6.731,
+     "app": 12.423
+    },
+    {
+     "ms": 19.3,
+     "status": 200,
+     "db-count": 8.186,
+     "db-page": 5.019,
+     "app": 13.814
+    },
+    {
+     "ms": 15.5,
+     "status": 200,
+     "db-count": 7.814,
+     "db-page": 3.54,
+     "app": 12.272
+    },
+    {
+     "ms": 16.5,
+     "status": 200,
+     "db-count": 9.986,
+     "db-page": 3.916,
+     "app": 14.634
+    },
+    {
+     "ms": 16.9,
+     "status": 200,
+     "db-count": 5.247,
+     "db-page": 4.038,
+     "app": 13.354
+    },
+    {
+     "ms": 17,
+     "status": 200,
+     "db-count": 5.731,
+     "db-page": 6.21,
+     "app": 12.586
+    },
+    {
+     "ms": 16.7,
+     "status": 200,
+     "db-count": 5.731,
+     "db-page": 6.054,
+     "app": 12.64
+    },
+    {
+     "ms": 15.1,
+     "status": 200,
+     "db-count": 6.06,
+     "db-page": 3.39,
+     "app": 10.227
+    },
+    {
+     "ms": 23.4,
+     "status": 200,
+     "db-count": 9.601,
+     "db-page": 4.433,
+     "app": 15.031
+    },
+    {
+     "ms": 15.4,
+     "status": 200,
+     "db-count": 6.429,
+     "db-page": 3.656,
+     "app": 10.641
+    },
+    {
+     "ms": 13.9,
+     "status": 200,
+     "db-count": 5.206,
+     "db-page": 4.147,
+     "app": 9.92
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 7.415,
+     "db-page": 3.997,
+     "app": 12.32
+    },
+    {
+     "ms": 16.6,
+     "status": 200,
+     "db-count": 10.313,
+     "db-page": 4.158,
+     "app": 15.251
+    },
+    {
+     "ms": 13.2,
+     "status": 200,
+     "db-count": 5.596,
+     "db-page": 4.148,
+     "app": 10.958
+    },
+    {
+     "ms": 14,
+     "status": 200,
+     "db-count": 3.766,
+     "db-page": 6.335,
+     "app": 10.737
+    },
+    {
+     "ms": 11.8,
+     "status": 200,
+     "db-count": 3.769,
+     "db-page": 3.504,
+     "app": 7.932
+    },
+    {
+     "ms": 19.8,
+     "status": 200,
+     "db-count": 5.103,
+     "db-page": 10.122,
+     "app": 15.971
+    },
+    {
+     "ms": 13.3,
+     "status": 200,
+     "db-count": 4.86,
+     "db-page": 3.947,
+     "app": 9.629
+    },
+    {
+     "ms": 15.9,
+     "status": 200,
+     "db-count": 6.866,
+     "db-page": 4.664,
+     "app": 12.339
+    },
+    {
+     "ms": 16.3,
+     "status": 200,
+     "db-count": 5.087,
+     "db-page": 5.399,
+     "app": 11.296
+    },
+    {
+     "ms": 17.3,
+     "status": 200,
+     "db-count": 6.126,
+     "db-page": 7.373,
+     "app": 14.347
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.568,
+     "db-page": 2.278,
+     "app": 9.485
+    },
+    {
+     "ms": 12,
+     "status": 200,
+     "db-count": 4.782,
+     "db-page": 2.882,
+     "app": 8.434
+    },
+    {
+     "ms": 13.4,
+     "status": 200,
+     "db-count": 7.196,
+     "db-page": 2.795,
+     "app": 10.79
+    },
+    {
+     "ms": 13.5,
+     "status": 200,
+     "db-count": 6.572,
+     "db-page": 3.192,
+     "app": 10.479
+    },
+    {
+     "ms": 11.2,
+     "status": 200,
+     "db-count": 4.419,
+     "db-page": 2.737,
+     "app": 7.913
+    }
+   ]
+  }
+ ]
+}

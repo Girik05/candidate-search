@@ -5,11 +5,13 @@ using CandidateSearch.Api.Domain;
 namespace CandidateSearch.Api.Features.Candidates;
 
 /// <summary>
-/// Query-string parameters for GET /api/candidates/search. Every filter is
-/// optional and is applied only when supplied. Invalid input is rejected by
-/// [ApiController] as a 400 ValidationProblemDetails before the action runs.
+/// The search FILTERS, shared by the OFFSET search (CandidateSearchQuery) and
+/// the keyset search (KeysetSearchQuery), so both validate and filter
+/// identically. Every filter is optional and is applied only when supplied.
+/// Invalid input is rejected by [ApiController] as a 400
+/// ValidationProblemDetails before the action runs.
 /// </summary>
-public class CandidateSearchQuery : IValidatableObject
+public abstract class CandidateFilterQuery : IValidatableObject
 {
     // ---------- Task 4: age, gender, location ----------
     // Bounded so the age -> date-of-birth translation (DateOnly.AddYears) can
@@ -54,32 +56,8 @@ public class CandidateSearchQuery : IValidatableObject
     public DateOnly? LastLoginFrom { get; set; }
     public DateOnly? LastLoginTo { get; set; }
 
-    // ---------- Tasks 9-10: pagination and sorting ----------
-    /// <summary>1-based. Out-of-range values are rejected, never clamped.</summary>
-    [Range(1, int.MaxValue)] public int Page { get; set; } = 1;
-
-    /// <summary>1..100. Above 100 is a 400, not silently clamped.</summary>
-    [Range(1, 100)] public int PageSize { get; set; } = 20;
-
-    /// <summary>createdAt | lastLoginAt | age (case-insensitive). Default createdAt.</summary>
-    public string? SortBy { get; set; }
-
-    /// <summary>asc | desc (case-insensitive). Default desc.</summary>
-    public string? SortOrder { get; set; }
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        // Same whitelist the query uses, so "valid" and "sortable" cannot drift.
-        if (CandidateSort.ParseField(SortBy) is null)
-            yield return new ValidationResult(
-                $"sortBy must be one of: {string.Join(", ", CandidateSort.AllowedFields)}.", [nameof(SortBy)]);
-        if (CandidateSort.ParseDescending(SortOrder) is null)
-            yield return new ValidationResult("sortOrder must be 'asc' or 'desc'.", [nameof(SortOrder)]);
-
-        // OFFSET is (page - 1) * pageSize; a huge page would overflow int into a 500.
-        if ((long)(Page - 1) * PageSize > int.MaxValue)
-            yield return new ValidationResult("page is too large for this pageSize.", [nameof(Page)]);
-
         var unknown = EducationEntries().Where(e => CandidateVocabulary.CanonicalEducation(e) is null).ToList();
         if (unknown.Count > 0)
             yield return new ValidationResult(
@@ -96,6 +74,41 @@ public class CandidateSearchQuery : IValidatableObject
         if (LastLoginFrom > LastLoginTo)
             yield return new ValidationResult("lastLoginFrom cannot be after lastLoginTo.",
                                               [nameof(LastLoginFrom), nameof(LastLoginTo)]);
+    }
+}
+
+/// <summary>
+/// Query-string parameters for GET /api/candidates/search: the filters plus
+/// OFFSET pagination and whitelisted sorting (Tasks 9-10).
+/// </summary>
+public class CandidateSearchQuery : CandidateFilterQuery
+{
+    /// <summary>1-based. Out-of-range values are rejected, never clamped.</summary>
+    [Range(1, int.MaxValue)] public int Page { get; set; } = 1;
+
+    /// <summary>1..100. Above 100 is a 400, not silently clamped.</summary>
+    [Range(1, 100)] public int PageSize { get; set; } = 20;
+
+    /// <summary>createdAt | lastLoginAt | age (case-insensitive). Default createdAt.</summary>
+    public string? SortBy { get; set; }
+
+    /// <summary>asc | desc (case-insensitive). Default desc.</summary>
+    public string? SortOrder { get; set; }
+
+    public override IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        // Same whitelist the query uses, so "valid" and "sortable" cannot drift.
+        if (CandidateSort.ParseField(SortBy) is null)
+            yield return new ValidationResult(
+                $"sortBy must be one of: {string.Join(", ", CandidateSort.AllowedFields)}.", [nameof(SortBy)]);
+        if (CandidateSort.ParseDescending(SortOrder) is null)
+            yield return new ValidationResult("sortOrder must be 'asc' or 'desc'.", [nameof(SortOrder)]);
+
+        // OFFSET is (page - 1) * pageSize; a huge page would overflow int into a 500.
+        if ((long)(Page - 1) * PageSize > int.MaxValue)
+            yield return new ValidationResult("page is too large for this pageSize.", [nameof(Page)]);
+
+        foreach (var r in base.Validate(validationContext)) yield return r;
     }
 }
 

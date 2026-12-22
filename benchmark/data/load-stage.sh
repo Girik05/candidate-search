@@ -13,7 +13,11 @@
 #   1. save every secondary index definition exactly as pg_indexes reports it
 #      (so the recreated indexes are identical, incl. the lower(location) one)
 #   2. drop them, 3. bulk INSERT (timed), 4. recreate each index (each timed),
-#   5. ANALYZE (timed) — fresh planner statistics for the new row count.
+#   5. VACUUM (ANALYZE) (timed) — fresh planner statistics for the new row
+#      count, AND the visibility map set. Plain ANALYZE is not enough: right
+#      after a bulk load autovacuum is due, and it would run in the middle of
+#      the measurements, flipping COUNT(*) from heap scans to index-only scans
+#      part-way through. Vacuuming up front gives a settled, repeatable state.
 # The primary key stays: ids are appended in order, so its b-tree is cheap.
 # If a run dies after step 2, the saved definitions are restored on the next run.
 #
@@ -85,8 +89,8 @@ if [[ $MODE == deferred ]]; then
   echo "  indexes total: $INDEX_S s"
 fi
 
-t0=$(now); q "ANALYZE candidates"; ANALYZE_S=$(secs "$t0" "$(now)")
-echo "  ANALYZE: $ANALYZE_S s"
+t0=$(now); q "VACUUM (ANALYZE) candidates"; ANALYZE_S=$(secs "$t0" "$(now)")
+echo "  VACUUM (ANALYZE): $ANALYZE_S s"
 
 TOTAL_ROWS=$(q "SELECT count(*) FROM candidates")
 SIZES=$(q "SELECT pg_size_pretty(pg_table_size('candidates')) || ' table, '
@@ -95,5 +99,5 @@ SIZES=$(q "SELECT pg_size_pretty(pg_table_size('candidates')) || ' table, '
 echo "  candidates now: $TOTAL_ROWS rows; $SIZES"
 
 mkdir -p "$RESULTS"
-[[ -f $RESULTS/load-times.csv ]] || echo "when,target,rows_inserted,mode,insert_s,insert_rows_per_s,index_build_s,analyze_s,total_rows,sizes" > "$RESULTS/load-times.csv"
+[[ -f $RESULTS/load-times.csv ]] || echo "when,target,rows_inserted,mode,insert_s,insert_rows_per_s,index_build_s,vacuum_analyze_s,total_rows,sizes" > "$RESULTS/load-times.csv"
 echo "$(date -u +%FT%TZ),$TARGET,$ROWS,$MODE,$INSERT_S,$(awk -v r="$ROWS" -v s="$INSERT_S" 'BEGIN { printf "%d", r / s }'),$INDEX_S,$ANALYZE_S,$TOTAL_ROWS,\"$SIZES\"" >> "$RESULTS/load-times.csv"

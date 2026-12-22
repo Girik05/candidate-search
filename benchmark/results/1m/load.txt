@@ -1,0 +1,19 @@
+##### stage 1m (1000000 generated rows) — free on C: 45G
+indexed insert of rows 100001..1000000 (900000 rows) into candidates with all 8 indexes, then ROLLBACK
+  indexed insert: 24.64 s (36525 rows/s)
+  VACUUM after rollback: 1.31 s
+stage 1000000: generating rows 100001..1000000 (900000 rows), mode=deferred
+  dropped 7 secondary indexes
+  insert: 5.07 s (177514 rows/s)
+  rebuilding indexes:
+    index ix_candidates_tenant_created_at: 0.94 s
+    index ix_candidates_tenant_dob: 0.97 s
+    index ix_candidates_tenant_education: 0.87 s
+    index ix_candidates_tenant_last_login_at: 0.80 s
+    index ix_candidates_tenant_location: 0.85 s
+    index ix_candidates_tenant_location_lower: 0.97 s
+    index ux_candidates_tenant_email: 1.10 s
+  indexes total: 7.00 s
+  VACUUM (ANALYZE): 0.38 s
+  candidates now: 1000016 rows; 170 MB table, 169 MB indexes, 346 MB database
+free on C: after load: 44G

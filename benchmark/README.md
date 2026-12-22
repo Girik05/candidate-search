@@ -16,6 +16,12 @@ analysis: [RESULTS.md](RESULTS.md).
 | `harness/run-search.sh STAGE` | every scenario → `results/STAGE/search-idle.{json,md}` |
 | `harness/run-concurrent.sh STAGE` | idle baseline, then the same load while `insert-load.sh` inserts into the indexed table |
 | `harness/insert-load.sh` | continuous batch inserts until stopped (rows removed afterwards) |
+| `harness/scenario-env.sh` | computes the keyset cursor at page-5000 depth for the `keyset-deep` scenario |
+| `analysis/explain.sql`, `explain.sh STAGE` | `EXPLAIN (ANALYZE, BUFFERS)` of every scenario's SQL → `results/STAGE/explain.txt` |
+| `analysis/capture-sql.sh` | logs the SQL EF Core really generates → `results/ef-generated-sql.txt` |
+| `analysis/environment.sh` | hardware, versions and PostgreSQL settings → `results/environment.txt` |
+| `analysis/summarize.mjs`, `render-results.mjs` | build every table from the raw results; render `RESULTS.md` from `RESULTS.template.md` |
+| `run-all.sh` | the whole benchmark from scratch: 100k → 1M → 10M (≈ 2 h) |
 
 **Server-side timing.** With `Diagnostics:ServerTiming=true`, which only
 `api.sh` sets, the search endpoint returns a W3C `Server-Timing` header:

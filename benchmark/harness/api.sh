@@ -27,6 +27,7 @@ case ${1:-} in
         Logging__LogLevel__Microsoft.AspNetCore=Warning \
         Database__EnableSensitiveDataLogging=false \
         Diagnostics__ServerTiming=true \
+        ${BENCH_API_EXTRA_ENV:-} \
         setsid dotnet run -c Release --no-launch-profile --project src/CandidateSearch.Api --urls "http://localhost:$PORT" \
         > "$RUN/api.log" 2>&1 &
     echo $! > "$RUN/api.pid"

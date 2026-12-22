@@ -27,6 +27,16 @@ export const SCENARIOS = [
     description: 'sortBy=lastLoginAt desc (NULLS LAST ordering: ORDER BY last_login_at IS NULL, last_login_at DESC)',
     path: '/api/candidates/search?sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=20',
   },
+  {
+    name: 'keyset-first',
+    description: 'Keyset endpoint, first page (no COUNT, no OFFSET)',
+    path: '/api/candidates/search/keyset?pageSize=20',
+  },
+  {
+    name: 'keyset-deep',
+    description: 'Keyset endpoint at the same depth as page 5000 (cursor after row 99,980)',
+    path: '/api/candidates/search/keyset?pageSize=20&after=${KEYSET_DEEP_CURSOR}',
+  },
 ];
 
 /** Scenarios used for the search-while-inserting comparison. */

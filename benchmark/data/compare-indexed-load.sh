@@ -34,5 +34,5 @@ echo "  indexed insert: $S s ($RPS rows/s)"
 t0=$(date +%s.%N); q "VACUUM candidates"; echo "  VACUUM after rollback: $(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.2f", b - a }') s"
 
 mkdir -p "$RESULTS"
-[[ -f $RESULTS/load-times.csv ]] || echo "when,target,rows_inserted,mode,insert_s,insert_rows_per_s,index_build_s,analyze_s,total_rows,sizes" > "$RESULTS/load-times.csv"
+[[ -f $RESULTS/load-times.csv ]] || echo "when,target,rows_inserted,mode,insert_s,insert_rows_per_s,index_build_s,vacuum_analyze_s,total_rows,sizes" > "$RESULTS/load-times.csv"
 echo "$(date -u +%FT%TZ),$TARGET,$ROWS,indexed (rolled back),$S,$RPS,0,0,$CURRENT,\"rolled back - data unchanged\"" >> "$RESULTS/load-times.csv"

@@ -93,16 +93,7 @@ public class CandidatesController : ControllerBase
         // age shown in the response are computed from the same date.
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var query = _db.Candidates
-            .AsNoTracking()
-            // Task 3: the caller is excluded in the WHERE clause, never after the query.
-            .Where(c => c.TenantId == tenantId && c.Id != callerId)
-            .WhereAge(q.MinAge, q.MaxAge, today)
-            .WhereGender(q.Gender)
-            .WhereLocation(q.Location)
-            .WhereEducationIn(q.EducationValues())
-            .WhereCreatedBetween(q.CreatedFrom, q.CreatedTo)
-            .WhereLastLoginBetween(q.LastLoginFrom, q.LastLoginTo);
+        var query = Filtered(q, tenantId, callerId, today);
 
         // Validated already by CandidateSearchQuery.Validate, so never null here.
         var sortField  = CandidateSort.ParseField(q.SortBy)!.Value;
@@ -135,4 +126,71 @@ public class CandidatesController : ControllerBase
 
         return Ok(new CandidateSearchResponse(q.Page, q.PageSize, totalCount, items));
     }
+
+    /// <summary>
+    /// Keyset (cursor) pagination — an ALTERNATIVE to the OFFSET search above,
+    /// added after the Task 13 benchmark showed COUNT(*) dominating unfiltered
+    /// searches and OFFSET degrading on deep pages (benchmark/RESULTS.md).
+    /// Same filters; order fixed to created_at DESC, id DESC; ONE SQL statement:
+    /// no COUNT, no OFFSET — "rows after (created_at, id) of the cursor", LIMIT
+    /// pageSize + 1 to learn whether a next page exists.
+    /// </summary>
+    [HttpGet("search/keyset")]
+    [ProducesResponseType(typeof(KeysetSearchResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> SearchKeyset([FromQuery] KeysetSearchQuery q, CancellationToken ct)
+    {
+        var tenantId = _me.TenantId;
+        var callerId = _me.CandidateId;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var query = Filtered(q, tenantId, callerId, today);
+        if (q.Cursor is { } cursor)
+        {
+            var afterCreatedAt = cursor.CreatedAt;
+            var afterId = cursor.Id;
+            // Row-value comparison: (created_at, id) < (@afterCreatedAt, @afterId).
+            query = query.Where(c => EF.Functions.LessThan(
+                ValueTuple.Create(c.CreatedAt, c.Id), ValueTuple.Create(afterCreatedAt, afterId)));
+        }
+
+        var t0 = Stopwatch.GetTimestamp();
+        var rows = await query
+            .OrderByDescending(c => c.CreatedAt)
+            .ThenByDescending(c => c.Id)
+            .Take(q.PageSize + 1)
+            .Select(c => new CandidateSearchItem(
+                c.Id,
+                c.Name,
+                CandidateSearchFilters.AgeOn(c.DateOfBirth, today),
+                c.Education,
+                c.Location,
+                c.CreatedAt,
+                c.LastLoginAt))
+            .ToListAsync(ct);
+        _timing.Record("db-page", t0);
+
+        var hasMore = rows.Count > q.PageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        var next = hasMore ? new KeysetCursor(rows[^1].CreatedAt, rows[^1].Id).Encode() : null;
+        return Ok(new KeysetSearchResponse(q.PageSize, rows, next));
+    }
+
+    /// <summary>
+    /// The filtered candidate query shared by both search endpoints: tenant
+    /// scope, the caller excluded in SQL (Task 3), then every supplied filter.
+    /// Nothing executes here.
+    /// </summary>
+    private IQueryable<Candidate> Filtered(CandidateFilterQuery q, int tenantId, int callerId, DateOnly today) =>
+        _db.Candidates
+            .AsNoTracking()
+            // Task 3: the caller is excluded in the WHERE clause, never after the query.
+            .Where(c => c.TenantId == tenantId && c.Id != callerId)
+            .WhereAge(q.MinAge, q.MaxAge, today)
+            .WhereGender(q.Gender)
+            .WhereLocation(q.Location)
+            .WhereEducationIn(q.EducationValues())
+            .WhereCreatedBetween(q.CreatedFrom, q.CreatedTo)
+            .WhereLastLoginBetween(q.LastLoginFrom, q.LastLoginTo);
 }

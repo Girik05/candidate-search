@@ -360,6 +360,19 @@ PostgreSQL) run with `cd frontend && npm run e2e`. One-time setup and what
 the suite covers are in
 [frontend/README.md](frontend/README.md#end-to-end-tests).
 
+## 9. Scalability benchmark (Task 13)
+
+[`benchmark/`](benchmark/README.md) holds the staged data generation
+(100k → 1M → 10M rows, via `generate_series`), the search and
+concurrent-insert load harness, and the query-plan analysis.
+**Results, plans and bottlenecks are in
+[benchmark/RESULTS.md](benchmark/RESULTS.md).**
+
+The benchmark also added `GET /api/candidates/search/keyset`, a keyset
+(cursor) pagination **alternative** to the OFFSET search, which is
+unchanged. It takes the same filters, returns
+`{ pageSize, items, nextCursor }`, and runs no COUNT and no OFFSET.
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and
