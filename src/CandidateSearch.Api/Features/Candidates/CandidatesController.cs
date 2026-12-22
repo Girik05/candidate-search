@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using CandidateSearch.Api.Common;
 using CandidateSearch.Api.Data;
 using CandidateSearch.Api.Domain;
 using CandidateSearch.Api.Services;
@@ -19,11 +21,13 @@ public class CandidatesController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly ICurrentUser _me;
+    private readonly ServerTimingRecorder _timing;
 
-    public CandidatesController(AppDbContext db, ICurrentUser me)
+    public CandidatesController(AppDbContext db, ICurrentUser me, ServerTimingRecorder timing)
     {
         _db = db;
         _me = me;
+        _timing = timing;
     }
 
     /// <summary>
@@ -106,11 +110,14 @@ public class CandidatesController : ControllerBase
         var skip       = (q.Page - 1) * q.PageSize;
 
         // Statement 1: COUNT(*) over the same filtered query, before paging.
+        var t0 = Stopwatch.GetTimestamp();
         var totalCount = await query.CountAsync(ct);
+        _timing.Record("db-count", t0);
 
         // Statement 2: ORDER BY + LIMIT/OFFSET + projection, materialised once.
         // Projection to the DTO: SQL selects only these columns — never
         // password_hash. Age is computed from the fetched date_of_birth.
+        t0 = Stopwatch.GetTimestamp();
         var items = await query
             .OrderForSearch(sortField, descending)
             .Skip(skip)
@@ -124,6 +131,7 @@ public class CandidatesController : ControllerBase
                 c.CreatedAt,
                 c.LastLoginAt))
             .ToListAsync(ct);
+        _timing.Record("db-page", t0);
 
         return Ok(new CandidateSearchResponse(q.Page, q.PageSize, totalCount, items));
     }

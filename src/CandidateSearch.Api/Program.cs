@@ -43,6 +43,15 @@ builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+// Benchmark instrumentation (Server-Timing header). Off unless
+// Diagnostics:ServerTiming=true; see benchmark/RESULTS.md.
+var serverTiming = new ServerTimingOptions
+{
+    Enabled = builder.Configuration.GetValue<bool>("Diagnostics:ServerTiming")
+};
+builder.Services.AddSingleton(serverTiming);
+builder.Services.AddScoped<ServerTimingRecorder>();
+
 // ---------- auth ----------
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -126,6 +135,7 @@ var app = builder.Build();
 
 // First in the pipeline so it can catch anything thrown further down.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+if (serverTiming.Enabled) app.UseMiddleware<ServerTimingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

@@ -10,6 +10,23 @@ analysis: [RESULTS.md](RESULTS.md).
 | `data/load-stage.sh N` | grows the data set to N generated rows, with indexes dropped, rebuilt (each timed) and ANALYZE |
 | `data/compare-indexed-load.sh N` | the same rows inserted into the fully indexed table, rolled back (for comparison) |
 
+| `harness/api.sh start\|stop` | runs the API as benchmarked: `dotnet run -c Release`, Production, log level Warning, Server-Timing on |
+| `harness/bench.mjs` | the load generator (Node, no dependencies): warm-up discarded, N requests at concurrency C, avg/p50/p95/p99/req/s/errors/timeouts plus server-side DB time |
+| `harness/scenarios.mjs` | the search scenarios |
+| `harness/run-search.sh STAGE` | every scenario → `results/STAGE/search-idle.{json,md}` |
+| `harness/run-concurrent.sh STAGE` | idle baseline, then the same load while `insert-load.sh` inserts into the indexed table |
+| `harness/insert-load.sh` | continuous batch inserts until stopped (rows removed afterwards) |
+
+**Server-side timing.** With `Diagnostics:ServerTiming=true`, which only
+`api.sh` sets, the search endpoint returns a W3C `Server-Timing` header:
+
+- `db-count`: time spent awaiting the COUNT query (EF + Npgsql + PostgreSQL);
+- `db-page`: time spent awaiting the page query;
+- `app`: server time up to the start of the response.
+
+The harness records all three per request, so end-to-end latency splits
+into database time, app time, and Kestrel / transport / client time.
+
 The benchmark uses its **own database** (`candidate_search_bench`), so
 millions of rows never reach the dev/e2e database (`candidate_search`).
 
