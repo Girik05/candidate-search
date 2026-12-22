@@ -23,14 +23,18 @@ if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
 builder.Services.AddSingleton(jwt);
 
 // ---------- database ----------
+// SQL parameter VALUES in the logs (emails, bcrypt hashes) are OFF by default.
+// Explicit opt-in only, and only honoured in Development, e.g.:
+//   Database__EnableSensitiveDataLogging=true dotnet run
+// SQL text itself is still logged at Information either way.
+var logSqlParameterValues =
+    builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("Database:EnableSensitiveDataLogging");
+
 builder.Services.AddDbContext<AppDbContext>(o =>
 {
     o.UseNpgsql(builder.Configuration.GetConnectionString("Postgres"));
-
-    // Development only: log SQL WITH parameter values, to show that search runs
-    // entirely in PostgreSQL. Never enable outside Development — the logged
-    // values include emails and password hashes.
-    if (builder.Environment.IsDevelopment())
+    if (logSqlParameterValues)
         o.EnableSensitiveDataLogging();
 });
 

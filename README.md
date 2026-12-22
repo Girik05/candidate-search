@@ -28,13 +28,28 @@ Then copy the files from this folder over the generated ones
 docker compose up -d
 ```
 
-## 3. Create the schema
+## 3. Create the schema and seed it
+
+The migrations are committed, so this applies them rather than creating
+them. `dotnet tool restore` installs the pinned `dotnet-ef` from
+`dotnet-tools.json`.
 
 ```bash
+dotnet tool restore
 cd src/CandidateSearch.Api
-dotnet ef migrations add InitialCandidate
 dotnet ef database update
+cd ../..
+psql -h localhost -U postgres -d candidate_search -f seed/seed.sql
+# or: docker compose exec -T db psql -U postgres -d candidate_search < seed/seed.sql
 ```
+
+`seed/seed.sql` is idempotent: it upserts on `(tenant_id, email)` and
+touches no other rows. It loads 16 candidates covering every search edge
+case: age boundaries at exactly 25 and 32 and one day either side,
+inclusive-day `created_at` boundaries, NULL `last_login_at` /
+`date_of_birth` / `education`, a lowercase-stored location, and a second
+tenant. Every seeded password is `Password@123`. Log in as
+`user@example.com` to be "the caller".
 
 ## 4. Run
 
@@ -250,26 +265,32 @@ silent fallback.
   `ORDER BY` exactly. The default sort (`created_at`, which is `NOT NULL`)
   has no such key and is index-friendly.
 
-**Proof it runs in PostgreSQL.** Development enables EF Core's
-sensitive-data logging. This is the SQL for a single request with every
-filter set:
+**Proof it runs in PostgreSQL.** This SQL was captured from the EF Core log
+for a single request with every filter set. Parameter values in the log
+are **off by default**, because they would include emails and bcrypt
+hashes. They were switched on for this one capture with the opt-in flag
+`Database__EnableSensitiveDataLogging=true`, which is only honoured in
+Development. Note the lowercase/mixed-case inputs:
 
-`GET /api/candidates/search?minAge=20&maxAge=40&gender=Female&location=Kochi&education=B.Tech,MBA&createdFrom=2026-01-01&createdTo=2026-12-31&lastLoginFrom=2026-01-01&lastLoginTo=2026-12-31&sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=10`
+`GET /api/candidates/search?minAge=20&maxAge=40&gender=Female&location=kochi&education=b.tech,MBA&createdFrom=2026-01-01&createdTo=2026-12-31&lastLoginFrom=2026-01-01&lastLoginTo=2026-12-31&sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=10`
 
-It produced exactly two statements (parameter values from the log:
-`@bornOnOrBefore='2006-12-22'`, `@bornAfter='1985-12-22'`,
-`@educations1='B.Tech'`, `@educations2='MBA'`, `@p12=10`, `@p=0`):
+It produced exactly two statements. Parameter values from the log:
+
+- `@bornOnOrBefore='2006-12-22'`, `@bornAfter='1985-12-22'`
+- `@g='Female'`, `@l='kochi'`
+- `@educations1='B.Tech'`, `@educations2='MBA'` (canonicalised from `b.tech`)
+- `@p12=10`, `@p=0`
 
 ```sql
 -- 1) total count
 SELECT count(*)::int
 FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND c.location = @l AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
 
 -- 2) the page
 SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
 FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND c.location = @l AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
 ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id
 LIMIT @p12 OFFSET @p
 ```
