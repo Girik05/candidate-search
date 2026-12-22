@@ -34,8 +34,15 @@ public class CandidatesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Me(CancellationToken ct)
     {
+        // Read the claims BEFORE building the query. If they are read inside the
+        // lambda, EF evaluates them during translation and wraps any
+        // InvalidTokenException in its own InvalidOperationException, which the
+        // middleware then reports as a 500 instead of a 401.
+        var tenantId    = _me.TenantId;
+        var candidateId = _me.CandidateId;
+
         var me = await _db.Candidates
-            .Where(c => c.TenantId == _me.TenantId && c.Id == _me.CandidateId)
+            .Where(c => c.TenantId == tenantId && c.Id == candidateId)
             .Select(c => new
             {
                 c.Id, c.Email, c.Name, c.DateOfBirth,

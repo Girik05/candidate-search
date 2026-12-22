@@ -1,10 +1,11 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CandidateSearch.Api.Common;
 
 /// <summary>
 /// The brief is explicit: a bad token must never produce a 500 or a silently
-/// empty result. This turns an UnauthorizedAccessException into a clean 401
+/// empty result. This turns an InvalidTokenException into a clean 401
 /// and anything else into a 500 ProblemDetails instead of an HTML error page.
 /// </summary>
 public class ExceptionHandlingMiddleware
@@ -24,7 +25,7 @@ public class ExceptionHandlingMiddleware
         {
             await _next(ctx);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (InvalidTokenException ex)
         {
             _log.LogWarning(ex, "Rejected request with an invalid token.");
             await Write(ctx, StatusCodes.Status401Unauthorized, "Unauthorized",
@@ -43,13 +44,15 @@ public class ExceptionHandlingMiddleware
         if (ctx.Response.HasStarted) return;      // too late to change the status
         ctx.Response.Clear();
         ctx.Response.StatusCode = status;
-        ctx.Response.ContentType = "application/problem+json";
+        // Content type passed to WriteAsJsonAsync itself: setting
+        // Response.ContentType first does nothing, because the plain overload
+        // overwrites it with application/json.
         await ctx.Response.WriteAsJsonAsync(new ProblemDetails
         {
             Status = status,
             Title = title,
             Detail = detail,
             Instance = ctx.Request.Path
-        });
+        }.WithTraceId(ctx), (JsonSerializerOptions?)null, "application/problem+json");
     }
 }

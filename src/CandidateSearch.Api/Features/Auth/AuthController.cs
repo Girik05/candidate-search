@@ -1,9 +1,11 @@
+using CandidateSearch.Api.Common;
 using CandidateSearch.Api.Data;
 using CandidateSearch.Api.Domain;
 using CandidateSearch.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace CandidateSearch.Api.Features.Auth;
 
@@ -41,12 +43,7 @@ public class AuthController : ControllerBase
             .AnyAsync(c => c.TenantId == CurrentTenantId && c.Email == email, ct);
 
         if (taken)
-            return Conflict(new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Email already registered",
-                Detail = "An account with this email already exists."
-            });
+            return EmailTaken();
 
         var candidate = new Candidate
         {
@@ -69,21 +66,34 @@ public class AuthController : ControllerBase
         {
             await _db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "ux_candidates_tenant_email"
+        })
         {
             // The AnyAsync check above can lose a race against a simultaneous
             // registration. The unique index is the real guarantee; this turns
-            // the resulting database error back into the documented 409.
-            return Conflict(new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Email already registered",
-                Detail = "An account with this email already exists."
-            });
+            // THAT violation — and only that one — back into the documented 409.
+            // Anything else (outage, other constraint) is not caught here and
+            // becomes a 500: reporting a broken database as "email already
+            // registered" would be the worst possible failure mode.
+            return EmailTaken();
         }
 
-        return CreatedAtAction(nameof(Register), new RegisterResponse(candidate.Id, candidate.Email));
+        // No Location header: the only GET for a candidate is /api/candidates/me,
+        // which needs a token this caller does not have yet. Pointing Location
+        // at the POST itself (CreatedAtAction(nameof(Register))) was wrong.
+        // null, not string.Empty: an empty string still emits "Location: ".
+        return Created((string?)null, new RegisterResponse(candidate.Id, candidate.Email));
     }
+
+    private ObjectResult EmailTaken() => Conflict(new ProblemDetails
+    {
+        Status = StatusCodes.Status409Conflict,
+        Title = "Email already registered",
+        Detail = "An account with this email already exists."
+    }.WithTraceId(HttpContext));
 
     [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
@@ -109,7 +119,7 @@ public class AuthController : ControllerBase
                 Title = "Invalid credentials",
                 // Deliberately does not say which half was wrong.
                 Detail = "Email or password is incorrect."
-            });
+            }.WithTraceId(HttpContext));
 
         candidate.LastLoginAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);

@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using CandidateSearch.Api.Common;
 
 namespace CandidateSearch.Api.Services;
 
@@ -41,6 +42,6 @@ public class CurrentUser : ICurrentUser
 
         // Reaching here means [Authorize] passed but the token lacks a claim we
         // depend on — a bad token, not a server fault. 401, never 500.
-        throw new UnauthorizedAccessException($"Token is missing claim: {string.Join(" / ", types)}");
+        throw new InvalidTokenException($"Token is missing claim: {string.Join(" / ", types)}");
     }
 }

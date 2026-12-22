@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using CandidateSearch.Api.Common;
 using CandidateSearch.Api.Data;
 using CandidateSearch.Api.Services;
@@ -63,7 +64,8 @@ builder.Services
             {
                 ctx.HandleResponse();                 // stop the default empty 401
                 ctx.Response.StatusCode  = StatusCodes.Status401Unauthorized;
-                ctx.Response.ContentType = "application/problem+json";
+                // Content type goes to WriteAsJsonAsync itself; the plain overload
+                // would overwrite a pre-set ContentType with application/json.
                 await ctx.Response.WriteAsJsonAsync(new ProblemDetails
                 {
                     Status = StatusCodes.Status401Unauthorized,
@@ -71,7 +73,7 @@ builder.Services
                     Detail = ctx.Response.Headers.ContainsKey("x-token-expired")
                         ? "The access token has expired."
                         : "A valid bearer token is required."
-                });
+                }.WithTraceId(ctx.HttpContext), (JsonSerializerOptions?)null, "application/problem+json");
             }
         };
     });
