@@ -3,7 +3,7 @@ import type { FilterOptionsStatus } from '../hooks/useFilterOptions';
 import { sameValue } from '../lib/searchParams';
 import { MAX_AGE, MIN_AGE, type SearchFilters } from '../types/search';
 
-type TextField = 'minAge' | 'maxAge' | 'location' | 'createdFrom' | 'createdTo' | 'lastLoginFrom' | 'lastLoginTo';
+type TextField = 'location' | 'createdFrom' | 'createdTo' | 'lastLoginFrom' | 'lastLoginTo';
 
 interface FilterPanelProps {
   filters: SearchFilters;
@@ -11,17 +11,35 @@ interface FilterPanelProps {
   options: FilterOptionsStatus;
   /** Client-side validation problem with the current filters, if any. */
   validationMessage: string | null;
+  /** A change that may search as soon as typing pauses (debounced). */
   onChange: (next: SearchFilters) => void;
+  /** A change that must NOT search yet (an age being typed: "3" on the way to "30"). */
+  onDraftChange: (next: SearchFilters) => void;
+  /** Apply the draft now (an age input lost focus). */
+  onCommit: () => void;
   onSearch: () => void;
   onReset: () => void;
 }
 
-export function FilterPanel({ filters, options, validationMessage, onChange, onSearch, onReset }: FilterPanelProps) {
+export function FilterPanel({
+  filters,
+  options,
+  validationMessage,
+  onChange,
+  onDraftChange,
+  onCommit,
+  onSearch,
+  onReset,
+}: FilterPanelProps) {
   const id = useId();
   const vocab = options.kind === 'ready' ? options.options : null;
 
   const setText = (field: TextField) => (e: ChangeEvent<HTMLInputElement>) =>
     onChange({ ...filters, [field]: e.target.value });
+
+  // Ages search on blur (or Enter / Search), never per keystroke.
+  const setAge = (field: 'minAge' | 'maxAge') => (e: ChangeEvent<HTMLInputElement>) =>
+    onDraftChange({ ...filters, [field]: e.target.value });
 
   const setGender = (e: ChangeEvent<HTMLSelectElement>) => onChange({ ...filters, gender: e.target.value });
 
@@ -60,7 +78,8 @@ export function FilterPanel({ filters, options, validationMessage, onChange, onS
             placeholder="Min"
             aria-label="Minimum age"
             value={filters.minAge}
-            onChange={setText('minAge')}
+            onChange={setAge('minAge')}
+            onBlur={onCommit}
           />
           <span aria-hidden="true">–</span>
           <input
@@ -71,7 +90,8 @@ export function FilterPanel({ filters, options, validationMessage, onChange, onS
             placeholder="Max"
             aria-label="Maximum age"
             value={filters.maxAge}
-            onChange={setText('maxAge')}
+            onChange={setAge('maxAge')}
+            onBlur={onCommit}
           />
         </div>
       </fieldset>

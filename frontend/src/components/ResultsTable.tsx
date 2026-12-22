@@ -8,7 +8,8 @@ export type TableBody =
   | { kind: 'loading' }
   | { kind: 'empty' }
   | { kind: 'pastEnd'; onFirstPage: () => void }
-  | { kind: 'error'; message: string; onRetry: () => void };
+  /** action: "Retry" for transient failures, "Reset filters" for a rejected search. */
+  | { kind: 'error'; message: string; action: { label: string; onClick: () => void } };
 
 const COLUMNS = 6;
 
@@ -53,8 +54,8 @@ export function ResultsTable({ body }: { body: TableBody }) {
           {body.kind === 'error' && (
             <StateRow alert>
               <strong>Search failed.</strong> {body.message}{' '}
-              <button type="button" onClick={body.onRetry}>
-                Retry
+              <button type="button" onClick={body.action.onClick}>
+                {body.action.label}
               </button>
             </StateRow>
           )}

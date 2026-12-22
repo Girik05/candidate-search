@@ -2,10 +2,8 @@
 import type { CandidateSearchParams, SortBy, SortOrder } from '../types/api';
 import { DEFAULT_PAGE_SIZE, MAX_AGE, MIN_AGE, PAGE_SIZE_OPTIONS, type SearchFilters } from '../types/search';
 
-const SORT_BY: readonly SortBy[] = ['createdAt', 'lastLoginAt', 'age'];
-const SORT_ORDER: readonly SortOrder[] = ['asc', 'desc'];
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_PAGE = 1_000_000;
+export const SORT_BY: readonly SortBy[] = ['createdAt', 'lastLoginAt', 'age'];
+export const SORT_ORDER: readonly SortOrder[] = ['asc', 'desc'];
 
 /**
  * Query string for search params — used for BOTH the API request and the
@@ -44,47 +42,81 @@ export function toQueryString(p: CandidateSearchParams, options: { omitDefaults?
   return parts.join('&');
 }
 
+export interface ParsedSearch {
+  params: CandidateSearchParams;
+  /**
+   * URL values that cannot even be represented in the request (e.g.
+   * minAge=abc). Shown as an error; the search is not sent.
+   */
+  invalid: string[];
+}
+
 /**
- * Reads search params from the browser URL.
- *
- * education and gender are passed through as typed: their vocabulary lives
- * on the API, which canonicalises any casing and answers an unknown value
- * with a 400 that the search screen shows — the frontend has no copy of the
- * lists to check against.
+ * Reads search params from the browser URL. Nothing is silently dropped:
+ *  - every value the request can carry is passed through as typed, and the
+ *    API — the one validator — answers a bad one (sortBy=nonsense,
+ *    pageSize=500, an unknown education, a malformed date) with a 400 that the
+ *    search screen shows, so the frontend and the API always agree;
+ *  - a value that cannot be carried at all (a non-integer where the API
+ *    takes an int) is reported in `invalid` instead.
  */
-export function parseSearchParams(sp: URLSearchParams): CandidateSearchParams {
+export function parseSearchParams(sp: URLSearchParams): ParsedSearch {
+  const invalid: string[] = [];
   const text = (key: string): string | undefined => {
     const v = sp.get(key)?.trim();
     return v === undefined || v === '' ? undefined : v;
   };
-  const int = (key: string, min: number, max: number): number | undefined => {
+  const int = (key: string): number | undefined => {
     const v = text(key);
     if (v === undefined) return undefined;
     const n = Number(v);
-    return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
-  };
-  const date = (key: string): string | undefined => {
-    const v = text(key);
-    return v !== undefined && ISO_DATE.test(v) ? v : undefined;
+    if (Number.isInteger(n)) return n; // range is the API's to judge
+    invalid.push(`${key} must be a whole number (got "${v}").`);
+    return undefined;
   };
 
   const education = uniqueIgnoringCase((text('education') ?? '').split(','));
-  const pageSize = int('pageSize', 1, 100);
 
-  return {
-    minAge: int('minAge', MIN_AGE, MAX_AGE),
-    maxAge: int('maxAge', MIN_AGE, MAX_AGE),
+  const params: CandidateSearchParams = {
+    minAge: int('minAge'),
+    maxAge: int('maxAge'),
     gender: text('gender'),
     location: text('location'),
     education: education.length > 0 ? education : undefined,
-    createdFrom: date('createdFrom'),
-    createdTo: date('createdTo'),
-    lastLoginFrom: date('lastLoginFrom'),
-    lastLoginTo: date('lastLoginTo'),
-    page: int('page', 1, MAX_PAGE) ?? 1,
-    pageSize: PAGE_SIZE_OPTIONS.find((s) => s === pageSize) ?? DEFAULT_PAGE_SIZE,
-    sortBy: SORT_BY.find((s) => s === text('sortBy')),
-    sortOrder: SORT_ORDER.find((s) => s === text('sortOrder')),
+    createdFrom: text('createdFrom'),
+    createdTo: text('createdTo'),
+    lastLoginFrom: text('lastLoginFrom'),
+    lastLoginTo: text('lastLoginTo'),
+    page: int('page') ?? 1,
+    pageSize: int('pageSize') ?? DEFAULT_PAGE_SIZE,
+    sortBy: text('sortBy'),
+    sortOrder: text('sortOrder'),
+  };
+  return { params, invalid };
+}
+
+/** A known sort field (case-insensitive, like the API), canonical spelling; undefined otherwise. */
+export function knownSortBy(value: string | undefined): SortBy | undefined {
+  return value === undefined ? undefined : SORT_BY.find((s) => sameValue(s, value));
+}
+
+/** A known sort order (case-insensitive, like the API); undefined otherwise. */
+export function knownSortOrder(value: string | undefined): SortOrder | undefined {
+  return value === undefined ? undefined : SORT_ORDER.find((s) => sameValue(s, value));
+}
+
+/**
+ * The view preferences (page size, sort) worth keeping across a Reset: only
+ * values the API accepts, so Reset always gets the user out of a 400.
+ */
+export function keepableViewPrefs(p: CandidateSearchParams): CandidateSearchParams {
+  const sortBy = knownSortBy(p.sortBy);
+  const sortOrder = knownSortOrder(p.sortOrder);
+  const sortOk = (p.sortBy === undefined || sortBy !== undefined) && (p.sortOrder === undefined || sortOrder !== undefined);
+  return {
+    pageSize: PAGE_SIZE_OPTIONS.find((s) => s === p.pageSize) ?? DEFAULT_PAGE_SIZE,
+    sortBy: sortOk ? sortBy : undefined,
+    sortOrder: sortOk ? sortOrder : undefined,
   };
 }
 

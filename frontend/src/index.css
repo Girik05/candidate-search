@@ -81,7 +81,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .field-error { color: var(--error-text); margin: 0.5rem 0 0; font-size: 0.9rem; }
 
 .results-pane { min-width: 0; }
-.status { display: flex; align-items: center; gap: 0.5rem; min-height: 1.6rem; color: var(--muted); margin-bottom: 0.4rem; }
+.results-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; min-height: 2.3rem; }
+.status { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+.sort { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); white-space: nowrap; }
+.sort select { width: auto; }
 .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

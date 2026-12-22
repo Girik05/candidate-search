@@ -5,11 +5,13 @@ import { clearToken } from '../auth/token';
 import { FilterPanel } from '../components/FilterPanel';
 import { Pagination } from '../components/Pagination';
 import { ResultsTable, type TableBody } from '../components/ResultsTable';
+import { SortControl } from '../components/SortControl';
 import { useCandidateSearch } from '../hooks/useCandidateSearch';
 import { useFilterOptions } from '../hooks/useFilterOptions';
 import {
   filtersFromParams,
   filtersKey,
+  keepableViewPrefs,
   paramsFromFilters,
   parseSearchParams,
   toQueryString,
@@ -23,22 +25,27 @@ const SEARCH_DEBOUNCE_MS = 400;
 
 /**
  * The browser URL is the single source of truth for the APPLIED search
- * (filters + page + page size): a search is shareable and survives a refresh.
- * The form holds a DRAFT, applied by Search, by debounced typing, or cleared by
- * Reset. Applying new filters always returns to page 1.
+ * (filters + page + page size + sort): a search is shareable and survives a
+ * refresh. The form holds a DRAFT, applied by Search, by debounced typing (text,
+ * checkboxes, dates), on blur (ages), or cleared by Reset. Applying new filters
+ * always returns to page 1.
  */
 export default function CandidateSearch() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const search = searchParams.toString();
-  const applied = useMemo(() => parseSearchParams(new URLSearchParams(search)), [search]);
+  const { params: applied, invalid } = useMemo(() => parseSearchParams(new URLSearchParams(search)), [search]);
   const appliedFiltersKey = filtersKey(applied);
 
   const [draft, setDraft] = useState<SearchFilters>(() => filtersFromParams(applied));
+  // true only after the user edits a debounced field; URL-driven form updates
+  // never trigger a search by themselves.
+  const [dirty, setDirty] = useState(false);
   const draftError = validateFilters(draft);
   const [refreshCount, setRefreshCount] = useState(0);
-  const status = useCandidateSearch(applied, refreshCount);
+  // A URL with values the request cannot carry is shown as an error, not sent.
+  const status = useCandidateSearch(invalid.length > 0 ? null : applied, refreshCount);
   const filterOptions = useFilterOptions();
 
   const go = useCallback(
@@ -50,7 +57,8 @@ export default function CandidateSearch() {
   );
 
   const applyFilters = useCallback(
-    (filters: SearchFilters, replace = false) =>
+    (filters: SearchFilters, replace = false) => {
+      setDirty(false);
       go(
         {
           ...paramsFromFilters(filters),
@@ -60,7 +68,8 @@ export default function CandidateSearch() {
           sortOrder: applied.sortOrder,
         },
         replace,
-      ),
+      );
+    },
     [go, applied.pageSize, applied.sortBy, applied.sortOrder],
   );
 
@@ -71,38 +80,32 @@ export default function CandidateSearch() {
   const [syncedFiltersKey, setSyncedFiltersKey] = useState(appliedFiltersKey);
   if (syncedFiltersKey !== appliedFiltersKey) {
     setSyncedFiltersKey(appliedFiltersKey);
-    if (filtersKey(paramsFromFilters(draft)) !== appliedFiltersKey) setDraft(filtersFromParams(applied));
+    if (filtersKey(paramsFromFilters(draft)) !== appliedFiltersKey) {
+      setDraft(filtersFromParams(applied));
+      setDirty(false);
+    }
   }
 
-  // Search-as-you-type: apply the draft once typing pauses (replace, so each
-  // keystroke does not become a history entry).
+  // Search-as-you-type for user edits: apply the draft once typing pauses
+  // (replace, so each keystroke does not become a history entry).
   useEffect(() => {
-    if (draftError !== null) return;
+    if (!dirty || draftError !== null) return;
     if (filtersKey(paramsFromFilters(draft)) === appliedFiltersKey) return;
     const timer = window.setTimeout(() => applyFilters(draft, true), SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [draft, draftError, appliedFiltersKey, applyFilters]);
+  }, [draft, dirty, draftError, appliedFiltersKey, applyFilters]);
 
-  const retry = () => setRefreshCount((n) => n + 1);
-  const firstPage = () => go({ ...applied, page: 1 });
+  const handleChange = (next: SearchFilters) => {
+    setDraft(next);
+    setDirty(true);
+  };
 
-  // Every state explicit: loading, error, empty, past-the-end, rows.
-  let body: TableBody;
-  if (status.kind === 'loading') {
-    // Keep the previous rows on screen (dimmed) while refreshing; with nothing
-    // to keep, show an explicit loading row rather than an empty table.
-    body =
-      status.previous === null || status.previous.items.length === 0
-        ? { kind: 'loading' }
-        : { kind: 'rows', items: status.previous.items, busy: true };
-  } else if (status.kind === 'error') {
-    body = { kind: 'error', message: status.message, onRetry: retry };
-  } else if (status.data.items.length > 0) {
-    body = { kind: 'rows', items: status.data.items, busy: false };
-  } else {
-    body = status.data.totalCount > 0 ? { kind: 'pastEnd', onFirstPage: firstPage } : { kind: 'empty' };
-  }
-  const shown = status.kind === 'success' ? status.data : status.kind === 'loading' ? status.previous : null;
+  // An age input lost focus: search now if the draft differs and is valid.
+  const handleCommit = () => {
+    if (draftError === null && filtersKey(paramsFromFilters(draft)) !== appliedFiltersKey) {
+      applyFilters(draft, true);
+    }
+  };
 
   const handleSearch = () => {
     if (draftError !== null) return;
@@ -113,10 +116,46 @@ export default function CandidateSearch() {
     }
   };
 
+  // Clear the filters AND go back to page 1. Page size and sort are kept only
+  // if the API accepts them, so Reset is always a way out of a rejected link.
   const handleReset = () => {
     setDraft(EMPTY_FILTERS);
-    go({ page: 1, pageSize: applied.pageSize }); // clear filters AND back to page 1
+    setDirty(false);
+    go({ page: 1, ...keepableViewPrefs(applied) });
   };
+
+  const retry = () => setRefreshCount((n) => n + 1);
+  const firstPage = () => go({ ...applied, page: 1 });
+  const resetAction = { label: 'Reset filters', onClick: handleReset };
+
+  // Every state explicit: invalid link, loading, error, empty, past-the-end, rows.
+  let body: TableBody;
+  if (invalid.length > 0) {
+    body = { kind: 'error', message: `This link contains invalid search values: ${invalid.join(' ')}`, action: resetAction };
+  } else if (status.kind === 'idle' || status.kind === 'loading') {
+    // Keep the previous rows on screen (dimmed) while refreshing; with nothing
+    // to keep, show an explicit loading row rather than an empty table.
+    const previous = status.kind === 'loading' ? status.previous : null;
+    body =
+      previous === null || previous.items.length === 0
+        ? { kind: 'loading' }
+        : { kind: 'rows', items: previous.items, busy: true };
+  } else if (status.kind === 'error') {
+    // 4xx: the search itself was rejected (bad value in the link) — retrying
+    // cannot help, resetting can. Otherwise (network, 5xx) offer a retry.
+    const rejected = status.status >= 400 && status.status < 500;
+    body = {
+      kind: 'error',
+      message: status.message,
+      action: rejected ? resetAction : { label: 'Retry', onClick: retry },
+    };
+  } else if (status.data.items.length > 0) {
+    body = { kind: 'rows', items: status.data.items, busy: false };
+  } else {
+    body = status.data.totalCount > 0 ? { kind: 'pastEnd', onFirstPage: firstPage } : { kind: 'empty' };
+  }
+  const shown = status.kind === 'success' ? status.data : status.kind === 'loading' ? status.previous : null;
+  const loading = status.kind === 'loading';
 
   const handleLogout = () => {
     clearToken();
@@ -139,19 +178,30 @@ export default function CandidateSearch() {
             filters={draft}
             options={filterOptions}
             validationMessage={draftError}
-            onChange={setDraft}
+            onChange={handleChange}
+            onDraftChange={setDraft}
+            onCommit={handleCommit}
             onSearch={handleSearch}
             onReset={handleReset}
           />
         </aside>
 
         <main className="results-pane">
-          <div className="status" role="status" aria-live="polite">
-            {status.kind === 'loading' && (
-              <>
-                <span className="spinner" aria-hidden="true" /> Loading candidates…
-              </>
-            )}
+          <div className="results-bar">
+            <div className="status" role="status" aria-live="polite">
+              {loading && (
+                <>
+                  <span className="spinner" aria-hidden="true" /> Loading candidates…
+                </>
+              )}
+            </div>
+            <SortControl
+              sortBy={applied.sortBy}
+              sortOrder={applied.sortOrder}
+              disabled={loading}
+              // new ordering => back to page 1; filters and page size kept
+              onChange={(sortBy, sortOrder) => go({ ...applied, page: 1, sortBy, sortOrder })}
+            />
           </div>
           <ResultsTable body={body} />
           {shown !== null && (
@@ -159,7 +209,7 @@ export default function CandidateSearch() {
               page={shown.page}
               pageSize={shown.pageSize}
               totalCount={shown.totalCount}
-              disabled={status.kind === 'loading'}
+              disabled={loading}
               onPageChange={(page) => go({ ...applied, page })}
               onPageSizeChange={(pageSize) => go({ ...applied, page: 1, pageSize })}
             />

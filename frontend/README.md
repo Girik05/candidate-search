@@ -84,7 +84,7 @@ of Playwright's Chromium. `E2E_SKIP_SEED=1` skips seeding.
 | `src/types/` | TypeScript mirrors of the API DTOs, plus search-form types |
 | `src/lib/searchParams.ts` | form ⇄ params ⇄ query string (API request and browser URL) |
 | `src/pages/` | `Login`, `CandidateSearch` |
-| `src/components/` | filter panel, results table, pagination, route guard |
+| `src/components/` | filter panel, sort control, results table, pagination, route guard |
 | `e2e/` | Playwright end-to-end suite (`npm run e2e`) |
 
 ## API handling
@@ -115,7 +115,26 @@ can be shared and survives a refresh. The education checkboxes and the gender dr
 `GET /api/candidates/filter-options`. The frontend holds no copy of either
 list. A selection serialises to a single comma-separated parameter,
 `education=B.Tech,MBA`, in the API's canonical casing and display order.
-Education and gender values typed into the URL are passed through
-unchanged; the API, which owns the vocabulary, rejects unknown ones with a
-400, and the screen shows that message. Dates in the table are shown in UTC,
+**Sort control.** A "Sort by" dropdown above the table offers every
+`sortBy` × `sortOrder` the API supports: created, last login and age, each
+in both directions. It writes them to the URL and goes back to page 1. The
+API default (`createdAt desc`) is left out of the URL.
+
+**The URL never disagrees with the API.** Nothing in the URL is silently
+dropped.
+
+- Every value the request can carry is passed through unchanged: `sortBy`,
+  `sortOrder`, education, gender, dates, and out-of-range numbers such as
+  `pageSize=500`.
+- The API, the single validator, answers a bad value with a 400, and the
+  table shows that message with a **Reset filters** button. Reset keeps the
+  page size and sort only if the API accepts them, so it always gets you out
+  of a rejected link.
+- A value the request cannot carry at all, such as `minAge=abc`, is reported
+  the same way and is not sent.
+
+**Age inputs search on blur**, or on Enter / Search, never per keystroke.
+Typing "30" does not search for "3". Location, checkboxes and dates search
+400 ms after the last change. A form update caused by the URL (back /
+forward, a pasted link) never triggers a search by itself. Dates in the table are shown in UTC,
 matching the API's UTC-day date filters.

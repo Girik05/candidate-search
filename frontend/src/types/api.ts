@@ -33,10 +33,13 @@ export interface CandidateSearchParams {
   lastLoginTo?: string;
   page?: number;
   pageSize?: number;
-  sortBy?: SortBy;
-  sortOrder?: SortOrder;
+  /** string, as in the C# DTO: the API validates it (createdAt | lastLoginAt | age, any case) and 400s otherwise. */
+  sortBy?: string;
+  /** string, as in the C# DTO: asc | desc, any case; anything else is a 400. */
+  sortOrder?: string;
 }
 
+/** The sortBy / sortOrder values the API accepts (CandidateSort.cs). */
 export type SortBy = 'createdAt' | 'lastLoginAt' | 'age';
 export type SortOrder = 'asc' | 'desc';
 
