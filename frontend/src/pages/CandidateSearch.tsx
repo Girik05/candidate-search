@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { searchCandidates } from '../api/candidates';
 import type { LoginState } from '../auth/loginState';
 import { clearToken } from '../auth/token';
 import { FilterPanel } from '../components/FilterPanel';
 import { Pagination } from '../components/Pagination';
-import { ResultsTable } from '../components/ResultsTable';
+import { ResultsTable, type TableBody } from '../components/ResultsTable';
+import { useCandidateSearch } from '../hooks/useCandidateSearch';
 import {
   filtersFromParams,
   filtersKey,
@@ -14,7 +14,7 @@ import {
   toQueryString,
   validateFilters,
 } from '../lib/searchParams';
-import type { CandidateSearchParams, CandidateSearchResponse } from '../types/api';
+import type { CandidateSearchParams } from '../types/api';
 import { EMPTY_FILTERS, type SearchFilters } from '../types/search';
 
 /** Search-as-you-type waits this long after the last change. */
@@ -37,7 +37,7 @@ export default function CandidateSearch() {
   const [draft, setDraft] = useState<SearchFilters>(() => filtersFromParams(applied));
   const draftError = validateFilters(draft);
   const [refreshCount, setRefreshCount] = useState(0);
-  const [result, setResult] = useState<CandidateSearchResponse | null>(null);
+  const status = useCandidateSearch(applied, refreshCount);
 
   const go = useCallback(
     (params: CandidateSearchParams, replace = false) => {
@@ -81,16 +81,34 @@ export default function CandidateSearch() {
     return () => window.clearTimeout(timer);
   }, [draft, draftError, appliedFiltersKey, applyFilters]);
 
-  useEffect(() => {
-    searchCandidates(applied).then(setResult, (error: unknown) => {
-      console.error('Search failed', error);
-    });
-  }, [applied, refreshCount]);
+  const retry = () => setRefreshCount((n) => n + 1);
+  const firstPage = () => go({ ...applied, page: 1 });
+
+  // Every state explicit: loading, error, empty, past-the-end, rows.
+  let body: TableBody;
+  if (status.kind === 'loading') {
+    // Keep the previous rows on screen (dimmed) while refreshing; with nothing
+    // to keep, show an explicit loading row rather than an empty table.
+    body =
+      status.previous === null || status.previous.items.length === 0
+        ? { kind: 'loading' }
+        : { kind: 'rows', items: status.previous.items, busy: true };
+  } else if (status.kind === 'error') {
+    body = { kind: 'error', message: status.message, onRetry: retry };
+  } else if (status.data.items.length > 0) {
+    body = { kind: 'rows', items: status.data.items, busy: false };
+  } else {
+    body = status.data.totalCount > 0 ? { kind: 'pastEnd', onFirstPage: firstPage } : { kind: 'empty' };
+  }
+  const shown = status.kind === 'success' ? status.data : status.kind === 'loading' ? status.previous : null;
 
   const handleSearch = () => {
     if (draftError !== null) return;
-    applyFilters(draft);
-    setRefreshCount((n) => n + 1); // Search on unchanged filters re-runs the query
+    if (filtersKey(paramsFromFilters(draft)) === appliedFiltersKey) {
+      retry(); // unchanged filters: re-run the same query
+    } else {
+      applyFilters(draft); // new filters: the URL change triggers exactly one request
+    }
   };
 
   const handleReset = () => {
@@ -125,12 +143,20 @@ export default function CandidateSearch() {
         </aside>
 
         <main className="results-pane">
-          <ResultsTable items={result?.items ?? []} />
-          {result !== null && (
+          <div className="status" role="status" aria-live="polite">
+            {status.kind === 'loading' && (
+              <>
+                <span className="spinner" aria-hidden="true" /> Loading candidates…
+              </>
+            )}
+          </div>
+          <ResultsTable body={body} />
+          {shown !== null && (
             <Pagination
-              page={result.page}
-              pageSize={result.pageSize}
-              totalCount={result.totalCount}
+              page={shown.page}
+              pageSize={shown.pageSize}
+              totalCount={shown.totalCount}
+              disabled={status.kind === 'loading'}
               onPageChange={(page) => go({ ...applied, page })}
               onPageSizeChange={(pageSize) => go({ ...applied, page: 1, pageSize })}
             />

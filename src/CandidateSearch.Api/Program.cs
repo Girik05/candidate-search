@@ -116,7 +116,11 @@ builder.Services.AddSwaggerGen(o =>
 builder.Services.AddCors(o => o.AddPolicy("frontend", p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyHeader()
-    .AllowAnyMethod()));
+    .AllowAnyMethod()
+    // Browsers hide non-safelisted response headers from cross-origin JS unless
+    // exposed. The frontend reads this one to say "session expired" rather than
+    // "please log in".
+    .WithExposedHeaders("x-token-expired")));
 
 var app = builder.Build();
 

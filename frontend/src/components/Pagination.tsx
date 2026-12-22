@@ -5,15 +5,26 @@ interface PaginationProps {
   page: number;
   pageSize: number;
   totalCount: number;
+  /** While a request is in flight: the numbers on screen may be the previous result's. */
+  disabled?: boolean;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
 }
 
 /**
  * Prev/next are enabled from totalCount and pageSize — next is disabled on the
- * last page up front, not after fetching an empty page.
+ * last page up front, not after fetching an empty page. Both are also disabled
+ * while a request is in flight, so a double-click cannot compute "next" from a
+ * page number that is about to change.
  */
-export function Pagination({ page, pageSize, totalCount, onPageChange, onPageSizeChange }: PaginationProps) {
+export function Pagination({
+  page,
+  pageSize,
+  totalCount,
+  disabled = false,
+  onPageChange,
+  onPageSizeChange,
+}: PaginationProps) {
   const id = useId();
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const first = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -25,13 +36,13 @@ export function Pagination({ page, pageSize, totalCount, onPageChange, onPageSiz
         {totalCount === 0 ? 'No results' : `${first}–${last} of ${totalCount} candidates`}
       </span>
       <div className="pager">
-        <button type="button" onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
+        <button type="button" onClick={() => onPageChange(page - 1)} disabled={disabled || page <= 1}>
           ‹ Prev
         </button>
         <span aria-live="polite">
           Page {page} of {totalPages}
         </span>
-        <button type="button" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages}>
+        <button type="button" onClick={() => onPageChange(page + 1)} disabled={disabled || page >= totalPages}>
           Next ›
         </button>
       </div>
@@ -40,6 +51,7 @@ export function Pagination({ page, pageSize, totalCount, onPageChange, onPageSiz
         <select
           id={`${id}-size`}
           value={pageSize}
+          disabled={disabled}
           onChange={(e) => onPageSizeChange(Number(e.target.value))}
         >
           {PAGE_SIZE_OPTIONS.map((s) => (

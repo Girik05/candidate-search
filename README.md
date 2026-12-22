@@ -300,6 +300,21 @@ excluded by `c.id <> @callerId`, and the `SELECT` lists only the response
 columns (`date_of_birth` is fetched so `age` can be computed for the page's
 rows; `password_hash` is never selected).
 
+## 8. Frontend — React + TypeScript (Tasks 11-12)
+
+A separate project in [`frontend/`](frontend/README.md):
+
+```bash
+cd frontend
+cp .env.example .env    # VITE_API_BASE_URL=http://localhost:5000
+npm install
+npm run dev             # http://localhost:5173 — log in as user@example.com / Password@123
+```
+
+The API's CORS policy allows only the origins in `Cors:Origins`
+(`http://localhost:5173`). It also exposes `x-token-expired`, so the
+frontend can tell "session expired" apart from "please log in".
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and
