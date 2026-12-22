@@ -26,6 +26,51 @@ npm run lint    # oxlint: no `any`, no non-null assertions, hook dependencies
 npm run build
 ```
 
+## End-to-end tests
+
+`e2e/search.spec.ts` is a [Playwright](https://playwright.dev) suite. It
+drives a real browser against the real Vite dev server, the real API and
+PostgreSQL, and covers:
+
+- login: wrong password shows the API's message; success stores the token;
+- search: rows, caller excluded, bearer header on every request,
+  `education=B.Tech,MBA`, one request per Search, empty state, loading
+  state, the stale-response guard, prev/next limits, Reset back to page 1,
+  URL state surviving a refresh;
+- the API stopped mid-session (readable error);
+- an expired token (redirect plus "session expired");
+- no unhandled errors over the whole run.
+
+One-time setup:
+
+```bash
+npm install
+npx playwright install chromium      # Playwright's own Chromium (~130 MB, no sudo)
+sudo apt-get install -y libnss3      # WSL/Ubuntu only: the one system library Chromium was missing
+                                     # (general form: sudo npx playwright install-deps chromium)
+```
+
+Run it. PostgreSQL must be up with the schema applied
+(`dotnet ef database update`):
+
+```bash
+npm run e2e                          # report: npx playwright show-report
+```
+
+What `npm run e2e` does by itself:
+
+- builds the API and loads `../seed/seed.sql`, using `PGHOST` / `PGUSER` /
+  `PGPASSWORD` / `PGDATABASE`, which default to the docker-compose values;
+- starts **its own** API on `:5055` and Vite on `:5174`, so it never
+  collides with dev servers on `:5000` / `:5173`;
+- gives the test API `Cors__Origins__0=http://localhost:5174` (no wildcard
+  CORS);
+- owns that API process, because two tests must stop it and restart it with
+  `Jwt__ExpiresInSeconds=5`.
+
+`E2E_BROWSER_CHANNEL=chrome` (or `msedge`) uses an installed browser instead
+of Playwright's Chromium. `E2E_SKIP_SEED=1` skips seeding.
+
 ## Layout
 
 | Path | What |
@@ -39,6 +84,7 @@ npm run build
 | `src/lib/searchParams.ts` | form ⇄ params ⇄ query string (API request and browser URL) |
 | `src/pages/` | `Login`, `CandidateSearch` |
 | `src/components/` | filter panel, results table, pagination, route guard |
+| `e2e/` | Playwright end-to-end suite (`npm run e2e`) |
 
 ## API handling
 

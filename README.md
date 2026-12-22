@@ -315,6 +315,11 @@ The API's CORS policy allows only the origins in `Cors:Origins`
 (`http://localhost:5173`). It also exposes `x-token-expired`, so the
 frontend can tell "session expired" apart from "please log in".
 
+**Browser end-to-end tests** (Playwright, real browser + real API +
+PostgreSQL) run with `cd frontend && npm run e2e`. One-time setup and what
+the suite covers are in
+[frontend/README.md](frontend/README.md#end-to-end-tests).
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and
