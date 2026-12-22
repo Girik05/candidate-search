@@ -118,6 +118,7 @@ filter is applied only when its parameter is supplied.
 | `minAge`, `maxAge` | 0–150; `minAge` ≤ `maxAge` |
 | `gender` | exact match |
 | `location` | exact match |
+| `education` | comma-separated multi-select, e.g. `B.Tech,MBA` |
 
 **Everything runs in PostgreSQL.** The action builds one `IQueryable`, every
 filter adds a `Where` to it, and it is materialised once at the end. There is
@@ -148,6 +149,26 @@ birthday rule.
 plain b-tree index usable. `kochi` does not match `Kochi`. If that matters,
 the fix is to normalise case on write, or use a `citext` column, not
 `ILIKE`, which can't use these indexes.
+
+**Education is one SQL `IN`.** The parameter is split on commas, each value
+is trimmed, empty entries and duplicates are dropped, and the result becomes
+a single `WHERE education IN (@educations1, @educations2, …)`. It is never
+one query per value, a chain of ORs, or an in-memory filter.
+
+- **An empty list means no filter.** If `education` is present but parses to
+  nothing (`education=`, `education=,,`), it is treated as if it were
+  omitted, not as "match nothing". A cleared multi-select in a UI sends
+  exactly this, and the user means "any education".
+- **A NULL education never matches.**
+- **Values can't contain commas**, since the comma is the separator.
+- **Why the query uses `EF.MultipleParameters`.** Npgsql's default
+  translation of `list.Contains(column)` is
+  `education = ANY(@array) OR (education IS NULL AND array_position(@array, NULL) IS NOT NULL)`.
+  The second arm appears because the column is nullable, and that `OR`
+  works against `ix_candidates_tenant_education`. Expanding to one
+  parameter per value gives a plain `IN` with no null arm. The cost is that
+  each list length gets its own cached plan, which is fine for a handful of
+  values.
 
 ## Assumptions (Tasks 1-2)
 

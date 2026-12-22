@@ -18,6 +18,24 @@ public class CandidateSearchQuery : IValidatableObject
     [MaxLength(32)]  public string? Gender { get; set; }
     [MaxLength(128)] public string? Location { get; set; }
 
+    // ---------- Task 5: education multi-select ----------
+    /// <summary>Comma-separated, e.g. <c>B.Tech,MBA</c>. See <see cref="EducationValues"/>.</summary>
+    [MaxLength(1000)] public string? Education { get; set; }
+
+    /// <summary>
+    /// Parsed education list: split on commas, each entry trimmed, empty entries
+    /// dropped, duplicates removed. A parameter that is present but parses to
+    /// zero values (<c>education=</c>, <c>education=,,</c>) means NO education
+    /// filter — not "match nothing". That keeps "parameter supplied but empty"
+    /// identical to "parameter omitted", which is what a cleared multi-select in
+    /// a UI sends.
+    /// </summary>
+    public List<string> EducationValues() =>
+        (Education ?? "")
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Distinct()
+            .ToList();
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (MinAge > MaxAge)

@@ -82,7 +82,8 @@ public class CandidatesController : ControllerBase
             .Where(c => c.TenantId == tenantId && c.Id != callerId)
             .WhereAge(q.MinAge, q.MaxAge, today)
             .WhereGender(q.Gender)
-            .WhereLocation(q.Location);
+            .WhereLocation(q.Location)
+            .WhereEducationIn(q.EducationValues());
 
         // Projection to the DTO: SQL selects only these columns — never
         // password_hash. Age is computed from the fetched date_of_birth.

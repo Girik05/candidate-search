@@ -1,4 +1,5 @@
 using CandidateSearch.Api.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace CandidateSearch.Api.Features.Candidates;
 
@@ -53,6 +54,29 @@ public static class CandidateSearchFilters
         if (string.IsNullOrWhiteSpace(location)) return q;
         var l = location.Trim();
         return q.Where(c => c.Location == l);
+    }
+
+    /// <summary>
+    /// Education multi-select as ONE SQL predicate: <c>list.Contains(column)</c>
+    /// is translated by EF Core into a single <c>IN (...)</c> — not one query per
+    /// value, not a chain of ORs, not an in-memory filter. An empty list means no
+    /// filter. A NULL education never matches.
+    /// <para>
+    /// Why <c>EF.MultipleParameters</c>: Npgsql's default translation of
+    /// Contains is <c>education = ANY(@array) OR (education IS NULL AND
+    /// array_position(@array, NULL) IS NOT NULL)</c> — the second arm exists
+    /// because the column is nullable and EF cannot prove the array has no
+    /// nulls, and that OR gets in the way of using ix_candidates_tenant_education.
+    /// Expanding to one parameter per value gives a plain
+    /// <c>education IN (@p1, @p2, ...)</c> (a single value becomes
+    /// <c>education = @p1</c>). Trade-off: each distinct list length is its own
+    /// SQL text and cached plan — fine for a multi-select of a handful of values.
+    /// </para>
+    /// </summary>
+    public static IQueryable<Candidate> WhereEducationIn(this IQueryable<Candidate> q, List<string> educations)
+    {
+        if (educations.Count == 0) return q;
+        return q.Where(c => EF.MultipleParameters(educations).Contains(c.Education!));
     }
 
     /// <summary>
