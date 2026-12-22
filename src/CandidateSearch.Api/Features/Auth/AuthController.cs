@@ -1,0 +1,125 @@
+using CandidateSearch.Api.Data;
+using CandidateSearch.Api.Domain;
+using CandidateSearch.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CandidateSearch.Api.Features.Auth;
+
+[ApiController]
+[Route("api/auth")]
+[AllowAnonymous]            // these two are the only unprotected endpoints
+public class AuthController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    private readonly IJwtTokenService _jwt;
+
+    public AuthController(AppDbContext db, IJwtTokenService jwt)
+    {
+        _db = db;
+        _jwt = jwt;
+    }
+
+    // Tenant resolution proper arrives in Task 14. Until then every request
+    // belongs to tenant 1, in one place so there is a single line to change.
+    private int CurrentTenantId => 1;
+
+    [HttpPost("register")]
+    [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Register(RegisterRequest req, CancellationToken ct)
+    {
+        // [ApiController] has already returned 400 + ValidationProblemDetails
+        // if the DataAnnotations on RegisterRequest failed, so by this line the
+        // shape of the input is known good.
+
+        var email = req.Email.Trim().ToLowerInvariant();
+
+        var taken = await _db.Candidates
+            .AnyAsync(c => c.TenantId == CurrentTenantId && c.Email == email, ct);
+
+        if (taken)
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Email already registered",
+                Detail = "An account with this email already exists."
+            });
+
+        var candidate = new Candidate
+        {
+            TenantId     = CurrentTenantId,
+            Email        = email,
+            // Work factor 12. Higher is safer but slower; 12 is ~250ms on
+            // commodity hardware, which is the usual sweet spot.
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password, workFactor: 12),
+            Name         = req.Name?.Trim(),
+            DateOfBirth  = req.DateOfBirth,
+            Gender       = req.Gender?.Trim(),
+            Location     = req.Location?.Trim(),
+            Education    = req.Education?.Trim(),
+            CreatedAt    = DateTime.UtcNow
+        };
+
+        _db.Candidates.Add(candidate);
+
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // The AnyAsync check above can lose a race against a simultaneous
+            // registration. The unique index is the real guarantee; this turns
+            // the resulting database error back into the documented 409.
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Email already registered",
+                Detail = "An account with this email already exists."
+            });
+        }
+
+        return CreatedAtAction(nameof(Register), new RegisterResponse(candidate.Id, candidate.Email));
+    }
+
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login(LoginRequest req, CancellationToken ct)
+    {
+        var email = req.Email.Trim().ToLowerInvariant();
+
+        var candidate = await _db.Candidates
+            .FirstOrDefaultAsync(c => c.TenantId == CurrentTenantId && c.Email == email, ct);
+
+        // Verify even when the email is unknown, against a throwaway hash.
+        // Returning early would make a wrong email measurably faster than a
+        // wrong password, which leaks which accounts exist (timing attack).
+        var hash = candidate?.PasswordHash ?? DummyHash;
+        var passwordOk = BCrypt.Net.BCrypt.Verify(req.Password, hash);
+
+        if (candidate is null || !passwordOk)
+            return Unauthorized(new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Invalid credentials",
+                // Deliberately does not say which half was wrong.
+                Detail = "Email or password is incorrect."
+            });
+
+        candidate.LastLoginAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+
+        var result = _jwt.Create(candidate);
+        return Ok(new AuthResponse(result.Token, result.ExpiresIn));
+    }
+
+    // A real BCrypt hash of a value nobody can log in with, so the verify call
+    // above costs the same as a genuine one.
+    private const string DummyHash =
+        "$2a$12$C6UzMDM.H6dfI/f/IKcEe.3YkBIpYYCeJ/bJRkYIjhRFi0Ym9kKCu";
+}

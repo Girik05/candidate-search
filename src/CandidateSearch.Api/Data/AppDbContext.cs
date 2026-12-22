@@ -1,0 +1,45 @@
+using CandidateSearch.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace CandidateSearch.Api.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Candidate> Candidates => Set<Candidate>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        var c = b.Entity<Candidate>();
+
+        c.ToTable("candidates");
+        c.HasKey(x => x.Id);
+
+        c.Property(x => x.Id).HasColumnName("id");
+        c.Property(x => x.TenantId).HasColumnName("tenant_id").IsRequired();
+        c.Property(x => x.Email).HasColumnName("email").HasMaxLength(256).IsRequired();
+        c.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(256).IsRequired();
+        c.Property(x => x.Name).HasColumnName("name").HasMaxLength(200);
+        c.Property(x => x.DateOfBirth).HasColumnName("date_of_birth");
+        c.Property(x => x.Gender).HasColumnName("gender").HasMaxLength(32);
+        c.Property(x => x.Location).HasColumnName("location").HasMaxLength(128);
+        c.Property(x => x.Education).HasColumnName("education").HasMaxLength(64);
+        c.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+        c.Property(x => x.LastLoginAt).HasColumnName("last_login_at");
+
+        // Email is unique PER TENANT, not globally: two tenants may legitimately
+        // have the same person. This index is also what makes login's lookup fast.
+        c.HasIndex(x => new { x.TenantId, x.Email })
+         .IsUnique()
+         .HasDatabaseName("ux_candidates_tenant_email");
+
+        // Indexes the Task 4-10 filters will need. Added now so the Task 13
+        // benchmark is not measuring sequential scans.
+        c.HasIndex(x => new { x.TenantId, x.Education }).HasDatabaseName("ix_candidates_tenant_education");
+        c.HasIndex(x => new { x.TenantId, x.Location }).HasDatabaseName("ix_candidates_tenant_location");
+        c.HasIndex(x => new { x.TenantId, x.DateOfBirth }).HasDatabaseName("ix_candidates_tenant_dob");
+        c.HasIndex(x => new { x.TenantId, x.CreatedAt }).HasDatabaseName("ix_candidates_tenant_created_at");
+        c.HasIndex(x => new { x.TenantId, x.LastLoginAt }).HasDatabaseName("ix_candidates_tenant_last_login_at");
+    }
+}
