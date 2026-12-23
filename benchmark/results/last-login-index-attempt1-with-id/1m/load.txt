@@ -1,0 +1,16 @@
+##### stage 1m (1000000 generated rows)
+stage 1000000: generating rows 100001..1000000 (900000 rows), mode=deferred
+  dropped 8 secondary indexes
+  insert: 5.94 s (151515 rows/s)
+  rebuilding indexes:
+    index ix_candidates_tenant_created_at: 1.19 s
+    index ix_candidates_tenant_dob: 0.66 s
+    index ix_candidates_tenant_education: 0.89 s
+    index ix_candidates_tenant_last_login_at: 0.75 s
+    index ix_candidates_tenant_last_login_sort: 1.18 s
+    index ix_candidates_tenant_location: 0.89 s
+    index ix_candidates_tenant_location_lower: 1.07 s
+    index ux_candidates_tenant_email: 1.76 s
+  indexes total: 8.96 s
+  VACUUM (ANALYZE): 0.42 s
+  candidates now: 1000016 rows; 170 MB table, 189 MB indexes, 367 MB database

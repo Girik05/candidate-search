@@ -373,6 +373,12 @@ The benchmark also added `GET /api/candidates/search/keyset`, a keyset
 unchanged. It takes the same filters, returns
 `{ pageSize, items, nextCursor }`, and runs no COUNT and no OFFSET.
 
+After the benchmark, one of its recommendations was implemented and
+re-measured: `ix_candidates_tenant_last_login_sort`, migration
+`LastLoginSortIndex`. It is an expression index for `sortBy=lastLoginAt desc`.
+At 10M rows it improved that scenario's p95 3.7×, for about 21% lower insert
+throughput (RESULTS.md §6).
+
 ## Assumptions (Tasks 1-2)
 
 - **Candidates are the users.** Registration creates the searchable profile and

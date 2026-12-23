@@ -1,0 +1,38 @@
+recorded: 2026-12-23T17:21:38Z
+--- CPU
+CPU(s):                                  8
+Model name:                              Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+--- memory (as WSL sees it)
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       950Mi       5.1Gi       206Mi       2.0Gi       6.7Gi
+--- WSL limits
+no .wslconfig found (WSL defaults: 50% of host RAM, all logical CPUs)
+--- storage
+WSL ext4 virtual disk: 1007G size, 946G available (a VHDX file on the Windows drive)
+Windows C: (holds the VHDX): 238G size, 45G free
+--- OS
+Ubuntu 26.04 LTS
+6.18.33.2-microsoft-standard-WSL2
+WSL version: 2.7.10.0
+Kernel version: 6.18.33.2-2
+--- software
+.NET SDK 10.0.116; API run with: dotnet run -c Release (Production, log level Warning)
+node v26.15.1
+PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg26.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit
+--- PostgreSQL settings (as found; not tuned)
+autovacuum = on
+effective_cache_size = 524288 8kB
+jit = on
+maintenance_work_mem = 65536 kB
+max_connections = 100
+max_parallel_workers = 8
+max_parallel_workers_per_gather = 2
+max_wal_size = 1024 MB
+max_worker_processes = 8
+random_page_cost = 4
+shared_buffers = 16384 8kB
+synchronous_commit = on
+work_mem = 4096 kB

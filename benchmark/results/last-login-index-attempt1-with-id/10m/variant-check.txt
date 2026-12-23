@@ -1,0 +1,84 @@
+10M: the variant (tenant_id, (last_login_at IS NULL), last_login_at DESC) instead, created in a rolled-back transaction; 2026-12-23T17:54:42Z
+       ?column?       
+----------------------
+ variant size: 231 MB
+(1 row)
+
+=== COUNT with variant (warm-up then measured)
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=291926.88..291926.89 rows=1 width=4) (actual time=607.423..651.818 rows=1 loops=1)
+   Buffers: shared hit=1012 read=219603
+   ->  Gather  (cost=291926.66..291926.87 rows=2 width=8) (actual time=607.205..651.795 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1012 read=219603
+         ->  Partial Aggregate  (cost=290926.66..290926.67 rows=1 width=8) (actual time=591.088..591.090 rows=1 loops=3)
+               Buffers: shared hit=1012 read=219603
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..283123.83 rows=3121135 width=0) (actual time=3.979..444.143 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=1012 read=219603
+ Planning:
+   Buffers: shared hit=80 read=1
+ Planning Time: 0.265 ms
+ Execution Time: 671.267 ms
+(20 rows)
+
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=291926.88..291926.89 rows=1 width=4) (actual time=553.476..560.650 rows=1 loops=1)
+   Buffers: shared hit=1108 read=219507
+   ->  Gather  (cost=291926.66..291926.87 rows=2 width=8) (actual time=553.215..560.622 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1108 read=219507
+         ->  Partial Aggregate  (cost=290926.66..290926.67 rows=1 width=8) (actual time=541.292..541.293 rows=1 loops=3)
+               Buffers: shared hit=1108 read=219507
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..283123.83 rows=3121135 width=0) (actual time=3.080..407.162 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=1108 read=219507
+ Planning Time: 0.087 ms
+ Execution Time: 561.002 ms
+(18 rows)
+
+=== page with variant (warm-up then measured)
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.57..4.05 rows=20 width=49) (actual time=0.132..0.135 rows=20 loops=1)
+   Buffers: shared hit=1 read=24
+   ->  Incremental Sort  (cost=0.57..1302154.24 rows=7490724 width=49) (actual time=0.131..0.132 rows=20 loops=1)
+         Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+         Presorted Key: ((last_login_at IS NULL)), last_login_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=1 read=24
+         ->  Index Scan using ix_variant_no_id on candidates c  (cost=0.43..965071.66 rows=7490724 width=49) (actual time=0.032..0.115 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=1 read=24
+ Planning:
+   Buffers: shared hit=47
+ Planning Time: 0.181 ms
+ Execution Time: 0.154 ms
+(16 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.57..4.05 rows=20 width=49) (actual time=0.048..0.051 rows=20 loops=1)
+   Buffers: shared hit=25
+   ->  Incremental Sort  (cost=0.57..1302154.24 rows=7490724 width=49) (actual time=0.048..0.049 rows=20 loops=1)
+         Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+         Presorted Key: ((last_login_at IS NULL)), last_login_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=25
+         ->  Index Scan using ix_variant_no_id on candidates c  (cost=0.43..965071.66 rows=7490724 width=49) (actual time=0.018..0.034 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=25
+ Planning Time: 0.098 ms
+ Execution Time: 0.067 ms
+(14 rows)
+

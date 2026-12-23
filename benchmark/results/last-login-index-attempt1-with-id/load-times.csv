@@ -1,0 +1,4 @@
+when,target,rows_inserted,mode,insert_s,insert_rows_per_s,index_build_s,vacuum_analyze_s,total_rows,sizes
+2026-12-23T17:21:55Z,100000,100000,deferred,0.84,119047,1.67,0.26,100016,"17 MB table, 20 MB indexes, 44 MB database"
+2026-12-23T17:22:56Z,1000000,900000,deferred,5.94,151515,8.96,0.42,1000016,"170 MB table, 189 MB indexes, 367 MB database"
+2026-12-23T17:27:47Z,10000000,9000000,deferred,52.06,172877,84.49,2.79,10000016,"1707 MB table, 1874 MB indexes, 3589 MB database"

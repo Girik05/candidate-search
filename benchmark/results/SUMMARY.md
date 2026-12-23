@@ -112,3 +112,35 @@
 | 10m | education | 5907.6 → 6301.1 | +7% | 11234.6 → 12290.2 | +9% | 1.4 → 1.3 | -7% | 0 | 1,241,000 rows, 947 rows/s |
 | 10m | age-location | 7669.7 → 8975.6 | +17% | 14624.6 → 17288.9 | +18% | 1 → 0.9 | -10% | 0 | 1,241,000 rows, 947 rows/s |
 
+### Last-login index — sortBy=lastLoginAt desc, without → with the index (same session; concurrency 8, 500 measured requests, 50 warm-up)
+
+| stage | avg ms | p95 ms | req/s | timeouts | DB page avg | DB COUNT avg | p95 speed-up | original Task 13 run: avg / p95 / req/s |
+|---|---|---|---|---|---|---|---|---|
+| 100k | 141.7 → **45.8** | 176.2 → **71.8** | 56.2 → **173.9** | 0 → 0 | 96.3 → **4.7** | 40.5 → 33.1 | 2.5× | 135.3 / 169.4 / 58.9 |
+| 1m | 1459.9 → **340.8** | 2974.6 → **612** | 5.5 → **23.4** | 0 → 0 | 1075.4 → **3.2** | 380.4 → 333.5 | 4.9× | 1292 / 2363.3 / 6.2 |
+| 10m | 11471.1 → **2949.4** | 21790.3 → **5851.7** | 0.7 → **2.7** | 0 → 0 | 8673.3 → **3.4** | 2793.9 → 2942 | 3.7× | 13549.3 / 25814.6 / 0.6 |
+
+### Last-login index — what it costs writes
+
+| stage | in-DB insert rows/s, median of 3 (100k rows, rolled back) | Δ | rounds s (without / with) | batched insert rows/s (50 × 1,000 via psql) | Δ | CREATE INDEX on the loaded table s | index size | its share of the deferred rebuild |
+|---|---|---|---|---|---|---|---|---|
+| 100k | 42,105 → **39,729** | -6% | 2.64, 2.249, 2.375 / 2.627, 2.517, 2.358 | 10,706 → 10,917 | +2% | 0.12 | 2384 kB | 0.16 s of 1.88 s |
+| 1m | 34,831 → **30,238** | -13% | 2.992, 2.871, 2.542 / 3.272, 3.838, 3.307 | 7,961 → 9,596 | +21% | 1.00 | 23 MB | 0.84 s of 11.73 s |
+| 10m | 6,731 → **5,309** | -21% | 31.625, 13.553, 14.856 / 19.592, 18.834, 17.945 | 4,424 → 2,200 | -50% | 11.90 | 231 MB | 10.19 s of 83.95 s |
+
+### Attempt 1 (index also keyed on id, replaced) — sortBy=lastLoginAt desc, without → with the index (same session; concurrency 8, 500 measured requests, 50 warm-up)
+
+| stage | avg ms | p95 ms | req/s | timeouts | DB page avg | DB COUNT avg | p95 speed-up | original Task 13 run: avg / p95 / req/s |
+|---|---|---|---|---|---|---|---|---|
+| 100k | 169.7 → **46.8** | 235.5 → **62.8** | 47 → **170** | 0 → 0 | 113.7 → **4.5** | 49.7 → 34.2 | 3.8× | 135.3 / 169.4 / 58.9 |
+| 1m | 1389.7 → **315.2** | 2517.3 → **520.6** | 5.7 → **25.3** | 0 → 0 | 1033.2 → **3.5** | 352.9 → 307.5 | 4.8× | 1292 / 2363.3 / 6.2 |
+| 10m | 12918.8 → **4511** | 24939.6 → **6980.2** | 0.6 → **1.8** | 0 → 0 | 9790.2 → **3.3** | 3124.5 → 4503.2 | 3.6× | 13549.3 / 25814.6 / 0.6 |
+
+### Attempt 1 (index also keyed on id, replaced) — what it costs writes
+
+| stage | in-DB insert rows/s, median of 3 (100k rows, rolled back) | Δ | rounds s (without / with) | batched insert rows/s (50 × 1,000 via psql) | Δ | CREATE INDEX on the loaded table s | index size | its share of the deferred rebuild |
+|---|---|---|---|---|---|---|---|---|
+| 100k | – | – | – | 9,960 → 9,057 | -9% | 0.20 | 3984 kB | 0.15 s of 1.67 s |
+| 1m | – | – | – | 9,140 → 9,689 | +6% | 1.30 | 39 MB | 1.18 s of 8.96 s |
+| 10m | 5,079 → **3,656** | -28% | 33.975, 17.551, 19.686 / 18.004, 29.33, 27.352 | 4,022 → 1,937 | -52% | 17.78 | 387 MB | 12.55 s of 84.49 s |
+

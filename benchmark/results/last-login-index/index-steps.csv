@@ -1,0 +1,7 @@
+stage,step,seconds,index_size
+100k,create_index,0.12,2384 kB
+100k,vacuum_analyze,0.24,
+1m,create_index,1.00,23 MB
+1m,vacuum_analyze,0.32,
+10m,create_index,11.90,231 MB
+10m,vacuum_analyze,0.44,

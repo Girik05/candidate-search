@@ -27,7 +27,7 @@
 # Appends one line per run to benchmark/results/load-times.csv.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-RESULTS="$HERE/../results"
+RESULTS=${BENCH_RESULTS:-$HERE/../results}   # BENCH_RESULTS: write load-times.csv elsewhere
 TARGET=${1:?usage: load-stage.sh <target generated rows> [--keep-indexes]}
 MODE=deferred; [[ ${2:-} == --keep-indexes ]] && MODE=indexed
 export PGOPTIONS="-c client_min_messages=warning" PGHOST=${PGHOST:-localhost} PGPORT=${PGPORT:-5432} PGUSER=${PGUSER:-postgres} PGPASSWORD=${PGPASSWORD:-postgres}

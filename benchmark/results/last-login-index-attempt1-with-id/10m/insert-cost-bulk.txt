@@ -1,0 +1,4 @@
+  round 1: without 33.975 s, with 18.004 s
+  round 2: without 17.551 s, with 29.330 s
+  round 3: without 19.686 s, with 27.352 s
+median: without 19.686 s (5079 rows/s), with 27.352 s (3656 rows/s)

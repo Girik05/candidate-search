@@ -1,0 +1,1 @@
+{"indexes": 8, "tableRows": 10000016, "batches": 50, "batch": 1000, "rows": 50000, "seconds": 12.43, "rowsPerSecond": 4022, "batchMsP50": 201.5, "batchMsP95": 628.0, "batchMsMax": 688.9}

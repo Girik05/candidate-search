@@ -1,0 +1,1 @@
+{"index": "ix_candidates_tenant_last_login_sort", "tableRows": 100016, "indexesWith": 9, "rows": 100000, "rounds": 3, "withoutSeconds": [2.640,2.249,2.375], "withSeconds": [2.627,2.517,2.358], "medianWithoutSeconds": 2.375, "medianWithSeconds": 2.517, "rowsPerSecondWithout": 42105, "rowsPerSecondWith": 39729}

@@ -1,0 +1,63 @@
+10M, attempt 1 index (tenant_id, (last_login_at IS NULL), last_login_at DESC, id) present. Unfiltered COUNT, each run twice (warm-up, measured); 2026-12-23T17:54:39Z
+=== WITH index (current state)
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=261208.77..261208.78 rows=1 width=4) (actual time=844.405..851.204 rows=1 loops=1)
+   Buffers: shared hit=4488704 read=37155 written=2290
+   ->  Gather  (cost=261208.55..261208.76 rows=2 width=8) (actual time=844.230..851.186 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=4488704 read=37155 written=2290
+         ->  Partial Aggregate  (cost=260208.55..260208.56 rows=1 width=8) (actual time=831.583..831.584 rows=1 loops=3)
+               Buffers: shared hit=4488704 read=37155 written=2290
+               ->  Parallel Index Only Scan using ix_candidates_tenant_last_login_sort on candidates c  (cost=0.56..252402.81 rows=3122296 width=0) (actual time=3.464..705.425 rows=2500392 loops=3)
+                     Index Cond: (tenant_id = 1)
+                     Filter: (id <> 1)
+                     Rows Removed by Filter: 0
+                     Heap Fetches: 44
+                     Buffers: shared hit=4488704 read=37155 written=2290
+ Planning:
+   Buffers: shared hit=209 read=13
+ Planning Time: 0.699 ms
+ Execution Time: 866.406 ms
+(22 rows)
+
+=== WITHOUT index (dropped in a rolled-back transaction)
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=291964.16..291964.17 rows=1 width=4) (actual time=862.763..867.087 rows=1 loops=1)
+   Buffers: shared hit=497 read=220118
+   ->  Gather  (cost=291963.95..291964.16 rows=2 width=8) (actual time=862.574..867.064 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=497 read=220118
+         ->  Partial Aggregate  (cost=290963.95..290963.96 rows=1 width=8) (actual time=849.931..849.932 rows=1 loops=3)
+               Buffers: shared hit=497 read=220118
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..283158.21 rows=3122296 width=0) (actual time=4.331..708.402 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=497 read=220118
+ Planning:
+   Buffers: shared hit=148 read=32
+ Planning Time: 0.685 ms
+ Execution Time: 881.760 ms
+(20 rows)
+
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=291964.16..291964.17 rows=1 width=4) (actual time=584.530..588.929 rows=1 loops=1)
+   Buffers: shared hit=595 read=220020
+   ->  Gather  (cost=291963.95..291964.16 rows=2 width=8) (actual time=584.321..588.907 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=595 read=220020
+         ->  Partial Aggregate  (cost=290963.95..290963.96 rows=1 width=8) (actual time=571.934..571.935 rows=1 loops=3)
+               Buffers: shared hit=595 read=220020
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..283158.21 rows=3122296 width=0) (actual time=3.035..428.346 rows=2500392 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 832946
+                     Buffers: shared hit=595 read=220020
+ Planning Time: 0.084 ms
+ Execution Time: 589.230 ms
+(18 rows)
+

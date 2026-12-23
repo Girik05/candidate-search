@@ -1,0 +1,147 @@
+=================================================================== WITHOUT ix_candidates_tenant_last_login_sort
+2026-12-23T17:59:15Z; candidates: 1000016 rows; caller=1
+sort indexes present: ix_candidates_tenant_last_login_at
+--- COUNT (the same statement as the unfiltered search: an index must not change it for the worse)
+--- page
+--- COUNT (the same statement as the unfiltered search: an index must not change it for the worse)
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=29774.03..29774.04 rows=1 width=4) (actual time=59.044..64.585 rows=1 loops=1)
+   Buffers: shared hit=15258 read=6484
+   ->  Gather  (cost=29773.81..29774.02 rows=2 width=8) (actual time=58.934..64.577 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15258 read=6484
+         ->  Partial Aggregate  (cost=28773.81..28773.82 rows=1 width=8) (actual time=56.473..56.474 rows=1 loops=3)
+               Buffers: shared hit=15258 read=6484
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..27992.10 rows=312685 width=0) (actual time=0.130..44.496 rows=250308 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 83031
+                     Buffers: shared hit=15258 read=6484
+ Planning:
+   Buffers: shared hit=196
+ Planning Time: 0.545 ms
+ Execution Time: 64.666 ms
+(16 rows)
+
+--- page
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=37312.56..37314.89 rows=20 width=49) (actual time=170.889..176.646 rows=20 loops=1)
+   Buffers: shared hit=15498 read=6388
+   ->  Gather Merge  (cost=37312.56..110277.49 rows=625370 width=49) (actual time=170.888..176.641 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15498 read=6388
+         ->  Sort  (cost=36312.54..37094.25 rows=312685 width=49) (actual time=168.403..168.405 rows=17 loops=3)
+               Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=15498 read=6388
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..27992.10 rows=312685 width=49) (actual time=0.017..80.888 rows=250308 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 83031
+                     Buffers: shared hit=15354 read=6388
+ Planning:
+   Buffers: shared hit=60
+ Planning Time: 0.196 ms
+ Execution Time: 176.687 ms
+(20 rows)
+
+=================================================================== CHECK: a plain (tenant_id, last_login_at DESC NULLS LAST, id) index instead (created in a transaction, rolled back)
+--- COUNT (the same statement as the unfiltered search: an index must not change it for the worse)
+                                                                                      QUERY PLAN                                                                                       
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=25352.93..25352.94 rows=1 width=4) (actual time=76.463..80.151 rows=1 loops=1)
+   Buffers: shared hit=30 read=3456
+   ->  Gather  (cost=25352.71..25352.92 rows=2 width=8) (actual time=76.292..80.141 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=30 read=3456
+         ->  Partial Aggregate  (cost=24352.71..24352.72 rows=1 width=8) (actual time=73.428..73.429 rows=1 loops=3)
+               Buffers: shared hit=30 read=3456
+               ->  Parallel Index Only Scan using ix_check_plain_nulls_last on candidates c  (cost=0.42..23566.28 rows=314574 width=0) (actual time=0.229..58.325 rows=250308 loops=3)
+                     Index Cond: (tenant_id = 1)
+                     Filter: (id <> 1)
+                     Rows Removed by Filter: 0
+                     Heap Fetches: 65
+                     Buffers: shared hit=30 read=3456
+ Planning:
+   Buffers: shared hit=29 read=1
+ Planning Time: 0.199 ms
+ Execution Time: 80.186 ms
+(18 rows)
+
+--- page
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=37362.82..37365.16 rows=20 width=49) (actual time=173.957..180.116 rows=20 loops=1)
+   Buffers: shared hit=12737 read=9149
+   ->  Gather Merge  (cost=37362.82..110768.55 rows=629148 width=49) (actual time=173.956..180.110 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=12737 read=9149
+         ->  Sort  (cost=36362.80..37149.24 rows=314574 width=49) (actual time=169.956..169.959 rows=17 loops=3)
+               Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=12737 read=9149
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..27992.10 rows=314574 width=49) (actual time=0.033..83.121 rows=250308 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 83031
+                     Buffers: shared hit=12593 read=9149
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.191 ms
+ Execution Time: 180.170 ms
+(20 rows)
+
+=================================================================== WITH ix_candidates_tenant_last_login_sort
+2026-12-23T17:59:56Z; candidates: 1000016 rows; caller=1
+sort indexes present: ix_candidates_tenant_last_login_at, ix_candidates_tenant_last_login_sort
+--- COUNT (the same statement as the unfiltered search: an index must not change it for the worse)
+--- page
+--- COUNT (the same statement as the unfiltered search: an index must not change it for the worse)
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=29777.43..29777.44 rows=1 width=4) (actual time=64.857..70.685 rows=1 loops=1)
+   Buffers: shared hit=15157 read=6585
+   ->  Gather  (cost=29777.22..29777.42 rows=2 width=8) (actual time=64.737..70.677 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15157 read=6585
+         ->  Partial Aggregate  (cost=28777.22..28777.22 rows=1 width=8) (actual time=61.760..61.761 rows=1 loops=3)
+               Buffers: shared hit=15157 read=6585
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..27992.10 rows=314046 width=0) (actual time=0.029..48.860 rows=250308 loops=3)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 83031
+                     Buffers: shared hit=15157 read=6585
+ Planning:
+   Buffers: shared hit=219
+ Planning Time: 0.635 ms
+ Execution Time: 70.769 ms
+(16 rows)
+
+--- page
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.56..3.99 rows=20 width=49) (actual time=0.103..0.106 rows=20 loops=1)
+   Buffers: shared hit=42
+   ->  Incremental Sort  (cost=0.56..129184.65 rows=753711 width=49) (actual time=0.102..0.103 rows=20 loops=1)
+         Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+         Presorted Key: ((last_login_at IS NULL)), last_login_at
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+         Buffers: shared hit=42
+         ->  Index Scan using ix_candidates_tenant_last_login_sort on candidates c  (cost=0.42..95267.65 rows=753711 width=49) (actual time=0.018..0.048 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+               Filter: (id <> 1)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=25
+ Planning:
+   Buffers: shared hit=60
+ Planning Time: 0.207 ms
+ Execution Time: 0.121 ms
+(16 rows)
+

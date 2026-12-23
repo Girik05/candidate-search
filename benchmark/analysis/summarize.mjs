@@ -94,4 +94,46 @@ for (const s of STAGES) {
 }
 table(['stage', 'scenario', 'avg ms', 'Δ', 'p95 ms', 'Δ', 'req/s', 'Δ', 'errors+timeouts', 'inserted meanwhile'], cRows);
 
+// ---------- last-login sort index: before/after (run-last-login-index.sh) ----------
+function lastLoginIndex(dir, title) {
+const L = join(R, dir);
+const LSTAGES = ['100k', '1m', '10m'].filter((s) => existsSync(join(L, s, 'sort-with.json')));
+if (LSTAGES.length > 0) {
+  const one = (s, label) => read(dir, s, `${label}.json`).results[0];
+  const r0 = one(LSTAGES[0], 'sort-with');
+  out.push(`### ${title} — sortBy=lastLoginAt desc, without → with the index (same session; concurrency ${r0.concurrency}, ${r0.requests} measured requests, ${r0.warmupDiscarded} warm-up)`, '');
+  table(['stage', 'avg ms', 'p95 ms', 'req/s', 'timeouts', 'DB page avg', 'DB COUNT avg', 'p95 speed-up', 'original Task 13 run: avg / p95 / req/s'],
+    LSTAGES.map((s) => {
+      const a = one(s, 'sort-without'); const b = one(s, 'sort-with');
+      const orig = existsSync(join(R, s, 'search-idle.json')) ? byName(read(s, 'search-idle.json'))['sort-last-login'] : undefined;
+      return [s, `${a.e2eMs?.avg} → **${b.e2eMs?.avg}**`, `${a.e2eMs?.p95} → **${b.e2eMs?.p95}**`, `${a.rps} → **${b.rps}**`,
+              `${a.timeouts} → ${b.timeouts}`, `${a.server.dbPageMs?.avg} → **${b.server.dbPageMs?.avg}**`,
+              `${a.server.dbCountMs?.avg} → ${b.server.dbCountMs?.avg}`,
+              a.e2eMs?.p95 && b.e2eMs?.p95 ? `${Math.round((a.e2eMs.p95 / b.e2eMs.p95) * 10) / 10}×` : '–',
+              orig ? `${orig.e2eMs?.avg} / ${orig.e2eMs?.p95} / ${orig.rps}` : '–'];
+    }));
+
+  out.push(`### ${title} — what it costs writes`, '');
+  const steps = readFileSync(join(L, 'index-steps.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
+  const step = (s, name) => steps.find((c) => c[0] === s && c[1] === name);
+  const loadLine = (s, re) => readFileSync(join(L, s, 'load.txt'), 'utf8').match(re)?.[1];
+  table(['stage', 'in-DB insert rows/s, median of 3 (100k rows, rolled back)', 'Δ', 'rounds s (without / with)',
+         'batched insert rows/s (50 × 1,000 via psql)', 'Δ', 'CREATE INDEX on the loaded table s', 'index size', 'its share of the deferred rebuild'],
+    LSTAGES.map((s) => {
+      const a = read(dir, s, 'insert-cost-without.json'); const b = read(dir, s, 'insert-cost-with.json');
+      const bulk = existsSync(join(L, s, 'insert-cost-bulk.json')) ? read(dir, s, 'insert-cost-bulk.json') : undefined;
+      const own = loadLine(s, /index ix_candidates_tenant_last_login_sort: ([\d.]+) s/);
+      const total = loadLine(s, /indexes total: ([\d.]+) s/);
+      return [s,
+              bulk ? `${bulk.rowsPerSecondWithout.toLocaleString('en')} → **${bulk.rowsPerSecondWith.toLocaleString('en')}**` : '–',
+              bulk ? pctChange(bulk.rowsPerSecondWithout, bulk.rowsPerSecondWith) : '–',
+              bulk ? `${bulk.withoutSeconds.join(', ')} / ${bulk.withSeconds.join(', ')}` : '–',
+              `${a.rowsPerSecond.toLocaleString('en')} → ${b.rowsPerSecond.toLocaleString('en')}`, pctChange(a.rowsPerSecond, b.rowsPerSecond),
+              step(s, 'create_index')?.[2], step(s, 'create_index')?.[3], own && total ? `${own} s of ${total} s` : '–'];
+    }));
+}
+}
+lastLoginIndex('last-login-index', 'Last-login index');
+lastLoginIndex('last-login-index-attempt1-with-id', 'Attempt 1 (index also keyed on id, replaced)');
+
 console.log(out.join('\n'));

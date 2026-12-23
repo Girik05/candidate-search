@@ -9,6 +9,11 @@ The tables in sections 1–4 are generated from the raw files in
 and in the plan table are quoted from those files and from
 `results/<stage>/explain.txt`.
 
+**One change was implemented afterwards and re-measured (§6, 2026-12-23):** an
+index for `sortBy=lastLoginAt desc`. Every query plan behind this report is
+reproduced verbatim in the [Appendix](#appendix-every-query-plan), so the
+report stands without the benchmark database. That database has since been dropped.
+
 ## Headline
 
 | at 10M rows, concurrency 8 | avg | p95 | req/s | where the time goes |
@@ -18,6 +23,7 @@ and in the plan table are quoted from those files and from
 | age 25–35 + location | 6.69 s | 12.7 s | 1.2 | COUNT = 99.8% |
 | deep page 5000 (OFFSET 99,980) | 4.39 s | 7.56 s | 1.8 | COUNT 2.9 s + **OFFSET walk 1.49 s** |
 | sortBy=lastLoginAt desc | 13.5 s | 25.8 s | 0.6 | top-N sort of the whole tenant; **11/500 timed out (30 s)** |
+| ↳ **same, with the §6 index** (re-run) | **2.95 s** | **5.85 s** | **2.7** | page query 8,673 → 3.4 ms; only the COUNT is left; 0 timeouts |
 | **keyset, first page** | **8.9 ms** | **14.1 ms** | **886** | 1.9 ms DB, no COUNT |
 | **keyset, depth of page 5000** | **7.5 ms** | **11.8 ms** | **1,053** | 1.7 ms DB, no OFFSET |
 
@@ -32,6 +38,9 @@ and in the plan table are quoted from those files and from
   served by `ix_candidates_tenant_location_lower` at every stage. The
   plain `(tenant_id, last_login_at)` index is **not** usable for the
   NULLS-LAST ordering, and that is the worst scenario.
+- **Fixed afterwards and re-measured (§6):** an expression index matching
+  that ordering cuts the sort's p95 at 10M **3.7×** (21.8 s → 5.85 s, same
+  session), for **−21% insert throughput** at 10M (−13% at 1M, −6% at 100k).
 - **Everything slow is bounded by PostgreSQL, not Kestrel.** For every
   slow scenario, server time is ≥ 99.5% database time, and time outside
   the app is 2–5 ms. Only keyset's latency is dominated by the
@@ -153,6 +162,14 @@ benchmark/data/load-stage.sh 10000000                # ...and again
 benchmark/analysis/capture-sql.sh                    # results/ef-generated-sql.txt
 ```
 
+The §6 before/after has its own script. It recreates the database and runs
+100k → 1M → 10M, in about 45 min:
+
+```bash
+benchmark/run-last-login-index.sh                    # -> benchmark/results/last-login-index/
+node benchmark/analysis/render-results.mjs           # re-render this file
+```
+
 The benchmark uses its own database, `candidate_search_bench`, so the
 dev/e2e database is never touched. The data is deterministic: values are
 hashed from the row number, so a rerun regenerates identical rows.
@@ -269,7 +286,7 @@ single-query execution time:
   rows; the location filter is far more selective.
 - **`ix_candidates_tenant_last_login_at` is never used.** `ORDER BY
   last_login_at IS NULL, last_login_at DESC` cannot be satisfied by a plain
-  `(tenant_id, last_login_at)` index (Finding 3).
+  `(tenant_id, last_login_at)` index (Finding 3). §6 adds the index that can.
 - **`ix_candidates_tenant_location` (the plain one) is never used.** Search
   has used `lower(location)` since the case-insensitive change. It is pure
   write overhead: one of the 8 indexes every insert in §3 maintains.
@@ -289,7 +306,7 @@ At 1M and 10M, COUNT is **96–100%** of database time for `unfiltered`,
 - **How it scales:** the unfiltered average goes 35.5 ms → 361 ms →
   2,946 ms, and throughput 223 → 22 → 2.7 req/s. That is linear in rows, as
   an O(N) operation should be.
-- **What would fix it** (not implemented): see §6.
+- **What would fix it** (not implemented): see §7.
 
 ### Finding 2 — OFFSET degrades with depth: confirmed
 
@@ -313,7 +330,9 @@ first page.
 - **No index can supply that order**, so every request reads the whole
   tenant and top-N-sorts it: 7.5M rows, 1,825 ms alone at 10M.
 - **Under load at 10M:** 13.5 s average, p95 25.8 s, **11 timeouts**.
-- **The fix** is an expression index that matches the ORDER BY exactly (§6).
+- **The fix**, an expression index matching the ORDER BY, was implemented
+  and measured afterwards (§6). With it, this scenario costs what
+  `unfiltered` costs.
 
 ### Finding 4 — at 10M, selective filters count *slower* than no filter
 
@@ -326,7 +345,7 @@ first page.
   `Rows Removed by Index Recheck: 1,923,213` per worker.
 - Lossy pages are rechecked row by row, so a 1.2% filter ends up scanning
   most of the heap with extra work per row.
-- Raising `work_mem` would very likely fix it. It was **not** tuned; see §6.
+- Raising `work_mem` would very likely fix it. It was **not** tuned; see §7.
 
 ### Finding 5 — bounded by PostgreSQL, and CPU-saturated under load
 
@@ -385,21 +404,180 @@ GET /api/candidates/search/keyset?<same filters>&pageSize=20[&after=<nextCursor>
   sort. In return, pages are stable when new rows arrive, which they are
   not with OFFSET.
 
-## 6. What would fix the remaining bottlenecks (recommendations, not implemented)
+## 6. Implemented afterwards: an index for the last-login sort, re-measured
 
-1. **COUNT.** Use an estimated total for unfiltered searches
-   (`pg_class.reltuples`), or count only up to a cap
-   (`SELECT count(*) FROM (SELECT 1 … LIMIT 10001) s` → "10,000+"), or return
-   `totalCount` only on page 1 / cache it briefly. Any of these keeps the
-   brief's response shape while removing the O(N) scan from every page.
-2. **lastLoginAt sort.** Add an index matching the ORDER BY:
-   `CREATE INDEX … ON candidates (tenant_id, (last_login_at IS NULL), last_login_at DESC, id)`.
-   The top 20 would then come from the index instead of sorting 7.5M rows.
+```sql
+-- migration 20261223171948_LastLoginSortIndex
+CREATE INDEX ix_candidates_tenant_last_login_sort
+    ON candidates (tenant_id, (last_login_at IS NULL), last_login_at DESC);
+```
+
+**How it was measured.** `benchmark/run-last-login-index.sh` ran on
+2026-12-23, again from an empty database, 100k → 1M → 10M, on the same machine
+with the same untuned settings.
+
+- **Only the `sort-last-login` scenario was re-run**, with the same load as
+  above: 8 concurrent, 500 measured requests, 50 warm-up.
+- **At each stage it ran twice in one session**, first without the index,
+  then with it. So the day-to-day drift between this run and the original one
+  does not enter the comparison.
+- **The original run's numbers** are in the last column of the table, as a
+  cross-check.
+
+### Why this recommendation, and not the other two
+
+- **The index changes no behaviour:** same rows, same order, same API. It is
+  code in the repository, an EF migration with a `Down`, so it is reviewed,
+  shipped and rolled back like code. It can also be measured cleanly,
+  before and after, on identical data.
+- **`work_mem` is server configuration, not application code.** The right
+  value depends on the production host's RAM and connection count. It is
+  allotted per sort or hash node, per process, so 100 connections times
+  parallel workers multiply it. A value tuned on this laptop, which shares
+  7.7 GiB with the load generator, would not transfer. The brief also asked
+  for the settings to be reported as found.
+- **Capped or estimated counts change the API contract.** `totalCount` would
+  become approximate, or "10,000+". That changes the frontend's pagination:
+  the page count and the last-page button. That is a product decision to agree
+  with the owner of the brief, not a performance tweak to slip in.
+
+Both remain recommendations (§7).
+
+### Getting the definition right: two details, both checked with EXPLAIN
+
+EF Core generates `ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id`.
+
+1. **The `IS NULL` expression must be in the index.** A plain
+   `(tenant_id, last_login_at DESC NULLS LAST, id)` index puts rows in the
+   same order. But PostgreSQL does not recognise it as satisfying the
+   `IS NULL` sort key. With that index in place, the page query is still a
+   Parallel Seq Scan plus a top-N sort: 1,908 ms at 10M. This is the `CHECK`
+   block of each stage's plans in the Appendix.
+2. **`id` must not be in it.** Attempt 1 indexed the exact ORDER BY,
+   `(tenant_id, (last_login_at IS NULL), last_login_at DESC, id)`.
+   - **It made the sort fast, but it changed the COUNT plan.** That index
+     holds both columns of the COUNT's `WHERE tenant_id = 1 AND id <> @caller`.
+     So the planner moved the COUNT from a Parallel Seq Scan to a Parallel
+     Index Only Scan of the new index. This COUNT is the statement every
+     unfiltered search runs.
+   - **The index-only scan is slower:** 866 ms against 589 ms, warm, at 10M.
+     Under load the sort scenario's COUNT went from 3,125 ms to 4,503 ms
+     (+44%), so the scenario only reached 4.5 s average.
+   - **The plain NULLS-LAST check index above does the same** (an index-only
+     scan, 927 ms).
+
+   Without `id`, the COUNT keeps its seq scan. The tie-break on `id` is then
+   an Incremental Sort over the presorted keys, which sorts 20 rows in
+   0.13 ms. That is how `ix_candidates_tenant_created_at` already serves the
+   default sort. The index is also smaller: 231 MB against 387 MB at 10M.
+   Attempt 1's full run is kept, and its tables are at the end of this
+   section.
+
+### Search: without → with the index
+
+<!-- table: Last-login index — sortBy -->
+
+- **At 10M, the page query under load drops from 8,673 ms to 3.4 ms.** The
+  scenario goes from 11.5 s to 2.95 s average, from 21.8 s to 5.85 s at p95
+  (3.7×), and from 0.7 to 2.7 req/s. At 1M, p95 improves 4.9×.
+- **Now only the COUNT is left.** With the index this scenario costs what
+  `unfiltered` costs: 2,942 ms of COUNT plus 3.4 ms of page, against
+  `unfiltered`'s 2,946 ms average, 5,523 ms p95 and 2.7 req/s in the original
+  run. The index removed the sort. Only a capped or estimated count would
+  remove the rest (Finding 1).
+- **The COUNT did not get worse.** Under load it went from 2,794 ms to
+  2,942 ms (+5%), which is within the ~7% drift. The plans show the same
+  Parallel Seq Scan with and without the index.
+- **Timeouts:** the original run had 11 at 10M. This session's run without
+  the index had none: it was somewhat faster, 11.5 s average against
+  13.5 s. With the index, the slowest request took 7.0 s.
+
+**The 10M page query, single execution, warm** (full plans in the Appendix):
+
+```text
+WITHOUT the index — 1,838 ms
+ Limit  (actual time=1828.611..1837.752 rows=20 loops=1)
+   ->  Gather Merge  (actual time=1825.116..1834.253 rows=20 loops=1)
+         ->  Sort  ... Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort
+               ->  Parallel Seq Scan on candidates c  (actual time=4.995..807.914 rows=2500392 loops=3)
+
+WITH the index — 0.128 ms
+ Limit  (actual time=0.106..0.108 rows=20 loops=1)
+   ->  Incremental Sort  (actual time=0.105..0.107 rows=20 loops=1)
+         Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+         Presorted Key: ((last_login_at IS NULL)), last_login_at
+         ->  Index Scan using ix_candidates_tenant_last_login_sort on candidates c  (actual time=0.016..0.058 rows=21 loops=1)
+               Index Cond: (tenant_id = 1)
+
+COUNT, both times — Parallel Seq Scan on candidates c: 698 ms without, 802 ms with (single runs; the same plan)
+```
+
+### What it costs writes
+
+<!-- table: Last-login index — what -->
+
+- **The in-database insert rate drops 6% at 100k, 13% at 1M and 21% at
+  10M** (6,731 → 5,309 rows/s, median). This is the INSERT alone: 100k rows
+  into the fully indexed table, three alternating rounds, rolled back.
+  - Round 1 without the index (31.6 s) is a cold-cache outlier. The median
+    ignores it, and rounds 2–3 alone tell the same story: 13.6 and 14.9 s
+    without, 18.8 and 17.9 s with.
+- **Why so much for one index out of nine:** its key is effectively random,
+  since `last_login_at` is spread over years. Each insert therefore lands on
+  a random leaf page of a 231 MB b-tree, while `shared_buffers` is 128 MB.
+  It is the fourth random-key index, with `created_at`, `date_of_birth` and
+  the old `last_login_at`. At 100k and 1M the indexes mostly fit in memory,
+  so the cost is small.
+- **The batched test agrees on direction only.** It inserts 50 batches of
+  1,000 rows through psql, so it includes connection start-up, and the run
+  with the index always comes second. It shows −50% at 10M, but swings
+  ±20% at 100k and 1M, where the index costs little.
+- **Bulk loads:** the index adds 10.2 s to the 84 s deferred index rebuild at
+  10M (12%). Building it on the already-loaded 10M table takes 11.9 s.
+- **Not taken: a way to win back the write cost.** The plain
+  `ix_candidates_tenant_last_login_at` was never used before, and it is not
+  used now. Dropping it would recover roughly one random-key index's write
+  cost. That is outside this change; it is listed in §7.
+
+**Verdict.** A search screen reads far more than it writes. Trading about 20%
+of insert throughput at 10M on this hardware for 3.7× better p95, and no
+timeouts, on a user-facing sort is a good trade. If writes dominate, drop the
+unused plain index to compensate.
+
+### Attempt 1, kept for comparison: index also keyed on `id` (replaced)
+
+Same script and same load, run before the final definition. Note the
+**DB COUNT** column at 10M: 3,125 → 4,503 ms. That is the regression
+described above. The script did not yet include the in-database insert test.
+That test was run once by hand at 10M after the script, with the same
+`insert-cost-bulk.sh`, hence the dashes at 100k and 1M.
+
+<!-- table: Attempt 1 -->
+
+## 7. What would fix the remaining bottlenecks (recommendations, not implemented)
+
+1. **COUNT.** It is now the whole cost of every page-1 query, the
+   last-login sort included (§6).
+   - **Options:** an estimated total for unfiltered searches
+     (`pg_class.reltuples`); a count up to a cap
+     (`SELECT count(*) FROM (SELECT 1 … LIMIT 10001) s` → "10,000+");
+     or `totalCount` only on page 1, or cached briefly.
+   - **Not done because** each one changes what `totalCount` means. That is
+     an API-contract and product decision (§6).
+2. ~~lastLoginAt sort index~~: **implemented and measured in §6.**
 3. **Lossy bitmaps.** Raise `work_mem` (e.g. 16–32 MB, or per role for the
-   API) and re-measure Finding 4 before/after. It was deliberately left
-   untuned here.
-4. **Drop the unused plain `ix_candidates_tenant_location`.** It costs
-   every insert and serves no query.
+   API) and re-measure Finding 4 before and after.
+   - **Not done because** it is host configuration, and a value tuned on
+     this laptop would not transfer (§6).
+4. **Drop the unused plain indexes:**
+   - **`ix_candidates_tenant_location`:** never used since search switched
+     to `lower(location)`.
+   - **`ix_candidates_tenant_last_login_at`:** never used, now that §6
+     provides the sort index.
+
+   Each costs every insert and serves no query. Dropping the second would
+   roughly offset §6's write cost.
 5. **Keyset for browsing.** Offer the keyset endpoint for "load more" /
    infinite scroll, and cap OFFSET depth (e.g. `page <= 500`) on the paged
    endpoint.
@@ -438,6 +616,15 @@ GET /api/candidates/search/keyset?<same filters>&pageSize=20[&after=<nextCursor>
 - **Keyset breaks ties with `id DESC`, OFFSET with `id ASC`.** The work is
   the same. The order differs only between rows with identical `created_at`,
   which are rare with second-resolution timestamps over 5 years.
+- **§6's before/after is one session per stage, in a fixed order.** The run
+  with the index always comes second, so it gets whatever warm-up the first
+  left behind. Both runs discard 50 warm-up requests, and the data is
+  memory-resident. The 10M speed-up (3.7×) is far beyond the ~7% drift. The
+  write-cost figures are noisier, which is why the in-database test
+  alternates three rounds and reports the median.
+- **The new index serves the descending sort only.** `sortBy=lastLoginAt`
+  ascending (`IS NULL, last_login_at, id`) still sorts the whole tenant. It
+  was not measured here.
 
 ## Files
 
@@ -449,3 +636,56 @@ GET /api/candidates/search/keyset?<same filters>&pageSize=20[&after=<nextCursor>
 - `results/<stage>/*.log`, `load.txt`: the console output of the run.
 - `results/ef-generated-sql.txt`: the SQL EF Core generates, as explained.
 - `results/SUMMARY.md`: all generated tables.
+- `results/last-login-index/`: §6. Per stage it has `sort-without` and
+  `sort-with.{json,md}`, `insert-cost-{without,with}.json`,
+  `insert-cost-bulk.{json,txt}`, `explain.txt` and `load.txt`. Next to the
+  stages are `index-steps.csv`, `load-times.csv` and `environment.txt`.
+- `results/last-login-index-attempt1-with-id/`: the replaced first attempt,
+  laid out the same way, plus `10m/count-plan.txt` (the COUNT regression) and
+  `10m/variant-check.txt` (the final definition, checked first in a
+  rolled-back transaction).
+
+## Appendix: every query plan
+
+Verbatim copies of the raw plan files, embedded by `render-results.mjs`, so
+this report can be defended without the benchmark database. JIT detail lines
+are included as PostgreSQL printed them.
+
+### Environment as recorded
+
+<!-- file: results/environment.txt -->
+
+### The SQL EF Core sends (what the plans below explain)
+
+<!-- file: results/ef-generated-sql.txt -->
+
+### Sections 1–5: every scenario at every stage
+
+<!-- file: results/100k/explain.txt -->
+
+<!-- file: results/1m/explain.txt -->
+
+<!-- file: results/10m/explain.txt -->
+
+### Section 6: the last-login sort, without and with the index
+
+<!-- file: results/last-login-index/100k/explain.txt -->
+
+<!-- file: results/last-login-index/1m/explain.txt -->
+
+<!-- file: results/last-login-index/10m/explain.txt -->
+
+### Section 6, attempt 1 (index also keyed on `id`)
+
+At this point the script explained the page query only. The COUNT plans
+were captured by hand at 10M (`count-plan.txt`).
+
+<!-- file: results/last-login-index-attempt1-with-id/100k/explain.txt -->
+
+<!-- file: results/last-login-index-attempt1-with-id/1m/explain.txt -->
+
+<!-- file: results/last-login-index-attempt1-with-id/10m/explain.txt -->
+
+<!-- file: results/last-login-index-attempt1-with-id/10m/count-plan.txt -->
+
+<!-- file: results/last-login-index-attempt1-with-id/10m/variant-check.txt -->

@@ -1,0 +1,68 @@
+=================================================================== WITHOUT ix_candidates_tenant_last_login_sort
+2026-12-23T17:22:20Z; candidates: 100016 rows; caller=1
+sort indexes present: ix_candidates_tenant_last_login_at
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5232.75..5235.05 rows=20 width=49) (actual time=36.693..40.555 rows=20 loops=1)
+   Buffers: shared hit=2244
+   ->  Gather Merge  (cost=5232.75..10324.84 rows=44279 width=49) (actual time=36.691..40.549 rows=20 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2244
+         ->  Sort  (cost=4232.74..4343.44 rows=44279 width=49) (actual time=33.819..33.822 rows=15 loops=2)
+               Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=2244
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..3054.49 rows=44279 width=49) (actual time=0.015..16.386 rows=37484 loops=2)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 12524
+                     Buffers: shared hit=2172
+ Planning:
+   Buffers: shared hit=246
+ Planning Time: 0.745 ms
+ Execution Time: 40.640 ms
+(19 rows)
+
+=================================================================== CHECK: a plain (tenant_id, last_login_at DESC NULLS LAST, id) index instead (created in a transaction, rolled back)
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5233.79..5236.09 rows=20 width=49) (actual time=25.490..29.438 rows=20 loops=1)
+   Buffers: shared hit=2244
+   ->  Gather Merge  (cost=5233.79..10330.36 rows=44318 width=49) (actual time=25.488..29.433 rows=20 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2244
+         ->  Sort  (cost=4233.78..4344.58 rows=44318 width=49) (actual time=23.781..23.783 rows=17 loops=2)
+               Sort Key: ((last_login_at IS NULL)), last_login_at DESC, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=2244
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               ->  Parallel Seq Scan on candidates c  (cost=0.00..3054.49 rows=44318 width=49) (actual time=0.012..11.224 rows=37484 loops=2)
+                     Filter: ((id <> 1) AND (tenant_id = 1))
+                     Rows Removed by Filter: 12524
+                     Buffers: shared hit=2172
+ Planning:
+   Buffers: shared hit=80 read=1
+ Planning Time: 0.448 ms
+ Execution Time: 29.504 ms
+(19 rows)
+
+=================================================================== WITH ix_candidates_tenant_last_login_sort
+2026-12-23T17:22:40Z; candidates: 100016 rows; caller=1
+sort indexes present: ix_candidates_tenant_last_login_at, ix_candidates_tenant_last_login_sort
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..3.50 rows=20 width=49) (actual time=0.028..0.134 rows=20 loops=1)
+   Buffers: shared hit=24
+   ->  Index Scan using ix_candidates_tenant_last_login_sort on candidates c  (cost=0.42..11519.91 rows=74805 width=49) (actual time=0.028..0.131 rows=20 loops=1)
+         Index Cond: (tenant_id = 1)
+         Filter: (id <> 1)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=272
+ Planning Time: 0.652 ms
+ Execution Time: 0.181 ms
+(11 rows)
+

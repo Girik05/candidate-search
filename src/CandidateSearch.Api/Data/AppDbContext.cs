@@ -54,5 +54,8 @@ public class AppDbContext : DbContext
         c.HasIndex(x => new { x.TenantId, x.DateOfBirth }).HasDatabaseName("ix_candidates_tenant_dob");
         c.HasIndex(x => new { x.TenantId, x.CreatedAt }).HasDatabaseName("ix_candidates_tenant_created_at");
         c.HasIndex(x => new { x.TenantId, x.LastLoginAt }).HasDatabaseName("ix_candidates_tenant_last_login_at");
+        // sortBy=lastLoginAt desc is served by ix_candidates_tenant_last_login_sort
+        // ON (tenant_id, (last_login_at IS NULL), last_login_at DESC): an
+        // expression index, created in raw SQL by the LastLoginSortIndex migration.
     }
 }
