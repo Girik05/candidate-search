@@ -8,4 +8,4 @@ export const API_DIR = path.resolve(import.meta.dirname, '../../../src/Candidate
 export const SEED_FILE = path.resolve(import.meta.dirname, '../../../seed/seed.sql');
 
 /** The seeded caller (seed/seed.sql). */
-export const USER = { email: 'user@example.com', password: 'Password@123', name: 'Caller Self' } as const;
+export const USER = { tenant: 'alpha', email: 'user@example.com', password: 'Password@123', name: 'Caller Self' } as const;

@@ -21,7 +21,7 @@ trap '"$ROOT/benchmark/harness/api.sh" stop >/dev/null' EXIT
 source "$ROOT/benchmark/harness/scenario-env.sh"
 
 TOKEN=$(curl -s -X POST "localhost:$PORT/api/auth/login" -H 'Content-Type: application/json' \
-          -d '{"email":"user@example.com","password":"Password@123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+          -d '{"tenant":"alpha","email":"user@example.com","password":"Password@123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
 OUT="$ROOT/benchmark/results/ef-generated-sql.txt"
 mkdir -p "$(dirname "$OUT")"
 : > "$OUT"

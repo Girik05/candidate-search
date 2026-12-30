@@ -3,6 +3,8 @@
 
 /** Features/Auth/AuthDtos.cs — LoginRequest */
 export interface LoginRequest {
+  /** The organisation's slug, e.g. "alpha". Email is unique only per tenant. */
+  tenant: string;
   email: string;
   password: string;
 }

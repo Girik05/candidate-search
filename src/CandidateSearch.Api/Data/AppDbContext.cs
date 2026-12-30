@@ -8,6 +8,7 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Candidate> Candidates => Set<Candidate>();
+    public DbSet<Tenant> Tenants => Set<Tenant>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -20,9 +21,22 @@ public class AppDbContext : DbContext
          .IsBuiltIn()
          .HasParameter("value").PropagatesNullability();
 
+        var t = b.Entity<Tenant>();
+        t.ToTable("tenants");
+        t.HasKey(x => x.Id);
+        t.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+        t.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(63).IsRequired();
+        t.Property(x => x.Name).HasColumnName("name").HasMaxLength(200).IsRequired();
+        t.Property(x => x.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+        t.HasIndex(x => x.Slug).IsUnique().HasDatabaseName("ux_tenants_slug");
+
         var c = b.Entity<Candidate>();
 
         c.ToTable("candidates");
+        // Every candidate belongs to an existing tenant. No cascade: deleting a
+        // tenant that still has candidates is refused, never silently mass-deletes.
+        c.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId)
+         .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_candidates_tenants");
         c.HasKey(x => x.Id);
 
         c.Property(x => x.Id).HasColumnName("id");

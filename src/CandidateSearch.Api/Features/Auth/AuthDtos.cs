@@ -4,12 +4,20 @@ using CandidateSearch.Api.Common;
 namespace CandidateSearch.Api.Features.Auth;
 
 /// <summary>
-/// Matches the brief's documented payload: email + password are the only
-/// required fields. Profile fields are accepted if supplied so a candidate
-/// can register and be searchable in one call, but are not mandatory.
+/// email + password + tenant are required. Profile fields are accepted if
+/// supplied so a candidate can register and be searchable in one call, but
+/// are not mandatory.
 /// </summary>
 public record RegisterRequest
 {
+    /// <summary>
+    /// The tenant's slug (e.g. "alpha"), resolved against the tenants table.
+    /// Registration and login are the only places a tenant comes from request
+    /// input; every later request takes it from the signed JWT claim.
+    /// </summary>
+    [Required, MaxLength(63)]
+    public string Tenant { get; init; } = null!;
+
     [Required, EmailAddress, MaxLength(256)]
     public string Email { get; init; } = null!;
 
@@ -25,6 +33,13 @@ public record RegisterRequest
 
 public record LoginRequest
 {
+    /// <summary>
+    /// The tenant's slug. Required because email is unique only per tenant:
+    /// the same address can be two different accounts in two tenants.
+    /// </summary>
+    [Required, MaxLength(63)]
+    public string Tenant { get; init; } = null!;
+
     [Required, EmailAddress]
     public string Email { get; init; } = null!;
 

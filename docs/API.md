@@ -16,25 +16,37 @@ loaded.
 
 Swagger UI: `http://localhost:5000/swagger` (Development only).
 
-## Register and log in (Task 1)
+## Register and log in (Tasks 1 and 14)
+
+Both take a `tenant`: the organisation's slug, resolved against the
+`tenants` table. The migration provisions `alpha` (id 1) and `beta` (id 2).
+It is required on login too, because email is unique only per tenant: the
+same address can be two separate accounts in two tenants.
 
 ```bash
-# register — expect 201 (a new address; the seed already owns user@example.com)
+# register — expect 201 (a new address; the seed already owns user@example.com in alpha)
 curl -i -X POST http://localhost:5000/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"email":"new.person@example.com","password":"Password@123","name":"Anjali",
+  -d '{"tenant":"alpha","email":"new.person@example.com","password":"Password@123","name":"Anjali",
        "dateOfBirth":"1998-04-12","gender":"Female",
        "location":"Kochi","education":"M.Tech"}'
 
-# same email again — expect 409
+# same email again, same tenant — expect 409
+# same email in the other tenant ("tenant":"beta") — expect 201: a separate account
+# unknown tenant — expect 400 with errors.Tenant = ["Unknown tenant."]
 # weak password — expect 400 with a validation body
 # login, right password — expect 200 {token, expiresIn}
 curl -i -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123"}'
+  -d '{"tenant":"alpha","email":"user@example.com","password":"Password@123"}'
 
-# login, wrong password — expect 401, same message as unknown email
+# login with a wrong password, unknown email or unknown tenant — expect 401,
+# the same body ("Organisation, email or password is incorrect.") and the
+# same timing (a dummy BCrypt verify runs when nothing matched)
 ```
+
+Seeded logins (every password `Password@123`): `user@example.com` in
+`alpha`, the caller for the examples; `tenant2@x.com` in `beta`.
 
 Check the hash is real, and that `last_login_at` moved:
 
@@ -50,7 +62,7 @@ FROM candidates;
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123"}' | jq -r .token)
+  -d '{"tenant":"alpha","email":"user@example.com","password":"Password@123"}' | jq -r .token)
 
 # no token            -> 401 problem+json
 curl -i http://localhost:5000/api/candidates/me

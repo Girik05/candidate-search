@@ -10,6 +10,7 @@ export default function Login() {
   const location = useLocation();
   const { reason, from } = readLoginState(location.state);
 
+  const [tenant, setTenant] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -20,12 +21,13 @@ export default function Login() {
     setError(null);
     setSubmitting(true);
     try {
-      const { token } = await login({ email: email.trim(), password });
+      const { token } = await login({ tenant: tenant.trim(), email: email.trim(), password });
       setToken(token);
       navigate(from ?? '/search', { replace: true });
     } catch (err) {
-      // The API's own problem+json message (e.g. "Email or password is
-      // incorrect."), or a readable fallback when there is no response at all.
+      // The API's own problem+json message (e.g. "Organisation, email or
+      // password is incorrect."), or a readable fallback when there is no
+      // response at all.
       setError(
         err instanceof ApiError
           ? err.message
@@ -51,6 +53,17 @@ export default function Login() {
             {error}
           </p>
         )}
+
+        <label htmlFor="tenant">Organisation</label>
+        <input
+          id="tenant"
+          type="text"
+          autoComplete="organization"
+          placeholder="e.g. alpha"
+          value={tenant}
+          onChange={(e) => setTenant(e.target.value)}
+          required
+        />
 
         <label htmlFor="email">Email</label>
         <input

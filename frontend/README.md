@@ -16,7 +16,10 @@ The API must be running, and must allow this origin: `Cors:Origins` in
 If Vite says the port is taken, free 5173 rather than changing CORS to allow
 any origin.
 
-Seeded login: `user@example.com` / `Password@123` (see `../seed/seed.sql`).
+Seeded login: organisation `alpha`, `user@example.com` / `Password@123`
+(see `../seed/seed.sql`). The login form has an **Organisation** field (the
+tenant slug), because the same email can be a different account in each
+tenant.
 
 ## Checks
 

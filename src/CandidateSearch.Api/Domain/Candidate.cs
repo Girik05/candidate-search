@@ -9,9 +9,10 @@ public class Candidate
 {
     public int Id { get; set; }
 
-    // Task 14 lands later, but the column is cheap now and a nightmare to
-    // retrofit once there is data. Everything is scoped to it from day one.
-    public int TenantId { get; set; } = 1;
+    // The owning tenant (FK to tenants.id). Present since the first migration,
+    // because it is cheap at the start and a nightmare to retrofit once there
+    // is data. Set at registration from the resolved tenant slug.
+    public int TenantId { get; set; }
 
     // --- credentials: the only fields registration requires ---
     public string Email { get; set; } = null!;

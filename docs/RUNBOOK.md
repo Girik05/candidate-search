@@ -159,7 +159,11 @@ PGPASSWORD=postgres psql -h localhost -U postgres -d candidate_search -f seed/se
   inclusive-day `created_at` boundaries, NULL `last_login_at` /
   `date_of_birth` / `education`, a lowercase-stored location, and a
   second tenant.
-- Every seeded password is `Password@123`. Log in as `user@example.com`.
+- Every seeded password is `Password@123`. Log in as `user@example.com`
+  in organisation `alpha`. The tenant-2 row, `tenant2@x.com`, logs in to
+  `beta`.
+- The tenants themselves (`alpha` = 1, `beta` = 2) are created by the
+  `AddTenants` migration, not the seed.
 
 ### 1.8 Run the backend
 
@@ -177,7 +181,7 @@ Smoke check, from a second terminal:
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123"}' | jq -r .token)
+  -d '{"tenant":"alpha","email":"user@example.com","password":"Password@123"}' | jq -r .token)
 curl -s "http://localhost:5000/api/candidates/search?pageSize=3" \
   -H "Authorization: Bearer $TOKEN" | jq '{totalCount, names: [.items[].name]}'
 ```
@@ -195,8 +199,8 @@ npm ci
 npm run dev             # http://localhost:5173
 ```
 
-Open `http://localhost:5173` and log in as `user@example.com` /
-`Password@123`. If Vite says 5173 is taken, free the port rather than
+Open `http://localhost:5173` and log in with organisation `alpha`,
+`user@example.com` / `Password@123`. If Vite says 5173 is taken, free the port rather than
 widening CORS.
 
 Static checks: `npx tsc -b`, `npm run lint` (oxlint: no `any`, no non-null
@@ -339,9 +343,9 @@ The result is 100,016 rows: 74,969 in tenant 1 and 25,047 in tenant 2.
 
 - `tenant_id integer NOT NULL` on `candidates`, leading every index.
   Email is unique per tenant (`ux_candidates_tenant_email`).
-- **Login hardcodes the tenant to 1**, in one place:
-  `AuthController.CurrentTenantId`. A tenant-2 account therefore cannot
-  log in at all today.
+- A `tenants` table (`alpha` = 1, `beta` = 2) with a foreign key from
+  `candidates.tenant_id`. Registration and login resolve a `tenant` slug
+  from the payload (README §5.13).
 - The JWT carries a `tenant_id` claim, and `ICurrentUser.TenantId` reads it.
 - `/me` and both search queries filter on that claim **explicitly**, with
   a hand-written `Where(c => c.TenantId == tenantId)`

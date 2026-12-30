@@ -31,6 +31,7 @@ const { values: args } = parseArgs({
     requests: { type: 'string', default: '500' },
     warmup: { type: 'string', default: '50' },
     'timeout-ms': { type: 'string', default: '30000' },
+    tenant: { type: 'string', default: 'alpha' },
     email: { type: 'string', default: 'user@example.com' },
     password: { type: 'string', default: 'Password@123' },
   },
@@ -52,7 +53,7 @@ async function login() {
   const res = await fetch(`${args.base}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: args.email, password: args.password }),
+    body: JSON.stringify({ tenant: args.tenant, email: args.email, password: args.password }),
   });
   if (!res.ok) throw new Error(`login failed: HTTP ${res.status}`);
   return (await res.json()).token;

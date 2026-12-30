@@ -33,7 +33,7 @@ PGPASSWORD=postgres psql -h localhost -U postgres -d candidate_search -f seed/se
 cd frontend && cp .env.example .env && npm ci && npm run dev              # http://localhost:5173
 ```
 
-Log in as `user@example.com` / `Password@123`.
+Log in with organisation `alpha`, `user@example.com` / `Password@123`.
 
 - **Keep the repository on the Linux filesystem**, not under `/mnt/c`.
 - **Make sure `npm` is the Linux one**, not Windows' npm leaking in through
@@ -66,7 +66,7 @@ Headline findings ([RESULTS.md](benchmark/RESULTS.md)):
 **Task 14 (multi-tenant isolation) is not implemented.**
 
 Today:
-- the tenant is hardcoded to 1 at login;
+- tenants are a table, and registration and login choose one by slug (§5.13);
 - the existing queries filter on the JWT's `tenant_id` claim by hand;
 - there is no global query filter, by-id endpoint or import.
 
@@ -135,9 +135,10 @@ Task 14:
 
 - `tenant_id integer NOT NULL` on `candidates`;
 - it is the leading column of every index;
-- it is hardcoded to `1` until a later task, in exactly one place
+- until Task 14 it was hardcoded to `1` in exactly one place
   (`AuthController.CurrentTenantId`), and written into the JWT as a
-  `tenant_id` claim.
+  `tenant_id` claim. Task 14 replaced the constant with a `tenants` table
+  and a foreign key, without touching the column or any index.
 
 Adding it later would mean adding a column to a table with millions of rows,
 backfilling it, and rebuilding every index, including the unique constraint,
@@ -152,9 +153,8 @@ A global constraint would let one tenant's sign-up fail because of another
 tenant's data, which is itself a cross-tenant leak.
 
 The cost: email alone no longer identifies an account. Login must know the
-tenant before it can look the address up. Today that is the hardcoded `1`;
-with real tenancy, the login request needs a tenant identifier
-([RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification)).
+tenant before it can look the address up, so the login request carries the
+tenant slug as well as registration (§5.13).
 
 ### 5.5 `ClockSkew = TimeSpan.Zero` and the `nbf` risk across servers
 
@@ -323,9 +323,10 @@ query.
 - **`[Authorize]` sits on `CandidatesController` (the class)**, not on
   individual actions, so a new endpoint is protected by default instead of
   by someone remembering.
-- **Registration requires only email and password.** The brief's own
-  `/register` example posts just those two, so profile fields are optional
-  and nullable. A null never matches a filter.
+- **Registration requires email, password and a tenant slug.** The brief's
+  own `/register` example posts just email and password. The tenant slug
+  was added in Task 14 (§5.13). Profile fields stay optional and nullable,
+  and a null never matches a filter.
 - **Vocabularies are canonicalised on write.** Education and gender keep
   exact-match indexes; location is free text matched with `lower()` on both
   sides. See [API.md](docs/API.md) and
@@ -339,6 +340,47 @@ query.
 - **The Task 11 commit cannot load search results on its own, by design.**
   The bearer header is Task 12 in the brief. Each commit compiles, and the
   history shows the order the work was done in.
+
+### 5.13 How registration and login choose the tenant: a slug in the payload
+
+A `tenants` table (`id`, unique `slug`, `name`) is referenced by
+`candidates.tenant_id` through a foreign key. The `AddTenants` migration
+provisions `alpha` (id 1) and `beta` (id 2): the two ids the seed and the
+benchmark data already used.
+
+- **Registration** takes `"tenant": "alpha"`. The slug is trimmed,
+  lowercased and resolved to the tenant's id, and the new candidate is
+  written with that id.
+- **Login** takes the slug too. Email is unique only per tenant (§5.4), so
+  `user@example.com` can be two separate accounts, and the server must know
+  which one is meant. The resolved id goes into the JWT's `tenant_id` claim.
+- **These two anonymous endpoints are the only places a tenant is ever
+  read from request input.** Someone has to say which organisation they are
+  joining or logging in to. On login, the password check then proves they
+  belong to it. Every request after that takes the tenant from the signed
+  claim alone.
+- **Unknown slugs:**
+  - **Registration** returns `400` (`errors.Tenant: ["Unknown tenant."]`),
+    since a registrant must be told. That reveals which slugs exist, but
+    slugs are not secret: users type them on the login screen.
+  - **Login** treats an unknown slug exactly like an unknown email: the
+    dummy BCrypt verify runs, and the response is the same `401` body,
+    "Organisation, email or password is incorrect.", so the timing
+    protection of §5.6 still holds.
+
+**Alternatives considered:**
+
+- **A subdomain per tenant** (`alpha.example.com`). Clean for users, but it
+  needs wildcard DNS, TLS and host-based routing that a local assessment
+  setup does not have. The server-side resolution would be identical, with
+  the slug read from the host instead of the body.
+- **Email-first discovery** (type your email, then pick from your tenants).
+  This tells anyone which tenants an address belongs to, the very
+  cross-tenant leak that isolation exists to prevent.
+- **A numeric tenant id in the payload.** Opaque to users and trivially
+  enumerable. The slug is the human-facing name, and the id stays internal.
+- **Invitation codes.** The right answer for a closed product, but they need
+  an invite-management flow the brief does not ask for.
 
 ## 6. Incomplete work and future improvements
 

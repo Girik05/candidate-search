@@ -51,6 +51,7 @@ function column(index: number): Promise<string[]> {
 }
 
 async function login(password: string = USER.password): Promise<void> {
+  await page.getByLabel('Organisation').fill(USER.tenant);
   await page.getByLabel('Email').fill(USER.email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Login' }).click();
@@ -82,7 +83,7 @@ test.afterAll(async () => {
 test('login with a wrong password shows the API message, no crash', async () => {
   await page.goto('/login');
   await login('WrongPass@1');
-  await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
+  await expect(page.getByRole('alert')).toHaveText('Organisation, email or password is incorrect.');
   await expect(page).toHaveURL(/\/login$/);
 });
 

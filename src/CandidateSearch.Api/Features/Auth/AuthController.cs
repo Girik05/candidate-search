@@ -23,9 +23,20 @@ public class AuthController : ControllerBase
         _jwt = jwt;
     }
 
-    // Tenant resolution proper arrives in Task 14. Until then every request
-    // belongs to tenant 1, in one place so there is a single line to change.
-    private int CurrentTenantId => 1;
+    /// <summary>
+    /// The tenant named by slug in the register/login payload, or null. These
+    /// two anonymous endpoints are the only places a tenant comes from request
+    /// input: someone has to say which organisation they are joining or
+    /// logging in to. Everything after login reads the signed tenant_id claim.
+    /// </summary>
+    private Task<int?> ResolveTenantIdAsync(string slug, CancellationToken ct)
+    {
+        var normalised = slug.Trim().ToLowerInvariant();
+        return _db.Tenants
+            .Where(t => t.Slug == normalised)
+            .Select(t => (int?)t.Id)
+            .FirstOrDefaultAsync(ct);
+    }
 
     [HttpPost("register")]
     [ProducesResponseType(typeof(RegisterResponse), StatusCodes.Status201Created)]
@@ -37,17 +48,26 @@ public class AuthController : ControllerBase
         // if the DataAnnotations on RegisterRequest failed, so by this line the
         // shape of the input is known good.
 
+        // An unknown tenant is a validation error. Registration has to say so;
+        // it does reveal which slugs exist, which are not secret (they are
+        // typed on the login screen).
+        if (await ResolveTenantIdAsync(req.Tenant, ct) is not { } tenantId)
+        {
+            ModelState.AddModelError(nameof(RegisterRequest.Tenant), "Unknown tenant.");
+            return ValidationProblem(ModelState);
+        }
+
         var email = req.Email.Trim().ToLowerInvariant();
 
         var taken = await _db.Candidates
-            .AnyAsync(c => c.TenantId == CurrentTenantId && c.Email == email, ct);
+            .AnyAsync(c => c.TenantId == tenantId && c.Email == email, ct);
 
         if (taken)
             return EmailTaken();
 
         var candidate = new Candidate
         {
-            TenantId     = CurrentTenantId,
+            TenantId     = tenantId,
             Email        = email,
             // Work factor 12. Higher is safer but slower; 12 is ~250ms on
             // commodity hardware, which is the usual sweet spot.
@@ -105,12 +125,17 @@ public class AuthController : ControllerBase
     {
         var email = req.Email.Trim().ToLowerInvariant();
 
-        var candidate = await _db.Candidates
-            .FirstOrDefaultAsync(c => c.TenantId == CurrentTenantId && c.Email == email, ct);
+        // An unknown tenant behaves exactly like an unknown email: no lookup
+        // hit, the dummy-hash verify below, the same 401 body.
+        var tenantId = await ResolveTenantIdAsync(req.Tenant, ct);
+        var candidate = tenantId is null
+            ? null
+            : await _db.Candidates
+                .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Email == email, ct);
 
-        // Verify even when the email is unknown, against a throwaway hash.
-        // Returning early would make a wrong email measurably faster than a
-        // wrong password, which leaks which accounts exist (timing attack).
+        // Verify even when the email (or tenant) is unknown, against a throwaway
+        // hash. Returning early would make a wrong email measurably faster than
+        // a wrong password, which leaks which accounts exist (timing attack).
         var hash = candidate?.PasswordHash ?? DummyHash;
         var passwordOk = BCrypt.Net.BCrypt.Verify(req.Password, hash);
 
@@ -119,8 +144,8 @@ public class AuthController : ControllerBase
             {
                 Status = StatusCodes.Status401Unauthorized,
                 Title = "Invalid credentials",
-                // Deliberately does not say which half was wrong.
-                Detail = "Email or password is incorrect."
+                // Deliberately does not say which part was wrong.
+                Detail = "Organisation, email or password is incorrect."
             }.WithTraceId(HttpContext));
 
         candidate.LastLoginAt = DateTime.UtcNow;
