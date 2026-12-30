@@ -217,25 +217,32 @@ which is only honoured in Development.
 
 `GET /api/candidates/search?minAge=20&maxAge=40&gender=Female&location=kochi&education=b.tech,MBA&createdFrom=2026-01-01&createdTo=2026-12-31&lastLoginFrom=2026-01-01&lastLoginTo=2026-12-31&sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=10`
 
-It produced exactly two statements. Parameter values from the log:
+It produced exactly two statements. Parameter values from the log (original
+capture, 2026-12-22):
 
 - `@bornOnOrBefore='2006-12-22'`, `@bornAfter='1985-12-22'`
 - `@g='Female'`, `@l='kochi'`
 - `@educations1='B.Tech'`, `@educations2='MBA'` (canonicalised from `b.tech`)
-- `@p12=10`, `@p=0`
+- page size 10, offset 0
+
+The SQL text below was re-captured on 2026-12-31, after Task 14, without
+parameter values. The only change from the original is the tenant
+predicate: `c.tenant_id = @tenantId` used to be written in the query by
+hand. It is now `c.tenant_id = @ef_filter__CurrentTenantId`, added by the
+global query filter. EF also renumbered some generated parameter names.
 
 ```sql
 -- 1) total count
 SELECT count(*)::int
 FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+WHERE c.tenant_id = @ef_filter__CurrentTenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start8 AND c.last_login_at < @end9
 
 -- 2) the page
 SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
 FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
+WHERE c.tenant_id = @ef_filter__CurrentTenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start8 AND c.last_login_at < @end9
 ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id
-LIMIT @p12 OFFSET @p
+LIMIT @p11 OFFSET @p
 ```
 
 Every filter is in the `WHERE`, education is one `IN`, the caller is

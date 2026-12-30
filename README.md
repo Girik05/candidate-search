@@ -17,6 +17,68 @@ A candidate search API with a React client:
 | [benchmark/RESULTS.md](benchmark/RESULTS.md) | benchmark numbers, all query plans, bottleneck analysis |
 | [frontend/README.md](frontend/README.md) | frontend structure, API handling, e2e suite |
 
+## At a glance
+
+**Status.** All of Tasks 1–7 and 9–15 are complete; the brief has no Task 8.
+Per-task detail and commits: [§7](#7-task-status-table). Bonus items: done
+— Swagger, tests, debounced search with URL state sync; not done —
+docker-compose for both containers, refresh tokens
+([§7](#7-task-status-table)).
+
+**Time actually spent: about 11 hours, over three sessions.** From the git
+history (UTC):
+
+| Session | Commits | Commit span | Work |
+|---|---|---|---|
+| 22 Dec | `aa3e975` … `644de19` (21) | 13:31–19:42 | Tasks 1–13. The session started about 25 minutes before the first commit; it includes an unattended benchmark run of about 2 hours |
+| 23 Dec | `0c8d131` (1) | 18:27 | last-login index experiment, about 2.5 hours, including two unattended 45-minute benchmark runs |
+| 30 Dec (31 Dec IST) | `75cc95c` to the latest | from 19:28 | documentation and fresh-clone verification (about 1.5 hours, mostly before the first commit), Task 14 (19:46–20:16), then this submission pass |
+
+About 8 of the 11 hours were active work. The rest was waiting on
+unattended benchmark runs. Breakdown: [§8](#8-ai-usage-disclosure).
+
+**What I'd do next with more time**, in order (full list in
+[§6](#6-incomplete-work-and-future-improvements)):
+
+1. **Backend tests beyond tenancy.** The age boundaries, date-range edges,
+   validation 400s and registration rules are verified by hand today, with
+   no repeatable test.
+2. **PostgreSQL row-level security** behind the EF query filter, so
+   isolation holds even for raw SQL.
+3. **The count cost at 10M rows.** Capped or estimated `totalCount`, and
+   `work_mem` tuning: COUNT is most of every page-1 query's time.
+4. **The remaining sort indexes:** ascending last-login and the age sorts.
+5. **docker-compose with the API service, and refresh tokens:** the two
+   bonus items not done.
+
+**Assumptions made where the brief was ambiguous.** Each is explained where
+linked.
+
+- **Registration** needs only email and password (plus the tenant slug
+  since Task 14). The profile fields are optional, and a null field never
+  matches a filter ([§5.12](#512-smaller-decisions)).
+- **Age** is computed from `date_of_birth` against today's **UTC** date,
+  never stored. `minAge` and `maxAge` are both inclusive
+  ([§5.2](#52-date_of_birth-is-stored-never-a-computed-age-column),
+  [§5.11](#511-utc-dates-and-what-a-user-in-ist-sees-after-midnight)).
+- **Date ranges** are inclusive whole days, in UTC. A NULL `last_login_at`
+  never matches a last-login range ([API.md](docs/API.md)).
+- **The caller is excluded** from their own search results, in SQL.
+- **Location** matching is case-insensitive and exact (not a substring).
+  **Education** is a comma-separated multi-select, and gender and
+  education accept any casing ([RUNBOOK §4.5](docs/RUNBOOK.md#45-case-sensitive-filter-matching)).
+- **Sorting** is by `createdAt` (default, newest first), `lastLoginAt` or
+  `age`. Ascending age means youngest first. NULLs sort last both ways
+  ([§5.9](#59-nulls-last-on-the-last-login-sort)).
+- **`pageSize`** is 1–100. Above 100 is a 400, not silently clamped.
+- **Duplicate registration** returns 409, even though that reveals the
+  email exists ([§5.6](#56-409-conflict-on-duplicate-registration-vs-the-login-timing-leak-protection)).
+- **The JWT is kept in `localStorage`**, as the brief says
+  ([§5.7](#57-the-jwt-in-localstorage-per-the-brief-vs-httponly-cookies)).
+- **Email is unique per tenant**, not globally
+  ([§5.4](#54-email-is-unique-per-tenant-not-globally)).
+- **The brief has no Task 8.** Nothing was assumed about it.
+
 ## 1. Setup instructions
 
 Full instructions for a clean machine are in
@@ -30,11 +92,32 @@ dotnet tool restore
 dotnet build src/CandidateSearch.Api            # restore first: dotnet ef needs it on a fresh clone
 dotnet ef database update --project src/CandidateSearch.Api
 PGPASSWORD=postgres psql -h localhost -U postgres -d candidate_search -f seed/seed.sql
-(cd src/CandidateSearch.Api && dotnet run --urls http://localhost:5000)    # API
+(cd src/CandidateSearch.Api && dotnet run --urls http://localhost:5000)    # API (keeps running)
+# in a second terminal:
 cd frontend && cp .env.example .env && npm ci && npm run dev              # http://localhost:5173
 ```
 
 Log in with organisation `alpha`, `user@example.com` / `Password@123`.
+
+**Configuration.** Nothing is hardcoded in source code.
+- **PostgreSQL connection string:** `ConnectionStrings:Postgres`.
+  - For local development it is in
+    `src/CandidateSearch.Api/appsettings.Development.json`:
+    `Host=localhost;Port=5432;Database=candidate_search;Username=postgres;Password=postgres`.
+    That is a local-only value.
+  - `appsettings.json` leaves it empty. Elsewhere, set
+    `ConnectionStrings__Postgres` in the environment, or use
+    `dotnet user-secrets`.
+- **JWT signing key:** `Jwt:SigningKey`, configured the same way.
+- **Frontend API URL:** `VITE_API_BASE_URL` in `frontend/.env`, copied
+  from the committed `frontend/.env.example`.
+- **Details:** [RUNBOOK §1.6](docs/RUNBOOK.md#16-configuration-and-secrets).
+
+**Migrations** run with `dotnet ef database update`. **Seed data** is
+`seed/seed.sql`: 16 rows, idempotent, every password `Password@123`
+([RUNBOOK §1.7](docs/RUNBOOK.md#17-database-migrations-and-seed-data)).
+API reference and Swagger (`/swagger`, Development only):
+[docs/API.md](docs/API.md).
 
 - **Keep the repository on the Linux filesystem**, not under `/mnt/c`.
 - **Make sure `npm` is the Linux one**, not Windows' npm leaking in through
@@ -620,16 +703,16 @@ without its isolation or placement benefits.
 | 14 | complete | multi-tenancy: `tenants` table and tenant slug on register/login (`426b1b4`); tenant from the JWT claim only, EF global query filter, write guard, cross-tenant 404 (`638d4bb`); 10 integration tests including concurrent imports into both tenants, plus a negative control (`e8770b8`). Evidence: [docs/tenant-isolation.md](docs/tenant-isolation.md) |
 | 15 | complete | the runbook: README and [docs/RUNBOOK.md](docs/RUNBOOK.md), with setup verified end to end on a fresh clone (`75cc95c`) |
 
-**Bonus items.** These are the bonus items named in the task instructions;
-the brief's full Bonus Points section is not reproduced here.
+**Bonus items.** These are the brief's five optional items: three done, two
+not.
 
 | Bonus item | Status |
 |---|---|
-| debounced search-as-you-type | done (Task 11, 400 ms; age fields search on blur) |
-| filter state synced to the URL | done (Task 11; survives refresh, shareable) |
-| tests | done: 22 Playwright browser tests (`618d6e6` onward), and 10 xUnit API integration tests for tenant isolation (`e8770b8`). No backend unit tests (§6) |
-| docker-compose brings up the API and PostgreSQL together | **not attempted**: `docker-compose.yml` defines PostgreSQL only, with no API service and no Dockerfile. It has never been run, because Docker is not installed in this environment |
-| refresh tokens | **not attempted**: a single access token (`Jwt:ExpiresInSeconds`, default 3600 s); on expiry the user logs in again |
+| Swagger | **done**: Swagger UI at `/swagger`, Development only, with a bearer-token button for the protected endpoints (Task 1–2 commits) |
+| tests | **done**: 22 Playwright browser tests (`618d6e6` onward) and 10 xUnit API integration tests for tenant isolation (`e8770b8`). No backend unit tests (§6) |
+| docker-compose bringing up both containers | **not done**: `docker-compose.yml` defines PostgreSQL only, with no API service and no Dockerfile. It has never been run, because Docker is not installed in this environment |
+| refresh tokens | **not done**: a single access token (`Jwt:ExpiresInSeconds`, default 3600 s); on expiry the user logs in again |
+| debounced search + URL state sync | **done** (Task 11): search-as-you-type debounced at 400 ms (age fields search on blur); every filter, the sort and the page are synced to the URL, so they survive a refresh and can be shared |
 
 ## 8. AI usage disclosure
 
