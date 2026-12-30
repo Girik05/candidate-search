@@ -11,7 +11,8 @@ A candidate search API with a React client:
 | Document | What it holds |
 |---|---|
 | this README | overview, technical decisions (§5), open work (§6), task status (§7), AI usage disclosure (§8) |
-| [docs/RUNBOOK.md](docs/RUNBOOK.md) | setup from a clean machine, benchmarking, isolation verification plan, troubleshooting (§1–4 in full) |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | setup from a clean machine, benchmarking, isolation verification, troubleshooting (§1–4 in full) |
+| [docs/tenant-isolation.md](docs/tenant-isolation.md) | Task 14 evidence: integration test output, concurrent imports, negative control |
 | [docs/API.md](docs/API.md) | every endpoint, the search contract, and the manual curl checks |
 | [benchmark/RESULTS.md](benchmark/RESULTS.md) | benchmark numbers, all query plans, bottleneck analysis |
 | [frontend/README.md](frontend/README.md) | frontend structure, API handling, e2e suite |
@@ -120,6 +121,17 @@ anyone enumerate another tenant's ids by probing. The by-id query cannot
 see another tenant's row at all (the filter), so it returns exactly the
 response for an id that never existed: same status, same body.
 
+### Evidence
+
+**Automated:** `dotnet test tests/CandidateSearch.Api.Tests` runs 10
+integration tests against the real API and a real PostgreSQL database.
+They cover two tenants with overlapping data (including the same email in
+both), search counts per tenant, cross-tenant 404, request tampering, the
+generated SQL, the write guard, and a concurrent import into both tenants
+at once, verified during and after. All 10 pass. With the query filter
+deleted, all 10 fail. Captured output:
+**[docs/tenant-isolation.md](docs/tenant-isolation.md)**.
+
 **Checked by hand against the dev database** (seed: 15 alpha rows, 1 beta
 row), with an alpha token:
 - search `totalCount` 14, and no beta id in the results;
@@ -136,7 +148,7 @@ met during the build and how each was resolved:
 - Windows npm on the WSL `PATH`;
 - planner statistics and `VACUUM (ANALYZE)` after bulk loads;
 - case-sensitive filter matching;
-- five smaller ones.
+- seven smaller ones.
 
 ## 5. Technical decisions and trade-offs
 
@@ -503,9 +515,6 @@ without its isolation or placement benefits.
 
 ### Not done
 
-- **Task 14: enforcement is in, but the automated isolation tests and the
-  concurrent-import evidence are not yet written.** Isolation has only
-  been checked by hand so far (§3).
 - **`work_mem` tuning: recommended, not done.**
   - At 10M rows, the `lower(location)` bitmap goes lossy at the default
     4 MB, so a 1.2% filter counts slower than no filter.
@@ -516,9 +525,16 @@ without its isolation or placement benefits.
   - COUNT is the whole remaining cost of every page-1 query.
   - Each fix changes what `totalCount` means (an estimate, "10,000+", or a
     total on page 1 only). That is an API-contract and product decision.
-- **No backend unit tests, and no API integration tests.**
-  - There is no xUnit/NUnit project; `dotnet test` has nothing to run.
-  - **The only automated tests are the 22 Playwright browser tests**
+- **No backend unit tests, and API integration tests for tenant isolation
+  only.**
+  - `tests/CandidateSearch.Api.Tests` (xUnit, `WebApplicationFactory`, real
+    PostgreSQL) has 10 tests, all for Task 14
+    ([docs/tenant-isolation.md](docs/tenant-isolation.md)). They cover
+    tenant-scoped search and counts, cross-tenant 404, request tampering,
+    signed tokens without `tenant_id`, the write guard, the same email in
+    two tenants (201 / 201 / 409), and concurrent imports. Nothing else in
+    the API has an xUnit test.
+  - **The other automated tests are the 22 Playwright browser tests**
     (`frontend/e2e/search.spec.ts`). They reach the real API and PostgreSQL
     through the UI and cover:
     - login errors and success, and the bearer header on every request;
@@ -536,11 +552,11 @@ without its isolation or placement benefits.
     - inclusive date-range boundaries and the NULL `last_login_at` rule;
     - case-insensitive location matching;
     - the `pageSize` > 100 → 400 rule and the other validation 400s;
-    - registration: there is no register screen, and nothing tests 201 /
-      409 / weak-password 400;
-    - the concurrent duplicate-registration race;
-    - problem+json content types, and the 401 for a signed token without
-      `tenant_id`;
+    - registration validation: there is no register screen, and nothing
+      tests the weak-password 400 (201 and 409 are covered by the tenant
+      tests);
+    - the concurrent duplicate-registration race within one tenant;
+    - problem+json content types;
     - the "two SQL statements, one `IN`" query shape;
     - the keyset endpoint.
   - Each of these was **verified by hand** during development: curl
@@ -568,8 +584,9 @@ without its isolation or placement benefits.
 - **Sort indexes:** an ascending twin of the last-login expression index;
   benchmark the age sorts, and add a matching expression index if they
   show the same problem.
-- **Backend tests:** an xUnit project with Testcontainers PostgreSQL, for
-  the hand-verified cases listed above.
+- **Backend tests:** extend `tests/CandidateSearch.Api.Tests` to the
+  hand-verified cases listed above, and use Testcontainers PostgreSQL
+  instead of a local server.
 - **Tenancy:** PostgreSQL row-level security behind the EF filter, then
   partitioning by tenant, then a separate database for the largest tenants
   (§5.14).

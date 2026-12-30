@@ -61,7 +61,7 @@ public class AppDbContext : DbContext
             var owner = entry.State == EntityState.Added ? entry.Entity.TenantId : tenantProperty.OriginalValue;
             if (owner != current || entry.Entity.TenantId != current)
                 throw new InvalidOperationException(
-                    $"Refusing a cross-tenant write: row tenant {owner}, request tenant {current}.");
+                    $"Refusing a cross-tenant write: row tenant {owner}, tenant being written {entry.Entity.TenantId}, request tenant {current}.");
         }
     }
 

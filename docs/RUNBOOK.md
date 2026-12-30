@@ -219,6 +219,25 @@ The suite builds the API, loads the seed into `candidate_search`, and
 starts **its own** API (`:5055`) and Vite (`:5174`), so it never collides
 with the dev servers. Details: [frontend/README.md](../frontend/README.md#end-to-end-tests).
 
+### 1.11 API integration tests (optional)
+
+```bash
+dotnet test tests/CandidateSearch.Api.Tests     # 10 tests, ~25 s
+```
+
+These are the tenant isolation tests (Task 14): xUnit hosting the real API
+in-process, against a real PostgreSQL database.
+- Each run drops and recreates `candidate_search_test` and applies the
+  migrations. Nothing else is touched.
+- The server comes from `ConnectionStrings:Postgres` in
+  `src/CandidateSearch.Api/appsettings.Development.json`, with the database
+  name replaced. Set `TEST_PG_CONNECTION` (an Npgsql connection string) to
+  use another.
+- No user-secrets are needed: the tests run in a `Testing` environment
+  with a signing key generated randomly for each run.
+
+Captured output: [tenant-isolation.md](tenant-isolation.md).
+
 ---
 
 ## 2. Benchmarking
@@ -335,8 +354,15 @@ The result is 100,016 rows: 74,969 in tenant 1 and 25,047 in tenant 2.
 ## 3. Data isolation verification
 
 Task 14 is implemented. The reasoning is in README §3 and §5.13–§5.14.
-This section covers where each rule is enforced and how to check it by
-hand.
+This section covers where each rule is enforced and how to check it,
+automatically and by hand.
+
+### Automated tests
+
+`dotnet test tests/CandidateSearch.Api.Tests` (§1.11) runs the 10
+isolation tests, including the concurrent import into both tenants.
+Output, and the negative control with the filter removed:
+[tenant-isolation.md](tenant-isolation.md).
 
 ### Where each rule lives
 
@@ -512,6 +538,8 @@ reached a commit, the entry says so.
 | `dotnet list package --vulnerable` flagged `Microsoft.Bcl.Cryptography` 10.0.2 (GHSA-jhxf-6qff-p2jg), pulled in transitively by JwtBearer | transitive dependency | direct reference floating on `10.*` (`0f8c04b`) |
 | Intermittent e2e failure after a filter change | the test waited for the URL to change, which happens before React re-renders | wait for the search **response** (`d2a37e7`) |
 | The first last-login sort index (also keyed on `id`) made the unfiltered COUNT 44% slower under load at 10M | the planner switched the COUNT to a parallel index-only scan of the new index | index without `id` (`0c8d131`). Attempt kept in `benchmark/results/last-login-index-attempt1-with-id/` |
+| The new test project failed to build: `CS1705`, the API uses EF Core 10.0.16 but the test project references 10.0.15 | floating versions (`10.*`) resolve per project. The API floats EF via `EF.Design 10.*`; the test project got EF only transitively, at Npgsql's minimum (10.0.15). `--force-evaluate` did not help | a direct `Microsoft.EntityFrameworkCore.Relational 10.*` reference in the test project (Task 14 tests commit) |
+| A grep documented as "expect no output" would have matched a code comment | the comment named `IgnoreQueryFilters` | reworded the comment (Task 14 filter commit) |
 
 ---
 
