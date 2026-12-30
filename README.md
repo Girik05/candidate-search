@@ -617,7 +617,7 @@ without its isolation or placement benefits.
 | 11 | complete | React + TypeScript login and search screens (`faba4eb`) |
 | 12 | complete | auth header, loading/error/empty states, 401 handling (`225b6d7`); e2e suite `618d6e6` |
 | 13 | complete | 100k / 1M / 10M benchmark, plans, analysis (`360fcf5`, `494146a`, `644de19`); index re-measured (`0c8d131`) |
-| 14 | not attempted | multi-tenant isolation; groundwork only, plan in [RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification) |
+| 14 | complete | multi-tenancy: `tenants` table and tenant slug on register/login (`426b1b4`); tenant from the JWT claim only, EF global query filter, write guard, cross-tenant 404 (`638d4bb`); 10 integration tests including concurrent imports into both tenants, plus a negative control (`e8770b8`). Evidence: [docs/tenant-isolation.md](docs/tenant-isolation.md) |
 | 15 | complete | the runbook: README and [docs/RUNBOOK.md](docs/RUNBOOK.md), with setup verified end to end on a fresh clone (`75cc95c`) |
 
 **Bonus items.** These are the bonus items named in the task instructions;
@@ -627,7 +627,7 @@ the brief's full Bonus Points section is not reproduced here.
 |---|---|
 | debounced search-as-you-type | done (Task 11, 400 ms; age fields search on blur) |
 | filter state synced to the URL | done (Task 11; survives refresh, shareable) |
-| tests | done: 22 Playwright browser tests (`618d6e6` onward) |
+| tests | done: 22 Playwright browser tests (`618d6e6` onward), and 10 xUnit API integration tests for tenant isolation (`e8770b8`). No backend unit tests (§6) |
 | docker-compose brings up the API and PostgreSQL together | **not attempted**: `docker-compose.yml` defines PostgreSQL only, with no API service and no Dockerfile. It has never been run, because Docker is not installed in this environment |
 | refresh tokens | **not attempted**: a single access token (`Jwt:ExpiresInSeconds`, default 3600 s); on expiry the user logs in again |
 
@@ -651,7 +651,7 @@ development machine.
   author's task-by-task specifications:
   - the C# code, migrations and seed script;
   - the React/TypeScript frontend;
-  - the Playwright suite;
+  - the Playwright suite and the xUnit tenant isolation tests;
   - the benchmark generator, harness and analysis scripts;
   - RESULTS.md and these documents.
 
@@ -672,7 +672,9 @@ called done:
 - status codes from curl;
 - the SQL EF Core actually generated;
 - `EXPLAIN (ANALYZE, BUFFERS)` plans;
-- the e2e runs;
+- the e2e runs and the integration test runs;
+- for Task 14, a negative control: the query filter deleted, all 10
+  isolation tests seen to fail, the filter restored;
 - the benchmark runs.
 
 Every number in these documents comes from such a run, and the benchmark
@@ -690,19 +692,22 @@ last-login index after measuring its COUNT regression (RESULTS.md §6).
 - The commits were originally created with a `Co-Authored-By: Claude …`
   trailer.
 - On 2026-12-22 the author asked for the trailers to be removed. The
-  history was rewritten (`git filter-branch`) and force-pushed. **None of
-  the 22 commits now carries a Co-Authored-By line.**
+  history was rewritten (`git filter-branch`) and force-pushed. **No
+  commit carries a Co-Authored-By line**: 27 commits as of Task 14, and
+  later commits were made without one.
 - This section is the disclosure in their place.
 
-**Time taken.** Roughly **10 hours** of working sessions over three days,
+**Time taken.** Roughly **11 hours** of working sessions over three days,
 measured from the session log and commit times:
 
 - **22 December, about 6.5 hours** (13:06–19:42 UTC): Tasks 1–13,
   including an unattended benchmark run of about 2 hours.
 - **23 December, about 2.5 hours:** the last-login index experiment,
   which included two unattended 45-minute benchmark runs.
-- **31 December, about 1.5 hours:** this documentation and its
-  fresh-clone verification.
+- **31 December (IST), about 2.5 hours:**
+  - this documentation and its fresh-clone verification, about 1.5 hours;
+  - Task 14, about 45 minutes. The commits are timestamped 19:46–20:15 UTC
+    on 30 December, which is the early hours of the 31st in IST.
 
-About 7 of the 10 hours were active back-and-forth. The rest was waiting
+About 8 of the 11 hours were active back-and-forth. The rest was waiting
 on unattended runs.
