@@ -443,7 +443,18 @@ query.
 | 12 | complete | auth header, loading/error/empty states, 401 handling (`225b6d7`); e2e suite `618d6e6` |
 | 13 | complete | 100k / 1M / 10M benchmark, plans, analysis (`360fcf5`, `494146a`, `644de19`); index re-measured (`0c8d131`) |
 | 14 | not attempted | multi-tenant isolation; groundwork only, plan in [RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification) |
-| 15 | partial | README and RUNBOOK done, fresh-clone setup verified; **`docker-compose.yml` starts PostgreSQL only, not the API**, and has never been run (no Docker in this environment) |
+| 15 | complete | the runbook: README and [docs/RUNBOOK.md](docs/RUNBOOK.md), with setup verified end to end on a fresh clone (`75cc95c`) |
+
+**Bonus items.** These are the bonus items named in the task instructions;
+the brief's full Bonus Points section is not reproduced here.
+
+| Bonus item | Status |
+|---|---|
+| debounced search-as-you-type | done (Task 11, 400 ms; age fields search on blur) |
+| filter state synced to the URL | done (Task 11; survives refresh, shareable) |
+| tests | done: 22 Playwright browser tests (`618d6e6` onward) |
+| docker-compose brings up the API and PostgreSQL together | **not attempted**: `docker-compose.yml` defines PostgreSQL only, with no API service and no Dockerfile. It has never been run, because Docker is not installed in this environment |
+| refresh tokens | **not attempted**: a single access token (`Jwt:ExpiresInSeconds`, default 3600 s); on expiry the user logs in again |
 
 ## 8. AI usage disclosure
 

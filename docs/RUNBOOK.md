@@ -443,9 +443,10 @@ reached a commit, the entry says so.
     `Access-Control-Expose-Headers`.
   - Without that, `response.headers.get('x-token-expired')` is `null`, so
     an expired session is reported as an invalid one.
-- **When it came up.** It came up while building Task 12. The fix went
-  into the same commit as the interceptor (`225b6d7`), so no committed
-  version had the bug.
+- **When it came up.** It was caught by the browser checks run before the
+  Task 12 commit: the API sent the header, but JavaScript on `:5173`
+  always got `null`. The fix went into the same commit as the interceptor
+  (`225b6d7`), so no committed version had the bug.
 - **Fix.** `.WithExposedHeaders("x-token-expired")` on the CORS policy
   (`Program.cs`). The origin list is still explicit (`Cors:Origins`): the
   fix is to expose the one header, never to allow any origin.
