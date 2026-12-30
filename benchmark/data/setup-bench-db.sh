@@ -21,6 +21,7 @@ fi
 
 cd "$ROOT"
 dotnet tool restore >/dev/null
+dotnet restore src/CandidateSearch.Api >/dev/null   # dotnet ef needs project.assets.json (fresh clone)
 dotnet ef database update --project src/CandidateSearch.Api \
   --connection "Host=$PGHOST;Port=$PGPORT;Database=$BENCH_DB;Username=$PGUSER;Password=$PGPASSWORD" \
   2>&1 | grep -E "Applying|No migrations|Done|rror" || true

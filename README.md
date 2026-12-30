@@ -1,433 +1,168 @@
 # Candidate Search
 
-Backend: ASP.NET Core Web API · PostgreSQL · EF Core · JWT · BCrypt (`src/`)
-Frontend: React · TypeScript · Vite (`frontend/`)
+A candidate search API with a React client:
 
-## 1. Prerequisites
+- **Backend:** ASP.NET Core 10 Web API, PostgreSQL 17, EF Core, JWT,
+  BCrypt (`src/`).
+- **Frontend:** React, TypeScript, Vite (`frontend/`).
+- **Benchmark:** a scalability benchmark at 100k / 1M / 10M rows
+  (`benchmark/`).
 
-Developed and tested on **WSL2, Ubuntu 26.04**, with these versions:
-
-| Tool | Version | Notes |
-|---|---|---|
-| .NET SDK | 10.0.116 | `sudo apt-get install dotnet-sdk-10.0`, from **Ubuntu's own archive**. Microsoft's apt feed has no .NET packages for Ubuntu 24.04 and later. |
-| dotnet-ef | 10.0.16 | Pinned in `dotnet-tools.json`; run `dotnet tool restore`. A global dotnet-ef 11 is a major version ahead of EF Core 10. |
-| PostgreSQL | 17 | `docker compose up -d`, or a local install with user/password `postgres`/`postgres` and database `candidate_search`, which needs no config change. |
-| Node.js | v26.15.1 (LTS) | Linux build in `~/.local/node`; see below. |
-| Chromium libs | `libnss3` | Only for the e2e suite: `sudo apt-get install -y libnss3`. |
-
-**Keep the repository on the Linux filesystem** (e.g. `~/projects/candidate-search`),
-not under `/mnt/c`. Files under `/mnt/c` are reached through WSL's 9p bridge:
-- Vite never sees changes made from Windows, so it serves stale code until
-  restarted;
-- builds and `npm install` are several times slower;
-- any performance measurement is distorted.
-
-**Node on WSL: the Windows-npm-on-PATH problem.** WSL appends the Windows
-`PATH` to the Linux one. On a machine with Node installed for Windows but
-not in WSL, `npm` inside WSL silently resolves to
-`/mnt/c/Program Files/nodejs/npm`. That npm installs **Windows** native
-binaries (esbuild, rollup) into a Linux project, and the build breaks in
-confusing ways.
-
-The fix used here: install the official Linux build into your home
-directory (no sudo), verify its checksum, and put it **first** on `PATH`:
-
-```bash
-V=v26.15.1; F=node-$V-linux-x64.tar.xz
-mkdir -p ~/.local && cd ~/.local
-curl -fsSLO https://nodejs.org/dist/$V/$F
-curl -fsSL https://nodejs.org/dist/$V/SHASUMS256.txt | grep " $F\$" | sha256sum -c -   # must print: OK
-mkdir -p node && tar -xJf $F -C node --strip-components=1 && rm $F
-echo 'export PATH="$HOME/.local/node/bin:$PATH"' >> ~/.profile && . ~/.profile
-command -v node npm   # must be ~/.local/node/bin/..., NOT /mnt/c/...
-```
-
-nvm, or `appendWindowsPath=false` in `/etc/wsl.conf`, also works. What
-matters is that `command -v npm` points inside Linux.
-
-The project was originally scaffolded with
-`dotnet new webapi -n CandidateSearch.Api --use-controllers`. Everything
-that produced is committed, so there is nothing to scaffold.
-
-NuGet packages float on the `10.*` line. Unpinned `dotnet add package`
-would pull the 11.x packages, which require .NET 11.
-
-## 2. Start PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-## 3. Create the schema and seed it
-
-The migrations are committed, so this applies them rather than creating
-them. `dotnet tool restore` installs the pinned `dotnet-ef` from
-`dotnet-tools.json`.
-
-```bash
-dotnet tool restore
-cd src/CandidateSearch.Api
-dotnet ef database update
-cd ../..
-psql -h localhost -U postgres -d candidate_search -f seed/seed.sql
-# or: docker compose exec -T db psql -U postgres -d candidate_search < seed/seed.sql
-```
-
-`seed/seed.sql` is idempotent: it upserts on `(tenant_id, email)` and
-touches no other rows. It loads 16 candidates covering every search edge
-case: age boundaries at exactly 25 and 32 and one day either side,
-inclusive-day `created_at` boundaries, NULL `last_login_at` /
-`date_of_birth` / `education`, a lowercase-stored location, and a second
-tenant. Every seeded password is `Password@123`. Log in as
-`user@example.com` to be "the caller".
-
-## 4. Run
-
-```bash
-cd src/CandidateSearch.Api
-dotnet run --urls http://localhost:5000   # the examples below and frontend/.env.example use :5000
-```
-
-Swagger: `http://localhost:5000/swagger`. A plain `dotnet run` uses the
-port from `Properties/launchSettings.json`.
-
-## 5. Verify Task 1
-
-```bash
-# register — expect 201
-curl -i -X POST http://localhost:5000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123","name":"Anjali",
-       "dateOfBirth":"1998-04-12","gender":"Female",
-       "location":"Kochi","education":"M.Tech"}'
-
-# same email again — expect 409
-# weak password — expect 400 with a validation body
-# login, right password — expect 200 {token, expiresIn}
-curl -i -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123"}'
-
-# login, wrong password — expect 401, same message as unknown email
-```
-
-Check the hash is real, and that `last_login_at` moved:
-
-```sql
-SELECT email, left(password_hash, 7) AS algo, created_at, last_login_at
-FROM candidates;
-```
-
-`algo` must read `$2a$12$` — never the plain password.
-
-## Configuration
-
-No secrets in source. `appsettings.Development.json` holds local-only values;
-for anything else use environment variables or user-secrets:
-
-```bash
-dotnet user-secrets init
-dotnet user-secrets set "Jwt:SigningKey" "<a 32+ char random string>"
-dotnet user-secrets set "ConnectionStrings:Postgres" "<connection string>"
-```
-
-## 6. Verify Task 2
-
-```bash
-TOKEN=$(curl -s -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"Password@123"}' | jq -r .token)
-
-# no token            -> 401 problem+json
-curl -i http://localhost:5000/api/candidates/me
-
-# malformed token     -> 401, not 500
-curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer not-a-jwt"
-
-# wrong signature     -> 401
-curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer $TOKEN.tampered"
-
-# valid token         -> 200 with the caller's own profile
-curl -i http://localhost:5000/api/candidates/me -H "Authorization: Bearer $TOKEN"
-```
-
-Expiry: set `Jwt:ExpiresInSeconds` to `5`, log in, wait six seconds, call
-`/api/candidates/me`. Expect 401 and an `x-token-expired: true` header.
-With the default `ClockSkew` it would still have worked for five more minutes.
-
-## 7. Candidate search — `GET /api/candidates/search` (Tasks 3-10)
-
-Requires a bearer token (no token → `401`). Every parameter is optional and a
-filter is applied only when its parameter is supplied.
-
-| Parameter | Meaning |
+| Document | What it holds |
 |---|---|
-| `minAge`, `maxAge` | 0–150; `minAge` ≤ `maxAge` |
-| `gender` | one of the gender vocabulary, any casing; unknown value → `400` |
-| `location` | free text, case-insensitive |
-| `education` | comma-separated multi-select from the education vocabulary, any casing, e.g. `b.tech,MBA`; unknown value → `400` |
-| `createdFrom`, `createdTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to |
-| `lastLoginFrom`, `lastLoginTo` | `yyyy-MM-dd`, inclusive, UTC days; from ≤ to; **never matches a NULL `last_login_at`** |
-| `page` | default `1`, must be ≥ 1 |
-| `pageSize` | default `20`, must be 1–100. Above 100 is a `400`, not silently clamped |
-| `sortBy` | `createdAt` \| `lastLoginAt` \| `age`, case-insensitive; default `createdAt`; anything else is a `400` |
-| `sortOrder` | `asc` \| `desc`, case-insensitive; default `desc` |
+| this README | overview, technical decisions (§5), open work (§6), task status (§7), AI usage disclosure (§8) |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | setup from a clean machine, benchmarking, isolation verification plan, troubleshooting (§1–4 in full) |
+| [docs/API.md](docs/API.md) | every endpoint, the search contract, and the manual curl checks |
+| [benchmark/RESULTS.md](benchmark/RESULTS.md) | benchmark numbers, all query plans, bottleneck analysis |
+| [frontend/README.md](frontend/README.md) | frontend structure, API handling, e2e suite |
 
-Response:
+## 1. Setup instructions
 
-```json
-{ "page": 1, "pageSize": 20, "totalCount": 14,
-  "items": [ { "id": 2, "name": "Asha", "age": 25, "education": "B.Tech",
-               "location": "Kochi", "createdAt": "…", "lastLoginAt": "…" } ] }
-```
-
-Invalid paging or sort input, a reversed range, or a malformed date returns
-`400` ValidationProblemDetails before any SQL runs.
-
-**Everything runs in PostgreSQL.** The action builds one `IQueryable`, every
-filter adds a `Where` to it, and it is materialised once at the end. There is
-no `ToList`/`AsEnumerable` before the final projection, and no LINQ-to-Objects
-filtering anywhere. The projection selects only the response columns, never
-`password_hash`.
-
-**The caller is excluded in SQL** (Task 3): `WHERE c.id <> @callerId`, with the
-id read from the JWT via `ICurrentUser`. It is never filtered out of the
-results afterwards. Results are also scoped to the caller's `tenant_id`.
-
-**Age filters become `date_of_birth` ranges.** The boundary dates are computed
-in C# from today's UTC date, and the column is compared against them as
-parameters:
-
-- `minAge = N` → `date_of_birth <= today − N years` (has had their Nth birthday)
-- `maxAge = M` → `date_of_birth >  today − (M + 1) years` (hasn't had their
-  (M+1)th birthday yet)
-
-Both bounds are inclusive: someone who turned 25 today matches `minAge=25`,
-and someone whose 33rd birthday is tomorrow matches `maxAge=32`. No function
-is applied to the column, so `ix_candidates_tenant_dob` can serve the range.
-A candidate with no date of birth never matches an age filter. `age` in the
-response is computed from the fetched `date_of_birth` using the same
-birthday rule.
-
-**Matching ignores case, handled differently for the two kinds of field.**
-
-- **`education` and `gender` are controlled vocabularies.** The lists are in
-  `Domain/CandidateVocabulary.cs`. They are normalised to canonical casing
-  **on write**: registration stores `b.tech` as `B.Tech`, and the
-  `NormaliseVocabularyAndLowerLocationIndex` migration rewrote existing rows.
-  Search accepts any casing, maps it to the canonical form in C#, then
-  matches **exactly**, so the plain `(tenant_id, education)` /
-  `(tenant_id, gender)` indexes and the single `IN` still apply. A value
-  outside the vocabulary is a `400`, both at registration and in search.
-  The migration leaves a stored value that matches no entry (e.g.
-  `B.Sc (Hons)`) unchanged; it can't be searched for until it is corrected.
-- **`location` is free text**, so it can't be canonicalised. It is matched
-  as `lower(location) = lower(@location)`, with both sides lowered by
-  PostgreSQL, and served by a functional index:
-  `ix_candidates_tenant_location_lower ON candidates (tenant_id, lower(location))`.
-  EF Core can't model an expression index, so the migration creates it in
-  raw SQL. `lower()` is mapped as an EF database function
-  (`Data/PgFunctions.cs`). Otherwise EF would compute `@location.ToLower()`
-  in .NET, using the current culture, and send the already-lowered value.
-  `EXPLAIN` on 200k rows confirms the count query does
-  `Index Scan using ix_candidates_tenant_location_lower`.
-  The old `ix_candidates_tenant_location` no longer serves search; it
-  could be dropped.
-
-**`GET /api/candidates/filter-options`** (`[Authorize]`, like every candidate
-endpoint) returns `{ "educations": [...], "genders": [...] }` straight from
-`CandidateVocabulary`, in canonical casing and display order. The frontend
-renders its education checkboxes and gender dropdown from it, so the lists
-exist only in the backend. Adding a degree means editing one file. Any
-existing rows with a new casing would need a normalising migration, like
-the first one.
-
-**Education is one SQL `IN`.** The parameter is split on commas, each value
-is trimmed and mapped to its canonical casing, empty entries and duplicates
-are dropped, and the result becomes a single
-`WHERE education IN (@educations1, @educations2, …)`. It is never one query
-per value, a chain of ORs, or an in-memory filter.
-
-- **An empty list means no filter.** If `education` is present but parses to
-  nothing (`education=`, `education=,,`), it is treated as if it were
-  omitted, not as "match nothing". A cleared multi-select in a UI sends
-  exactly this, and the user means "any education".
-- **A NULL education never matches.**
-- **Values can't contain commas**, since the comma is the separator.
-- **Why the query uses `EF.MultipleParameters`.** Npgsql's default
-  translation of `list.Contains(column)` is
-  `education = ANY(@array) OR (education IS NULL AND array_position(@array, NULL) IS NOT NULL)`.
-  The second arm appears because the column is nullable, and that `OR`
-  works against `ix_candidates_tenant_education`. Expanding to one
-  parameter per value gives a plain `IN` with no null arm. The cost is that
-  each list length gets its own cached plan, which is fine for a handful of
-  values.
-
-**Date ranges are inclusive, by calendar day, in UTC.** `createdTo=2026-09-22`
-includes everything on the 22nd, up to `23:59:59.999…`. The upper bound is
-`created_at < 2026-09-23T00:00:00Z` (the start of the next day), not
-midnight of the 22nd, which would drop the whole day. `lastLoginFrom` /
-`lastLoginTo` follow the same rule. The dates are interpreted as UTC days;
-a client in another timezone should convert before calling.
-
-**A NULL `last_login_at` never matches a last-login filter.** A candidate who
-has never logged in is excluded whenever `lastLoginFrom` or `lastLoginTo` is
-supplied, as the brief instructs. This is explicit in the code and the SQL
-(`last_login_at IS NOT NULL`), rather than left to how SQL compares NULLs.
-Without a last-login filter, those candidates are returned as normal, with
-`lastLoginAt: null`.
-
-**Pagination happens in the database.** `COUNT(*)` runs on the filtered query
-before paging, then `ORDER BY … LIMIT @pageSize OFFSET (page-1)*pageSize`
-fetches only the requested page. That is exactly **two SQL statements per
-request**. A `page` past the end returns `items: []` with the true
-`totalCount`.
-
-**Sorting is a whitelist.** `sortBy` / `sortOrder` are matched against fixed
-literals in one `switch`, and each case maps to a typed `OrderBy`. The
-parameter is never put into SQL or into a dynamic LINQ string, and the
-validator uses the same whitelist, so an unknown value is a `400`, not a
-silent fallback.
-
-- **Every sort ends with `ThenBy(id)`.** When values tie (same `created_at`,
-  same birthday), the order is still fixed, so a row can't repeat or go
-  missing between pages.
-- **`age` sorts by `date_of_birth` in the opposite direction.** Ascending
-  age (youngest first) is `date_of_birth DESC`. Descending age (oldest
-  first) is `date_of_birth ASC`.
-- **NULLs sort last** for `lastLoginAt` and `age`, in both directions
-  (`ORDER BY col IS NULL, col …`). PostgreSQL's default puts NULLs first on
-  `DESC`, which would open "most recently active" with everyone who never
-  logged in. The cost is that the leading `IS NULL` key stops the plain
-  `(tenant_id, last_login_at)` / `(tenant_id, date_of_birth)` indexes from
-  supplying the order. If Task 13 shows it matters, an expression index on
-  `(tenant_id, (last_login_at IS NULL), last_login_at DESC)` matches that
-  `ORDER BY` exactly. The default sort (`created_at`, which is `NOT NULL`)
-  has no such key and is index-friendly.
-
-**Proof it runs in PostgreSQL.** This SQL was captured from the EF Core log
-for a single request with every filter set. Parameter values in the log
-are **off by default**, because they would include emails and bcrypt
-hashes. They were switched on for this one capture with the opt-in flag
-`Database__EnableSensitiveDataLogging=true`, which is only honoured in
-Development. Note the lowercase/mixed-case inputs:
-
-`GET /api/candidates/search?minAge=20&maxAge=40&gender=Female&location=kochi&education=b.tech,MBA&createdFrom=2026-01-01&createdTo=2026-12-31&lastLoginFrom=2026-01-01&lastLoginTo=2026-12-31&sortBy=lastLoginAt&sortOrder=desc&page=1&pageSize=10`
-
-It produced exactly two statements. Parameter values from the log:
-
-- `@bornOnOrBefore='2006-12-22'`, `@bornAfter='1985-12-22'`
-- `@g='Female'`, `@l='kochi'`
-- `@educations1='B.Tech'`, `@educations2='MBA'` (canonicalised from `b.tech`)
-- `@p12=10`, `@p=0`
-
-```sql
--- 1) total count
-SELECT count(*)::int
-FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
-
--- 2) the page
-SELECT c.id, c.name, c.date_of_birth, c.education, c.location, c.created_at, c.last_login_at
-FROM candidates AS c
-WHERE c.tenant_id = @tenantId AND c.id <> @callerId AND c.date_of_birth <= @bornOnOrBefore AND c.date_of_birth > @bornAfter AND c.gender = @g AND lower(c.location) = lower(@l) AND c.education IN (@educations1, @educations2) AND c.created_at >= @start AND c.created_at < @end AND c.last_login_at IS NOT NULL AND c.last_login_at >= @start9 AND c.last_login_at < @end10
-ORDER BY c.last_login_at IS NULL, c.last_login_at DESC, c.id
-LIMIT @p12 OFFSET @p
-```
-
-Every filter is in the `WHERE`, education is one `IN`, the caller is
-excluded by `c.id <> @callerId`, and the `SELECT` lists only the response
-columns (`date_of_birth` is fetched so `age` can be computed for the page's
-rows; `password_hash` is never selected).
-
-## 8. Frontend — React + TypeScript (Tasks 11-12)
-
-A separate project in [`frontend/`](frontend/README.md):
+Full instructions for a clean machine are in
+[RUNBOOK §1](docs/RUNBOOK.md#1-setup-instructions). In short, inside WSL2
+Ubuntu, with .NET SDK 10, PostgreSQL 17 (`postgres`/`postgres` on
+`localhost`) and Node 26 installed:
 
 ```bash
-cd frontend
-cp .env.example .env    # VITE_API_BASE_URL=http://localhost:5000
-npm install
-npm run dev             # http://localhost:5173 — log in as user@example.com / Password@123
+git clone https://github.com/Girik05/candidate-search.git && cd candidate-search
+dotnet tool restore
+dotnet build src/CandidateSearch.Api            # restore first: dotnet ef needs it on a fresh clone
+dotnet ef database update --project src/CandidateSearch.Api
+PGPASSWORD=postgres psql -h localhost -U postgres -d candidate_search -f seed/seed.sql
+(cd src/CandidateSearch.Api && dotnet run --urls http://localhost:5000)    # API
+cd frontend && cp .env.example .env && npm ci && npm run dev              # http://localhost:5173
 ```
 
-The API's CORS policy allows only the origins in `Cors:Origins`
-(`http://localhost:5173`). It also exposes `x-token-expired`, so the
-frontend can tell "session expired" apart from "please log in".
+Log in as `user@example.com` / `Password@123`.
 
-**Browser end-to-end tests** (Playwright, real browser + real API +
-PostgreSQL) run with `cd frontend && npm run e2e`. One-time setup and what
-the suite covers are in
-[frontend/README.md](frontend/README.md#end-to-end-tests).
+- **Keep the repository on the Linux filesystem**, not under `/mnt/c`.
+- **Make sure `npm` is the Linux one**, not Windows' npm leaking in through
+  the WSL `PATH`.
 
-## 9. Scalability benchmark (Task 13)
+[RUNBOOK §4.2–4.3](docs/RUNBOOK.md#4-troubleshooting) explains both.
 
-[`benchmark/`](benchmark/README.md) holds the staged data generation
-(100k → 1M → 10M rows, via `generate_series`), the search and
-concurrent-insert load harness, and the query-plan analysis.
-**Results, plans and bottlenecks are in
-[benchmark/RESULTS.md](benchmark/RESULTS.md).**
+## 2. Benchmarking
 
-The benchmark also added `GET /api/candidates/search/keyset`, a keyset
-(cursor) pagination **alternative** to the OFFSET search, which is
-unchanged. It takes the same filters, returns
-`{ pageSize, items, nextCursor }`, and runs no COUNT and no OFFSET.
+[RUNBOOK §2](docs/RUNBOOK.md#2-benchmarking) covers generating the
+datasets, running the tests and re-rendering the report.
 
-After the benchmark, one of its recommendations was implemented and
-re-measured: `ix_candidates_tenant_last_login_sort`, migration
-`LastLoginSortIndex`. It is an expression index for `sortBy=lastLoginAt desc`.
-At 10M rows it improved that scenario's p95 3.7×, for about 21% lower insert
-throughput (RESULTS.md §6).
+```bash
+benchmark/run-all.sh                          # 100k -> 1M -> 10M, ≈ 2 h, own database
+node benchmark/analysis/render-results.mjs    # RESULTS.md from the raw results
+```
 
-## Assumptions (Tasks 1-2)
+Headline findings ([RESULTS.md](benchmark/RESULTS.md)):
 
-- **Candidates are the users.** Registration creates the searchable profile and
-  the login account in one table. This makes Task 3's "exclude me from my own
-  results" a single `WHERE id <> @me` instead of a join.
-- **Date of birth is stored, not age.** A stored age is stale the next day.
-  `minAge`/`maxAge` in Task 4 becomes a range over `date_of_birth`, which can
-  use an index.
-- **Email is unique per tenant, not globally** — `ux_candidates_tenant_email`.
-  Task 14 needs this; retrofitting it after seeding 10M rows does not.
-- **Registration takes email + password only.** The brief's own `/register`
-  example posts just those two, so profile fields are optional and nullable.
-  Search filters apply "only when supplied", so a null never matches a filter.
-- **`[Authorize]` sits on the controller class**, not on each action, so a new
-  endpoint is protected by default instead of by someone remembering.
-- **The brief has no Task 8.** It goes 7 → 9. Nothing has been assumed about
-  what was intended.
+- **COUNT dominates.** `COUNT(*)` is 96–100% of database time on page-1
+  queries from 1M rows up.
+- **Keyset beats OFFSET at depth.** At page-5000 depth on 10M rows, keyset
+  pagination is 641× faster at p95 than OFFSET.
+- **The last-login sort needed its own index.** The index added afterwards
+  improved that scenario's p95 3.7× at 10M, for about 21% lower insert
+  throughput.
 
-## Technical decisions & trade-offs
+## 3. Data isolation verification
 
-### 1. `409 Conflict` on duplicate registration vs. the login timing protection
+**Task 14 (multi-tenant isolation) is not implemented.**
 
-Login is built so it does not reveal which emails have accounts: an unknown
-email is verified against a dummy BCrypt hash of the same cost (work factor
-12). The wrong-password and unknown-email cases return the same body and take
-the same time (both measured at roughly 0.45–0.53 s).
+Today:
+- the tenant is hardcoded to 1 at login;
+- the existing queries filter on the JWT's `tenant_id` claim by hand;
+- there is no global query filter, by-id endpoint or import.
 
-`/register` undoes some of that. The brief requires a `409` for an email that
-is already registered, so anyone can find out whether an address has an
-account by trying to register it. The 409 is also faster than a 201, because
-it returns before hashing, but that adds nothing, since the status code
-already gives the answer away.
+[RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification) describes the
+planned approach and how it would be tested, including during concurrent
+imports:
+- the tenant comes from the JWT claim only;
+- an EF Core global query filter scopes every query;
+- another tenant's id returns 404 rather than 403.
 
-I kept the 409 because the spec requires it, and I chose not to quietly
-deviate from it. The usual alternative is to return the same `202 Accepted`
-for every registration and email the person ("you already have an account"
-or "confirm your address"). That needs an email-verification flow the brief
-doesn't include. Mitigations that are compatible with a 409:
+## 4. Troubleshooting
 
-- rate-limit `/register` and `/login` per IP and per email, so checking
-  addresses in bulk is slow;
-- alert on high 409 rates.
+[RUNBOOK §4](docs/RUNBOOK.md#4-troubleshooting) lists the real problems
+met during the build and how each was resolved:
+- the CORS exposed-header problem;
+- the move off `/mnt/c`;
+- Windows npm on the WSL `PATH`;
+- planner statistics and `VACUUM (ANALYZE)` after bulk loads;
+- case-sensitive filter matching;
+- five smaller ones.
 
-### 2. `ClockSkew = TimeSpan.Zero` and the `nbf` risk across servers
+## 5. Technical decisions and trade-offs
+
+### 5.1 One `candidates` table is both the login account and the profile
+
+Every registered user is a candidate, and every candidate can log in, so one
+row per person is the simplest model that fits. The payoff is in the search
+path. Excluding yourself from your own results (Task 3) is
+`WHERE id <> @me` on the table being searched, with no join to a `users`
+table on the hottest query in the system.
+
+The costs, which I accept:
+
+- **Credentials live next to profile data.** `password_hash` must never be
+  returned by accident, so every read projects explicit columns instead of
+  returning the entity.
+- **Wider rows.** The hash (~60 bytes) adds width to every row a search
+  scans at the 10M-row scale.
+- **Non-candidate users** (recruiters, admins) would need a separate table
+  or role later. Nothing in the brief calls for one.
+
+### 5.2 `date_of_birth` is stored, never a computed age column
+
+Age changes every day, so a stored age starts going stale the day after it
+is written. It can't be a generated column either: PostgreSQL requires
+generated columns to be immutable, and age depends on `current_date`.
+
+Storing the date means `minAge` / `maxAge` become a range on
+`date_of_birth`, which can use an index:
+
+- `minAge = N` → `date_of_birth <= today - N years`;
+- `maxAge = M` → `date_of_birth >  today - (M + 1) years`.
+
+That range is served by `ix_candidates_tenant_dob (tenant_id, date_of_birth)`.
+Computing `age(date_of_birth)` in the `WHERE` clause instead would force a
+scan of every row.
+
+The trade-off is privacy: a full date of birth is more sensitive than an
+age, so it is only ever returned to its owner (`/me`). Search returns the
+computed `age`.
+
+### 5.3 `tenant_id` from day one
+
+The column has existed since the first migration, though multi-tenancy is
+Task 14:
+
+- `tenant_id integer NOT NULL` on `candidates`;
+- it is the leading column of every index;
+- it is hardcoded to `1` until a later task, in exactly one place
+  (`AuthController.CurrentTenantId`), and written into the JWT as a
+  `tenant_id` claim.
+
+Adding it later would mean adding a column to a table with millions of rows,
+backfilling it, and rebuilding every index, including the unique constraint,
+because "unique email" changes meaning. Doing it now costs 4 bytes per row
+and one leading index column.
+
+### 5.4 Email is unique per tenant, not globally
+
+The constraint is `ux_candidates_tenant_email (tenant_id, email)`. Two
+tenants (two companies) can each have a candidate with the same address.
+A global constraint would let one tenant's sign-up fail because of another
+tenant's data, which is itself a cross-tenant leak.
+
+The cost: email alone no longer identifies an account. Login must know the
+tenant before it can look the address up. Today that is the hardcoded `1`;
+with real tenancy, the login request needs a tenant identifier
+([RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification)).
+
+### 5.5 `ClockSkew = TimeSpan.Zero` and the `nbf` risk across servers
 
 The JWT bearer default `ClockSkew` is 5 minutes, which means an "expired"
-token keeps working for up to five more minutes. Setting it to zero makes
-`expiresIn` mean exactly what it says. The expiry test (5 s token, call after
-6 s → `401` + `x-token-expired: true`) only passes because of this.
+token keeps working for up to five more minutes. Setting it to zero on the
+validation parameters makes `expiresIn` mean exactly what it says. The
+expiry test (a 5 s token, called after 6 s → `401` plus
+`x-token-expired: true`) only passes because of this.
 
 The cost: `ClockSkew` applies to **both** `exp` and `nbf` (not-before), and
 tokens are issued with `nbf = now`. On a single host the same clock issues
@@ -443,140 +178,37 @@ If this is scaled out, the options are, in order of preference:
 3. use a custom `LifetimeValidator` that allows a little skew on `nbf` but
    none on `exp`. `ClockSkew` alone can't treat the two differently.
 
-### 3. One `candidates` table is both the login account and the profile
+### 5.6 `409 Conflict` on duplicate registration vs the login timing-leak protection
 
-Every registered user is a candidate, and every candidate can log in, so one
-row per person is the simplest model that fits. The payoff is in the search
-path. Excluding yourself from your own results (Task 3) is
-`WHERE id <> @me` on the table being searched, with no join to a `users`
-table on the hottest query in the system.
+Login is built so it does not reveal which emails have accounts. An unknown
+email is verified against a dummy BCrypt hash of the same work factor (12).
+The wrong-password and unknown-email cases return the same body and take
+the same time: both measured at roughly 0.45–0.53 s.
 
-The costs, which I accept:
+`/register` undoes some of that. The brief requires a `409` for an email
+that is already registered, so anyone can find out whether an address has
+an account by trying to register it. The 409 is also faster than a 201,
+because it returns before hashing. That adds nothing, though: the status
+code already gives the answer away.
 
-- **Credentials live next to profile data.** `password_hash` must never be
-  returned by accident, so every read projects explicit columns (see
-  `/api/candidates/me`) instead of returning the entity.
-- **Wider rows.** The hash (~60 bytes) adds width to every row a search
-  scans at the 10M-row scale.
-- **Non-candidate users** (recruiters, admins) would need a separate
-  table or role later. Nothing in Tasks 1-2 calls for one.
+I kept the 409 because the spec requires it, and I chose not to quietly
+deviate from it. The usual alternative is to return the same `202 Accepted`
+for every registration and email the person ("you already have an account"
+or "confirm your address"). That needs an email-verification flow the brief
+doesn't include. Mitigations that are compatible with a 409:
 
-### 4. `date_of_birth` is stored, not `age`
+- rate-limit `/register` and `/login` per IP and per email, so checking
+  addresses in bulk is slow;
+- alert on high 409 rates.
 
-Age changes every day, so a stored age starts going stale the day after it
-is written. It can't be a generated column either: PostgreSQL requires
-generated columns to be immutable, and age depends on `current_date`.
+### 5.7 The JWT in `localStorage`, per the brief, vs httpOnly cookies
 
-Storing the date means the `minAge` / `maxAge` filters become a range on
-`date_of_birth`, which can use an index:
+The brief says to store the token in local or session storage, and the app
+does exactly that (`frontend/src/auth/token.ts`).
 
-- `minAge = N` → `date_of_birth <= today - N years`
-- `maxAge = M` → `date_of_birth >  today - (M + 1) years`
-
-That range is served by `ix_candidates_tenant_dob (tenant_id, date_of_birth)`.
-Computing `age(date_of_birth)` in the `WHERE` clause instead would force a
-scan of every row. The trade-off is privacy: a full date of birth is more
-sensitive than an age, so it is only ever returned to its owner.
-
-### 5. `tenant_id` from day one
-
-Multi-tenancy is a later task (Task 14), but the column exists now:
-
-- `tenant_id integer NOT NULL` on `candidates`;
-- it is the leading column of every index;
-- email uniqueness is per tenant: `ux_candidates_tenant_email (tenant_id, email)`.
-
-Until then the tenant is hardcoded to `1` in exactly one place
-(`AuthController.CurrentTenantId`). It is written into the JWT as a
-`tenant_id` claim, and `/me` already filters on the claim.
-
-Adding it later would mean adding a column to a table with millions of rows,
-backfilling it, and rebuilding every index, including the unique constraint,
-because "unique email" changes meaning. Doing it now costs 4 bytes per row
-and one leading index column. When tenancy becomes real, the hardcoded `1` is
-replaced by tenant resolution, and a global query filter (or PostgreSQL
-row-level security) makes the scoping impossible to forget.
-
-### 6. Known limitations of the search (current behaviour, kept deliberately)
-
-**`COUNT(*)` on every request is the main cost at scale.** Each search runs
-an exact `COUNT(*)` over the filtered set before fetching the page. With
-selective filters an index serves that cheaply. With broad or no filters
-across millions of rows, PostgreSQL still has to visit every matching row,
-and that count will dominate response time. `OFFSET` has the same problem
-on deep pages: page 50,000 makes PostgreSQL produce and discard 999,980
-rows first. The standard fixes are:
-
-- **keyset (cursor) pagination**: `WHERE (created_at, id) < (@lastCreatedAt, @lastId) ORDER BY created_at DESC, id LIMIT 20`.
-  The sort is already `… , id`, so the tiebreaker it needs is in place.
-  Cost per page stays constant however deep you go.
-- **estimated counts**: `pg_class.reltuples` for unfiltered totals, or
-  `EXPLAIN`'s row estimate. Alternatively, count exactly only up to a cap
-  ("10,000+").
-
-Task 13 will measure this on the large dataset before either is adopted.
-
-**`totalCount` and `items` are not read in one transaction.** They are two
-separate statements, so an insert or delete committed between them can
-leave `totalCount` one row out from what the pages contain. That is
-acceptable for a search screen:
-
-- the numbers are only ever briefly out of step, and the next request
-  corrects them;
-- nothing downstream relies on the two matching exactly;
-- making them consistent would mean wrapping every search in a
-  `REPEATABLE READ` transaction: two extra round trips and a held snapshot
-  on the hottest endpoint, all for a cosmetic guarantee;
-- at scale the count is likely to become an estimate anyway (see above).
-
-**Education values cannot contain commas.** The multi-select is one
-comma-separated query parameter, so a comma always separates two values.
-That is a property of the parameter format, and the controlled vocabulary
-contains no commas. If a value ever needs one, the fix is the repeated
-parameter form (`?education=A&education=B`), not escaping.
-
-**All date handling is UTC.** This covers "today" for age calculations
-(minAge/maxAge boundaries and the `age` in the response) and the
-inclusive day boundaries of `createdFrom/To` and `lastLoginFrom/To`.
-Concretely, a recruiter in IST (UTC+5:30) searching at 01:00 local time on
-the 23rd is still on the **22nd** in UTC. So:
-
-- `createdTo=<their today>` covers a UTC day that ended 5½ hours before
-  their local midnight;
-- a candidate whose birthday is "today" for them doesn't count as a year
-  older until 05:30 local time.
-
-A production system would take the client's timezone, sent per request,
-or a tenant-level timezone setting. It would compute "today" and the day
-boundaries in that zone, then convert to UTC instant ranges for the query.
-
-**Why the education filter uses `EF.MultipleParameters` rather than
-`= ANY(@arr)`.** The brief accepts "the EF Core Contains-over-a-list
-equivalent", so Npgsql's default translation of `list.Contains(column)`,
-`education = ANY(@arr)`, would have been compliant. I didn't stay with it
-because, for a nullable column, Npgsql emits:
-
-```sql
-education = ANY(@arr) OR (education IS NULL AND array_position(@arr, NULL) IS NOT NULL)
-```
-
-The extra NULL `OR` arm gets in the way of `ix_candidates_tenant_education`.
-`EF.MultipleParameters` expands the list into one parameter per value,
-each known to be non-null, which gives a plain
-`education IN (@educations1, @educations2, …)` with no OR arm. The cost:
-each distinct list length is a different SQL text, so it gets its own
-cached plan (`IN` with 1, 2, 3 … values). For a multi-select of a handful
-of education levels, that is a small, bounded number of plans.
-
-### 7. Frontend trade-offs and environment notes
-
-**The JWT is in `localStorage`, which is exposed to XSS. That is
-spec-compliant and deliberate.** The brief says to store the token in local
-or session storage, and the app does exactly that (`frontend/src/auth/token.ts`).
-
-The cost is real: any script that runs on the page, through an XSS hole or
-a compromised dependency, can read the token and use it until it expires.
-React's escaping of rendered text and a strict dependency set reduce that
+The cost is real: any script that runs on the page, through an XSS hole or a
+compromised dependency, can read the token and use it until it expires.
+React's escaping of rendered text and a small dependency set reduce that
 risk, but don't remove it.
 
 The production answer is an **httpOnly, Secure, SameSite cookie** that page
@@ -586,20 +218,305 @@ itself. It wasn't built because it means deviating from the stated spec.
 It would also change the API's auth contract (cookie instead of
 `Authorization: Bearer`) and the CORS setup (credentials mode).
 
-**The Task 11 commit cannot load search results on its own. That is
-intentional, not a broken build.** The work is committed per task, and the
-brief puts the API handling in Task 12: the bearer header, the 401
-interceptor and the loading/error/empty states. At the Task 11 commit
-(`faba4eb`), login and the search screen work, but every search request
-goes out without a token and the API correctly answers 401. The next
-commit (`225b6d7`, Task 12) adds the header. Each commit compiles, and the
-history shows the order the work was done in.
+### 5.8 `EF.MultipleParameters` vs `= ANY(@arr)` for the education filter
 
-**React StrictMode fires each search twice, in development only.**
-`main.tsx` wraps the app in `<StrictMode>`. In development, React mounts,
-unmounts and remounts components to expose unsafe effects. So each search
-effect runs twice: the first request is aborted by the cleanup's
-`AbortController` and the second one renders. You can see this in the
-network tab during `npm run dev`. Production builds (`npm run build`) don't
-do it. The e2e "one Search makes exactly one request" test counts requests
-after the initial mount, so it measures real behaviour.
+The brief accepts "the EF Core Contains-over-a-list equivalent", so Npgsql's
+default translation of `list.Contains(column)`, `education = ANY(@arr)`,
+would have been compliant. I didn't keep it because, for a nullable column,
+Npgsql emits:
+
+```sql
+education = ANY(@arr) OR (education IS NULL AND array_position(@arr, NULL) IS NOT NULL)
+```
+
+The extra NULL `OR` arm gets in the way of `ix_candidates_tenant_education`.
+`EF.MultipleParameters` expands the list into one parameter per value, each
+known to be non-null. That gives a plain
+`education IN (@educations1, @educations2, …)` with no OR arm.
+
+The cost: each distinct list length is a different SQL text, so it gets its
+own cached plan (`IN` with 1, 2, 3 … values). For a multi-select of a
+handful of education levels, that is a small, bounded number of plans.
+
+### 5.9 NULLS LAST on the last-login sort
+
+PostgreSQL's default puts NULLs **first** on `DESC`. Sorting by "most
+recently active" would then open with everyone who never logged in, about
+30% of the generated data. So `lastLoginAt` (and `age`) sort NULLs last in
+both directions. EF generates `ORDER BY last_login_at IS NULL, last_login_at DESC, id`.
+
+The cost showed up in Task 13. The leading `IS NULL` key stops the plain
+`(tenant_id, last_login_at)` index from supplying the order, so every
+request sorted the whole tenant: 25.8 s p95 and 11 timeouts at 10M.
+
+The fix is the expression index
+`ix_candidates_tenant_last_login_sort (tenant_id, (last_login_at IS NULL), last_login_at DESC)`
+(migration `LastLoginSortIndex`). Two details of its definition were
+checked with EXPLAIN:
+
+- **The `IS NULL` expression is required.** A plain `DESC NULLS LAST`
+  index orders rows the same way, but PostgreSQL does not use it for this
+  `ORDER BY`.
+- **`id` is deliberately left out.** With `id`, the planner moved the
+  unfiltered search COUNT to a slower index-only scan of the new index.
+
+The result at 10M: page query 8.7 s → 3.4 ms, scenario p95 21.8 s → 5.85 s.
+The price is about 21% lower insert throughput. The index only serves the
+**descending** sort.
+[RESULTS §6](benchmark/RESULTS.md) has both plans and the write cost.
+
+### 5.10 OFFSET vs keyset pagination
+
+The brief's search uses page numbers, so `/api/candidates/search` uses
+`LIMIT/OFFSET` plus an exact `COUNT(*)` for `totalCount`. Page numbers and
+"page N of M" need both.
+
+Task 13 measured the cost:
+
+- OFFSET makes PostgreSQL produce and discard every earlier row. Page 5000
+  took 1.5 s of OFFSET walking at 10M, on top of the COUNT.
+- Every sort already ends with `id`, so the order is total and a keyset
+  cursor is possible.
+
+`/api/candidates/search/keyset` was therefore added as an
+**alternative**: a `(created_at, id)` row-value cursor, no COUNT, no
+OFFSET. At page-5000 depth on 10M rows it measured 11.8 ms p95 against
+7.6 s.
+
+What keyset gives up:
+
+- no "jump to page N" and no total;
+- one fixed sort order (`created_at DESC, id DESC`).
+
+So it suits "load more" and infinite scroll, and the paged endpoint stays
+for the brief's UI.
+
+### 5.11 UTC dates, and what a user in IST sees after midnight
+
+All date handling is UTC. That covers:
+
+- "today" for age calculations (the `minAge`/`maxAge` boundaries and the
+  `age` in the response);
+- the inclusive day boundaries of `createdFrom/To` and `lastLoginFrom/To`;
+- how the frontend displays dates.
+
+A recruiter in IST (UTC+5:30) searching at 01:00 local time on the 23rd is
+still on the **22nd** in UTC. So:
+
+- `createdTo=<their today>` covers a UTC day that ended 5½ hours before
+  their local midnight, and rows created in their first 5½ hours of "today"
+  fall on the next UTC day;
+- a candidate whose birthday is "today" for them doesn't count as a year
+  older until 05:30 local time.
+
+A production system would take the client's timezone, sent per request, or
+a tenant-level timezone setting. It would compute "today" and the day
+boundaries in that zone, then convert them to UTC instant ranges for the
+query.
+
+### 5.12 Smaller decisions
+
+- **BCrypt work factor 12.** A login takes roughly 0.45–0.53 s on the
+  development machine, almost all of it the hash. It is deliberately slow,
+  and the dummy-hash timing protection (§5.6) relies on both paths paying
+  that same cost.
+- **`[Authorize]` sits on `CandidatesController` (the class)**, not on
+  individual actions, so a new endpoint is protected by default instead of
+  by someone remembering.
+- **Registration requires only email and password.** The brief's own
+  `/register` example posts just those two, so profile fields are optional
+  and nullable. A null never matches a filter.
+- **Vocabularies are canonicalised on write.** Education and gender keep
+  exact-match indexes; location is free text matched with `lower()` on both
+  sides. See [API.md](docs/API.md) and
+  [RUNBOOK §4.5](docs/RUNBOOK.md#45-case-sensitive-filter-matching).
+- **`totalCount` and `items` are not read in one transaction.** A
+  concurrent insert can make them disagree by a row until the next request.
+  `REPEATABLE READ` on every search would cost two round trips and a held
+  snapshot for a cosmetic guarantee.
+- **The brief has no Task 8.** It goes from 7 to 9, and nothing has been
+  assumed about what was intended.
+- **The Task 11 commit cannot load search results on its own, by design.**
+  The bearer header is Task 12 in the brief. Each commit compiles, and the
+  history shows the order the work was done in.
+
+## 6. Incomplete work and future improvements
+
+### Not done
+
+- **Task 14 is not implemented.**
+  - The groundwork exists: the `tenant_id` column, tenant-leading indexes,
+    per-tenant email uniqueness and the JWT claim.
+  - The isolation itself doesn't: tenant resolution at login, a global
+    query filter, 404 on cross-tenant ids, and tests under concurrent
+    imports.
+  - Plan: [RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification).
+- **`work_mem` tuning: recommended, not done.**
+  - At 10M rows, the `lower(location)` bitmap goes lossy at the default
+    4 MB, so a 1.2% filter counts slower than no filter.
+  - It is host configuration: a value tuned on this laptop would not
+    transfer.
+  - [RESULTS §7](benchmark/RESULTS.md).
+- **Capped or estimated counts: recommended, not done.**
+  - COUNT is the whole remaining cost of every page-1 query.
+  - Each fix changes what `totalCount` means (an estimate, "10,000+", or a
+    total on page 1 only). That is an API-contract and product decision.
+- **No backend unit tests, and no API integration tests.**
+  - There is no xUnit/NUnit project; `dotnet test` has nothing to run.
+  - **The only automated tests are the 22 Playwright browser tests**
+    (`frontend/e2e/search.spec.ts`). They reach the real API and PostgreSQL
+    through the UI and cover:
+    - login errors and success, and the bearer header on every request;
+    - education serialisation and the API-served vocabularies;
+    - one request per Search, and the empty, loading and stale-response
+      states;
+    - pagination limits, Reset, and URL state;
+    - every sort option, and an invalid `sortBy` shown as the API's 400;
+    - non-numeric age input;
+    - the API stopping mid-session, and token expiry.
+  - **Not covered by any automated test**, so a regression would go
+    unnoticed:
+    - the age-boundary arithmetic (`minAge`/`maxAge` at exactly 25 and 32,
+      one day either side);
+    - inclusive date-range boundaries and the NULL `last_login_at` rule;
+    - case-insensitive location matching;
+    - the `pageSize` > 100 → 400 rule and the other validation 400s;
+    - registration: there is no register screen, and nothing tests 201 /
+      409 / weak-password 400;
+    - the concurrent duplicate-registration race;
+    - problem+json content types, and the 401 for a signed token without
+      `tenant_id`;
+    - the "two SQL statements, one `IN`" query shape;
+    - the keyset endpoint.
+  - Each of these was **verified by hand** during development: curl
+    against the seed, the captured EF SQL, and 10 parallel registrations →
+    1 × 201, 9 × 409, one row. Those are one-off checks, not repeatable
+    tests.
+  - The benchmark harness measures performance; it asserts nothing.
+- **Sort control: no functional gaps, but two performance gaps.**
+  - The UI's "Sort by" dropdown offers all six `sortBy` × `sortOrder`
+    combinations the API supports (created, last login, age, each both
+    ways), and an e2e test exercises every one.
+  - **Gap 1, ascending last-login.** `lastLoginAt asc` still sorts the
+    whole tenant: the index from Task 13 serves only `desc`.
+  - **Gap 2, age sorts.** Both age sorts use the same NULLS LAST form
+    (`date_of_birth IS NULL, date_of_birth …`), which the plain
+    `(tenant_id, date_of_birth)` index cannot supply either. They were
+    **not benchmarked**, so their cost at 10M is unmeasured.
+  - The keyset endpoint has one fixed order and is not offered in the UI.
+
+### Future improvements
+
+- **Indexes:** drop the two plain indexes nothing uses any more,
+  `ix_candidates_tenant_location` and `ix_candidates_tenant_last_login_at`.
+  Dropping the second would roughly offset the new sort index's write cost.
+- **Sort indexes:** an ascending twin of the last-login expression index;
+  benchmark the age sorts, and add a matching expression index if they
+  show the same problem.
+- **Backend tests:** an xUnit project with Testcontainers PostgreSQL, for
+  the hand-verified cases listed above.
+- **Paging:** cap OFFSET depth (e.g. `page <= 500`), and use the keyset
+  endpoint for "load more" in the UI.
+- **Rate limiting** on `/register` and `/login` (§5.6).
+- **Auth:** httpOnly cookie plus CSRF protection instead of `localStorage`
+  (§5.7), and an `nbf` strategy before scaling out (§5.5).
+- **Timezones:** per-request or per-tenant timezone for day boundaries
+  and age (§5.11).
+- **Benchmarking:** re-run with PostgreSQL, the API and the load generator
+  on separate machines before reading anything into the absolute numbers.
+
+## 7. Task status table
+
+| Task | Status | Note |
+|---|---|---|
+| 1 | complete | schema, registration, login with BCrypt and JWT issuance (`aa3e975`) |
+| 2 | complete | JWT validation, `[Authorize]`, claims-based current user (`169b238`, fixes `3da47ae`) |
+| 3 | complete | search endpoint, caller excluded in SQL (`0c2393d`) |
+| 4 | complete | age, gender, location filters (`0c2393d`; case-insensitive since `bb052c1`) |
+| 5 | complete | education multi-select as one SQL `IN` (`0e36b37`) |
+| 6 | complete | created-date range filter (`c5a4e4f`) |
+| 7 | complete | last-login range filter, NULL never matches (`c5a4e4f`) |
+| 8 | — | **does not exist in the brief**: it goes from 7 to 9 |
+| 9 | complete | database-level pagination and total count (`f7b52ee`) |
+| 10 | complete | whitelisted sorting (`f7b52ee`) |
+| 11 | complete | React + TypeScript login and search screens (`faba4eb`) |
+| 12 | complete | auth header, loading/error/empty states, 401 handling (`225b6d7`); e2e suite `618d6e6` |
+| 13 | complete | 100k / 1M / 10M benchmark, plans, analysis (`360fcf5`, `494146a`, `644de19`); index re-measured (`0c8d131`) |
+| 14 | not attempted | multi-tenant isolation; groundwork only, plan in [RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification) |
+| 15 | partial | README and RUNBOOK done, fresh-clone setup verified; **`docker-compose.yml` starts PostgreSQL only, not the API**, and has never been run (no Docker in this environment) |
+
+## 8. AI usage disclosure
+
+**Tool.** This project was built with an AI coding assistant: Claude Code,
+running Anthropic's Claude Opus 5.5 model, in a terminal on the
+development machine.
+
+**What was AI-assisted.**
+
+- **Tasks 1–2.** The source files existed before the assisted session
+  began. They were source files only, with no project file. The assistant:
+  - scaffolded the .NET project around them and set up the environment;
+  - added the migration;
+  - made them build;
+  - fixed the bugs its verification found: problem+json content types,
+    the 500 for a token without a tenant claim, and the 409 catching
+    unrelated database errors (`3da47ae`).
+- **Tasks 3–15.** The assistant wrote essentially all of it, from the
+  author's task-by-task specifications:
+  - the C# code, migrations and seed script;
+  - the React/TypeScript frontend;
+  - the Playwright suite;
+  - the benchmark generator, harness and analysis scripts;
+  - RESULTS.md and these documents.
+
+**What the author decided.** The author:
+- wrote the specification for each phase;
+- fixed the design decisions in §5 and required that they not change (one
+  table, `date_of_birth`, `tenant_id` from day one, per-tenant email,
+  `ClockSkew = Zero`, the dummy-hash login, class-level `[Authorize]`,
+  BCrypt 12);
+- chose between the trade-offs the assistant presented (keeping the 409,
+  `localStorage` per the brief, ascending age = youngest first);
+- decided what was committed and pushed.
+
+**How it was verified.** The standing rule was to report only observed
+results. Every check was run, and its raw output reported, before work was
+called done:
+
+- status codes from curl;
+- the SQL EF Core actually generated;
+- `EXPLAIN (ANALYZE, BUFFERS)` plans;
+- the e2e runs;
+- the benchmark runs.
+
+Every number in these documents comes from such a run, and the benchmark
+tables are generated from the committed raw results.
+
+That checking was **done by the assistant**, and **reviewed by the author
+from its reports**. Separately from the e2e suite, no independent human
+test pass of the API has been recorded.
+
+When the assistant changed course on its own, it is recorded in the
+history and in the documents. The main example: replacing the first
+last-login index after measuring its COUNT regression (RESULTS.md §6).
+
+**Commit attribution.**
+- The commits were originally created with a `Co-Authored-By: Claude …`
+  trailer.
+- On 2026-12-22 the author asked for the trailers to be removed. The
+  history was rewritten (`git filter-branch`) and force-pushed. **None of
+  the 22 commits now carries a Co-Authored-By line.**
+- This section is the disclosure in their place.
+
+**Time taken.** Roughly **10 hours** of working sessions over three days,
+measured from the session log and commit times:
+
+- **22 December, about 6.5 hours** (13:06–19:42 UTC): Tasks 1–13,
+  including an unattended benchmark run of about 2 hours.
+- **23 December, about 2.5 hours:** the last-login index experiment,
+  which included two unattended 45-minute benchmark runs.
+- **31 December, about 1.5 hours:** this documentation and its
+  fresh-clone verification.
+
+About 7 of the 10 hours were active back-and-forth. The rest was waiting
+on unattended runs.
