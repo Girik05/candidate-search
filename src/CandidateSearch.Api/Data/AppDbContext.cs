@@ -1,14 +1,69 @@
 using CandidateSearch.Api.Domain;
+using CandidateSearch.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CandidateSearch.Api.Data;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    /// <summary>Tenant ids start at 1, so with no tenant the filter matches no row.</summary>
+    public const int NoTenant = 0;
+
+    /// <summary>The name of the global tenant filter on Candidate.</summary>
+    public const string TenantFilter = "Tenant";
+
+    private readonly ITenantContext _tenant;
+
+    public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenant) : base(options)
+    {
+        _tenant = tenant;
+    }
 
     public DbSet<Candidate> Candidates => Set<Candidate>();
     public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    // Read by the global query filter. Because it is a member of the context,
+    // EF Core turns it into a SQL parameter evaluated per query, per context
+    // instance (one per request); it is never baked into the cached model.
+    private int CurrentTenantId => _tenant.TenantId ?? NoTenant;
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        EnforceTenantOnWrites();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        EnforceTenantOnWrites();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// The write-side half of the isolation: the query filter stops reading
+    /// another tenant's rows, this stops writing them. A new candidate without
+    /// a tenant gets the current one; any insert, update or delete of a row in
+    /// a different tenant, or a change to tenant_id, is refused outright.
+    /// </summary>
+    private void EnforceTenantOnWrites()
+    {
+        foreach (var entry in ChangeTracker.Entries<Candidate>())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+
+            var current = _tenant.TenantId
+                ?? throw new InvalidOperationException("Refusing a candidate write with no tenant in context.");
+
+            if (entry.State == EntityState.Added && entry.Entity.TenantId == NoTenant)
+                entry.Entity.TenantId = current;
+
+            var tenantProperty = entry.Property(c => c.TenantId);
+            var owner = entry.State == EntityState.Added ? entry.Entity.TenantId : tenantProperty.OriginalValue;
+            if (owner != current || entry.Entity.TenantId != current)
+                throw new InvalidOperationException(
+                    $"Refusing a cross-tenant write: row tenant {owner}, request tenant {current}.");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -33,6 +88,13 @@ public class AppDbContext : DbContext
         var c = b.Entity<Candidate>();
 
         c.ToTable("candidates");
+
+        // THE isolation rule: every query on candidates gets
+        // "WHERE tenant_id = <current tenant>" appended by EF Core, whether or
+        // not the query mentions tenants. Relying on each query to remember its
+        // own WHERE is how leaks happen. Nothing opts out of it (RUNBOOK §3 has the grep).
+        c.HasQueryFilter(TenantFilter, x => x.TenantId == CurrentTenantId);
+
         // Every candidate belongs to an existing tenant. No cascade: deleting a
         // tenant that still has candidates is refused, never silently mass-deletes.
         c.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId)

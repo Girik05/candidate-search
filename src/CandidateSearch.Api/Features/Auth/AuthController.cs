@@ -16,11 +16,13 @@ public class AuthController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IJwtTokenService _jwt;
+    private readonly ITenantContext _tenant;
 
-    public AuthController(AppDbContext db, IJwtTokenService jwt)
+    public AuthController(AppDbContext db, IJwtTokenService jwt, ITenantContext tenant)
     {
         _db = db;
         _jwt = jwt;
+        _tenant = tenant;
     }
 
     /// <summary>
@@ -57,10 +59,14 @@ public class AuthController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        // From here on this request is scoped to that tenant: the global query
+        // filter adds tenant_id to the lookup below, and SaveChanges refuses
+        // to write the candidate into any other tenant.
+        _tenant.Use(tenantId);
+
         var email = req.Email.Trim().ToLowerInvariant();
 
-        var taken = await _db.Candidates
-            .AnyAsync(c => c.TenantId == tenantId && c.Email == email, ct);
+        var taken = await _db.Candidates.AnyAsync(c => c.Email == email, ct);
 
         if (taken)
             return EmailTaken();
@@ -127,11 +133,12 @@ public class AuthController : ControllerBase
 
         // An unknown tenant behaves exactly like an unknown email: no lookup
         // hit, the dummy-hash verify below, the same 401 body.
-        var tenantId = await ResolveTenantIdAsync(req.Tenant, ct);
-        var candidate = tenantId is null
-            ? null
-            : await _db.Candidates
-                .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Email == email, ct);
+        Candidate? candidate = null;
+        if (await ResolveTenantIdAsync(req.Tenant, ct) is { } tenantId)
+        {
+            _tenant.Use(tenantId);      // the global query filter scopes the lookup
+            candidate = await _db.Candidates.FirstOrDefaultAsync(c => c.Email == email, ct);
+        }
 
         // Verify even when the email (or tenant) is unknown, against a throwaway
         // hash. Returning early would make a wrong email measurably faster than

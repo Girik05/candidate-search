@@ -320,8 +320,8 @@ The 10M database was dropped after the run to reclaim disk. RESULTS.md
 embeds every table and all 64 query plans, so the report stands without
 the data.
 
-`candidate_search_bench` currently holds the 100k two-tenant set that
-Task 14 would need. To recreate it:
+`candidate_search_bench` currently holds the 100k two-tenant set
+(tenant 1 = `alpha`, 2 = `beta`). To recreate it:
 
 ```bash
 benchmark/data/setup-bench-db.sh --recreate
@@ -334,100 +334,68 @@ The result is 100,016 rows: 74,969 in tenant 1 and 25,047 in tenant 2.
 
 ## 3. Data isolation verification
 
-> **Task 14 (multi-tenant data isolation) is not implemented.** Nothing in
-> this section exists in the code yet, apart from the groundwork listed
-> under "What exists today". It describes the approach that was planned
-> and how it would be verified.
+Task 14 is implemented. The reasoning is in README §3 and §5.13–§5.14.
+This section covers where each rule is enforced and how to check it by
+hand.
 
-### What exists today (groundwork only)
+### Where each rule lives
 
-- `tenant_id integer NOT NULL` on `candidates`, leading every index.
-  Email is unique per tenant (`ux_candidates_tenant_email`).
-- A `tenants` table (`alpha` = 1, `beta` = 2) with a foreign key from
-  `candidates.tenant_id`. Registration and login resolve a `tenant` slug
-  from the payload (README §5.13).
-- The JWT carries a `tenant_id` claim, and `ICurrentUser.TenantId` reads it.
-- `/me` and both search queries filter on that claim **explicitly**, with
-  a hand-written `Where(c => c.TenantId == tenantId)`
-  (`CandidatesController.cs`). There is no global query filter.
-  An endpoint that forgot the `Where` would leak across tenants.
-- There is no by-id endpoint (`GET /api/candidates/{id}`) and no import
-  endpoint.
+| Rule | Enforced in |
+|---|---|
+| The tenant comes from the signed JWT `tenant_id` claim only, never from a header, query string, route or body (except the slug on register/login) | `Services/TenantContext.cs`, the only code that supplies a tenant to queries. It reads `HttpContext.User`, nothing else. |
+| A validly signed token without a positive integer `tenant_id` is rejected with 401 | `Program.cs`, `JwtBearerEvents.OnTokenValidated` |
+| Every query on `candidates` is scoped to the current tenant | `Data/AppDbContext.cs`, `HasQueryFilter("Tenant", c => c.TenantId == CurrentTenantId)`. With no tenant, the filter value is 0 and matches no row (fails closed). |
+| No write can land in, or move a row to, another tenant | `AppDbContext.SaveChanges[Async]`, `EnforceTenantOnWrites` |
+| Another tenant's id returns 404, identical to a missing id | `GET /api/candidates/{id}`, `CandidatesController.GetById` (the global filter makes it "not found") |
+| Every candidate belongs to a real tenant | `fk_candidates_tenants`, from migration `AddTenants` |
 
-### The planned approach
+Nothing calls `IgnoreQueryFilters`, `FromSql` or `ExecuteSql`:
 
-1. **The tenant comes from the JWT claim only.**
-   - Data access never reads a tenant from the query string, body, route
-     or a header.
-   - Login is the one place a tenant enters the system. Since email is only
-     unique per tenant, the login request would carry a tenant identifier,
-     replacing the hardcoded `1`.
-   - After login the tenant is signed into the token, so tampering with it
-     breaks the signature and gives a 401.
-   - A token without the claim is already rejected with 401: `CurrentUser`
-     throws `InvalidTokenException` (verified during Tasks 1–2).
-2. **An EF Core global query filter.**
-   - A scoped `ITenantContext`, populated from the claim, is injected into
-     `AppDbContext`, which declares
-     `modelBuilder.Entity<Candidate>().HasQueryFilter(c => c.TenantId == _tenant.TenantId)`.
-   - Every LINQ query is then tenant-scoped without anyone remembering to
-     add the filter. The explicit `Where`s become redundant.
-   - On writes, `SaveChanges` stamps `TenantId` from the context and
-     rejects an entity whose tenant differs.
-   - Known gaps to guard:
-     - `IgnoreQueryFilters()` is allowed only in reviewed code paths.
-     - Raw SQL (`FromSql`, `ExecuteSql`) bypasses filters.
-     - With DbContext pooling, the tenant must be reset on every request,
-       or a pooled context could carry the previous request's tenant.
-   - PostgreSQL row-level security would be a second, database-enforced
-     layer behind the filter.
-3. **404, not 403, for another tenant's id.**
-   - A 403 confirms the id exists, just not for you. That is an
-     enumeration leak across tenants.
-   - With the global filter, `FirstOrDefaultAsync(c => c.Id == id)` simply
-     finds nothing, so the response is the same 404 as for an id that
-     never existed. That is the property to test: identical status and
-     body.
+```bash
+grep -rn "IgnoreQueryFilters\|FromSql\|ExecuteSql" src/CandidateSearch.Api --include=*.cs | grep -v /Migrations/
+# expect no output
+```
 
-### How isolation would be tested
+### Check it by hand
 
-**Data.** Use the 100k two-tenant set (§2.4), plus the seed's tenant-2
-row. Create a known login in each tenant.
+With the API running on :5000 and the seed loaded (§1.7–1.8):
 
-**Request-level tests** (API integration tests or Playwright, against a
-real PostgreSQL):
+```bash
+B=http://localhost:5000/api
+tok() { curl -s -X POST $B/auth/login -H 'Content-Type: application/json' \
+          -d "{\"tenant\":\"$1\",\"email\":\"$2\",\"password\":\"Password@123\"}" | jq -r .token; }
+TA=$(tok alpha user@example.com); TB=$(tok beta tenant2@x.com)
+BETA_ID=$(PGPASSWORD=postgres psql -h localhost -U postgres -d candidate_search -tAc \
+          "SELECT id FROM candidates WHERE tenant_id = 2 ORDER BY id LIMIT 1")
 
-| # | Test | Expected |
-|---|---|---|
-| 1 | Search as a tenant-1 user, all pages | every returned id has `tenant_id = 1` (checked against the DB); `totalCount` = tenant-1 rows − caller |
-| 2 | Same as a tenant-2 user | only tenant-2 ids; counts match tenant 2 |
-| 3 | `GET /api/candidates/{id}` with an id from the other tenant | 404, byte-identical to the 404 for a non-existent id |
-| 4 | Token with `tenant_id` edited (signature now wrong) | 401 |
-| 5 | Validly signed token without `tenant_id` | 401 |
-| 6 | Register the same email in both tenants | both succeed; same email twice in one tenant → 409 |
-| 7 | `filter-options`, `/me`, keyset search, every endpoint | scoped the same way; an endpoint list is asserted so new endpoints can't be missed |
+curl -s "$B/candidates/search" -H "Authorization: Bearer $TA" | jq .totalCount     # 14: alpha only
+curl -s -o /dev/null -w '%{http_code}\n' "$B/candidates/$BETA_ID" -H "Authorization: Bearer $TA"   # 404
+curl -s -o /dev/null -w '%{http_code}\n' "$B/candidates/$BETA_ID" -H "Authorization: Bearer $TB"   # 200
+curl -s "$B/candidates/search?tenantId=2" -H "Authorization: Bearer $TA" -H 'X-Tenant-Id: 2' \
+  | jq .totalCount                                                                  # still 14
+```
 
-**During concurrent imports.** Isolation has to hold under write load, not
-just at rest. The harness pattern from Task 13 fits: `insert-load.sh`
-inserts batches while `bench.mjs` searches.
+To see the predicate EF adds, start the API with SQL logging and run any
+query:
 
-1. Start an import of N rows into tenant 2.
-2. While it runs, have tenant-1 clients search continuously at
-   concurrency 8, recording every returned id and `totalCount`.
-3. **During the import, assert:**
-   - no tenant-2 id ever appears in a tenant-1 response;
-   - tenant-1 `totalCount` never changes.
-4. **After the import, assert:**
-   - tenant 2's count rose by exactly N;
-   - tenant 1's count is unchanged;
-   - `SELECT tenant_id, count(*) FROM candidates GROUP BY 1` agrees with
-     both.
-5. Repeat with the roles swapped, and with imports into both tenants at
-   once. This catches a tenant context leaking between concurrent requests
-   or pooled contexts.
+```bash
+env Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Information \
+  dotnet run --project src/CandidateSearch.Api --urls http://localhost:5000
+# every candidates query logs: WHERE c.tenant_id = @ef_filter__CurrentTenantId AND ...
+```
 
-**Static check in CI:** fail the build on `IgnoreQueryFilters`, `FromSql`
-or `ExecuteSql` outside an allow-list.
+### Known limits
+
+- **Raw SQL bypasses the filter.** The API has none today. The grep above
+  should be a CI check.
+- **DbContext pooling.** `AddDbContext` (not pooled) is used. A pooled
+  context would need the tenant reset per request; with this design, it is
+  read through the scoped `ITenantContext` each time a query runs.
+- **The database does not enforce isolation itself.** PostgreSQL row-level
+  security would be a second layer behind the EF filter (README §6).
+- **Benchmark scripts and the seed use `psql` directly**, as the database
+  owner, so they are not subject to the filter. That is deliberate: they
+  are admin tools.
 
 ---
 

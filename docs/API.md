@@ -10,6 +10,7 @@ loaded.
 | `POST /api/auth/register` | none | 1 |
 | `POST /api/auth/login` | none | 1 |
 | `GET /api/candidates/me` | bearer | 2 |
+| `GET /api/candidates/{id}` | bearer | 14 (one candidate; another tenant's id is 404) |
 | `GET /api/candidates/search` | bearer | 3–10 |
 | `GET /api/candidates/filter-options` | bearer | (frontend support) |
 | `GET /api/candidates/search/keyset` | bearer | 13 (alternative pagination) |

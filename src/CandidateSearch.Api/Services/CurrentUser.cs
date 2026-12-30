@@ -6,13 +6,12 @@ namespace CandidateSearch.Api.Services;
 
 /// <summary>
 /// The logged-in candidate, read from the JWT claims. Task 3 uses CandidateId
-/// to exclude the caller from their own search results, and TenantId scopes
-/// every query once Task 14 lands. Nothing outside this class digs into claims.
+/// to exclude the caller from their own search results. The tenant is not
+/// here: ITenantContext is its single source, read by the global query filter.
 /// </summary>
 public interface ICurrentUser
 {
     int CandidateId { get; }
-    int TenantId { get; }
     string Email { get; }
 }
 
@@ -27,7 +26,6 @@ public class CurrentUser : ICurrentUser
     }
 
     public int CandidateId => int.Parse(Require(ClaimTypes.NameIdentifier, JwtRegisteredClaimNames.Sub));
-    public int TenantId    => int.Parse(Require("tenant_id"));
     public string Email    => Require(ClaimTypes.Email, JwtRegisteredClaimNames.Email);
 
     // ASP.NET Core remaps some short JWT claim names to long URI ones, so look

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using CandidateSearch.Api.Common;
@@ -42,6 +43,9 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+// The request's tenant, for AppDbContext's global query filter. Scoped, like
+// the context: one per request, so a tenant can never carry over between requests.
+builder.Services.AddScoped<ITenantContext, TenantContext>();
 
 // Benchmark instrumentation (Server-Timing header). Off unless
 // Diagnostics:ServerTiming=true; see benchmark/RESULTS.md.
@@ -75,6 +79,15 @@ builder.Services
         // say in the header when the reason was expiry.
         options.Events = new JwtBearerEvents
         {
+            // A correctly signed token with no usable tenant_id claim is not a
+            // valid caller: every query is tenant-scoped, so reject it here (401)
+            // rather than let it through to queries that would match nothing.
+            OnTokenValidated = ctx =>
+            {
+                if (TenantContext.Parse(ctx.Principal?.FindFirstValue(TenantContext.ClaimType)) is null)
+                    ctx.Fail("The token has no valid tenant_id claim.");
+                return Task.CompletedTask;
+            },
             OnAuthenticationFailed = ctx =>
             {
                 if (ctx.Exception is SecurityTokenExpiredException)
@@ -149,3 +162,7 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Lets the integration tests (tests/CandidateSearch.Api.Tests) host the app
+// with WebApplicationFactory<Program>.
+public partial class Program;

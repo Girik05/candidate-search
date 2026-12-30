@@ -63,19 +63,69 @@ Headline findings ([RESULTS.md](benchmark/RESULTS.md)):
 
 ## 3. Data isolation verification
 
-**Task 14 (multi-tenant isolation) is not implemented.**
+Task 14 (multi-tenancy) is implemented. Enforcement points and manual checks:
+[RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification). Why a shared
+table rather than schema- or database-per-tenant: §5.14.
 
-Today:
-- tenants are a table, and registration and login choose one by slug (§5.13);
-- the existing queries filter on the JWT's `tenant_id` claim by hand;
-- there is no global query filter, by-id endpoint or import.
+### The isolation argument
 
-[RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification) describes the
-planned approach and how it would be tested, including during concurrent
-imports:
-- the tenant comes from the JWT claim only;
-- an EF Core global query filter scopes every query;
-- another tenant's id returns 404 rather than 403.
+**1. The tenant comes from the signed JWT `tenant_id` claim only, never
+from a header, query string, route value or request body.** This is the
+core of it. Every one of those is attacker-controlled: anyone can send
+`X-Tenant-Id: 2` or `?tenantId=2`. The claim is not: it was written by the
+server at login, after the password check, and changing it breaks the
+HMAC signature (401).
+
+- The single source of the tenant for queries is `ITenantContext`
+  (`Services/TenantContext.cs`). It reads `HttpContext.User` and nothing
+  else, so there is no code path from a request parameter to the tenant.
+- The one exception is unavoidable and narrow. Register and login are
+  anonymous, so they name the tenant by slug in the body (§5.13). That
+  only chooses which tenant to *join* or *log in to*. Login then proves
+  membership with the password, and the result is signed into the token.
+- A validly signed token without a positive integer `tenant_id` is
+  rejected at authentication with 401 (`OnTokenValidated` in `Program.cs`).
+
+**2. An EF Core global query filter scopes every query automatically.**
+`AppDbContext` declares `HasQueryFilter(c => c.TenantId == CurrentTenantId)`
+on `Candidate`. Relying on each query to remember its own
+`WHERE tenant_id = …` is how leaks happen: the one endpoint someone writes
+in a hurry is the one that forgets. With the filter, a query that never
+mentions tenants is still scoped:
+
+```csharp
+_db.Candidates.Where(c => c.Id == id)            // CandidatesController.GetById
+```
+```sql
+SELECT c.id, c.name, ... FROM candidates AS c
+WHERE c.tenant_id = @ef_filter__CurrentTenantId AND c.id = @id
+LIMIT 1
+```
+
+That SQL was captured from the running API's EF log. Every `candidates`
+query in the log carried the same predicate: search, count, keyset, `/me`,
+by-id and the login lookup.
+
+- **It fails closed.** With no tenant in context, the filter compares
+  against 0, and tenant ids start at 1, so a query matches nothing.
+- **Writes are covered too.** `SaveChanges` stamps a new candidate with
+  the current tenant and refuses any insert, update or delete of a row in
+  another tenant, or any change to `tenant_id`.
+- **Nothing opts out.** There are no `IgnoreQueryFilters`, `FromSql` or
+  `ExecuteSql` calls (grep in RUNBOOK §3).
+
+**3. Another tenant's candidate id returns 404, not 403.** A 403 says "this
+row exists, but it isn't yours". That confirms the id is real, and lets
+anyone enumerate another tenant's ids by probing. The by-id query cannot
+see another tenant's row at all (the filter), so it returns exactly the
+response for an id that never existed: same status, same body.
+
+**Checked by hand against the dev database** (seed: 15 alpha rows, 1 beta
+row), with an alpha token:
+- search `totalCount` 14, and no beta id in the results;
+- `GET /api/candidates/<beta id>` → 404, identical to a missing id;
+- the same id with a beta token → 200;
+- `?tenantId=2&tenant_id=2` plus an `X-Tenant-Id: 2` header → still 14.
 
 ## 4. Troubleshooting
 
@@ -130,8 +180,8 @@ computed `age`.
 
 ### 5.3 `tenant_id` from day one
 
-The column has existed since the first migration, though multi-tenancy is
-Task 14:
+The column has existed since the first migration, though multi-tenancy
+came in Task 14:
 
 - `tenant_id integer NOT NULL` on `candidates`;
 - it is the leading column of every index;
@@ -382,17 +432,80 @@ benchmark data already used.
 - **Invitation codes.** The right answer for a closed product, but they need
   an invite-management flow the brief does not ask for.
 
+### 5.14 Why a shared table with a `tenant_id` column, not schema- or database-per-tenant
+
+All tenants' candidates live in one `candidates` table, told apart by
+`tenant_id`. The three standard models:
+
+| | Shared table + discriminator (chosen) | Schema per tenant | Database per tenant |
+|---|---|---|---|
+| Isolation enforced by | application (query filter, write guard), plus FK and per-tenant unique index | `search_path` / connection setup per request | separate databases and connection strings |
+| Cost of a leak bug | one missing predicate exposes rows | a wrong `search_path` exposes a whole schema | a wrong connection string; least likely |
+| New tenant | one `INSERT INTO tenants` | create a schema and run every migration in it | create a database, migrate, wire up the connection |
+| Migrations | once | once per tenant (N schemas drift if one fails) | once per tenant, across servers |
+| Connections | one pool | one pool, but `search_path` is per-connection state that must be reset | a pool per tenant; thousands of tenants exhaust connections |
+| Cross-tenant ops (platform analytics, moving a candidate) | a `GROUP BY tenant_id` | a `UNION` over N schemas | cross-database queries; hard |
+| Per-tenant backup, restore, delete | `DELETE … WHERE tenant_id = …`; restoring one tenant is a filtered export | `pg_dump -n` | `pg_dump` / drop the database |
+| Noisy neighbour | shares everything; one big tenant affects the others' plans and cache | shares the server | can sit on its own server |
+
+**Why shared fits this brief:**
+
+- The workload is one search API over one entity type, with tenants of
+  very different sizes (the benchmark set is 75k / 25k) and probably many
+  small ones. One table means one set of indexes, one set of planner
+  statistics, one migration path and one connection pool.
+- Every index leads with `tenant_id` (§5.3), so a tenant's page query
+  reads only that tenant's slice of an index. In the 10M plans
+  (`benchmark/results/10m/explain.txt`), every page query is an index scan
+  with `Index Cond: (tenant_id = 1 …)`.
+- **The shared table does cost something, and the same plans show where.**
+  The broad `COUNT(*)` queries, and one full-row query, are parallel
+  sequential scans of the whole table, with `tenant_id = 1` applied only as
+  a row filter. Tenant 1 is about 75% of the rows, so the planner rightly
+  reads everything, including the other tenants' 25%. In a per-tenant
+  database that scan would read only tenant 1's rows. Partitioning by
+  tenant (below) removes it without giving up the shared model.
+- The main risk of this model, a forgotten `WHERE`, is exactly what the
+  global query filter removes (§3).
+- Per-tenant unique email (§5.4) is a plain composite unique index here.
+  Schema-per-tenant gets it for free, but at the cost of N copies of
+  everything else.
+
+**What I would change at larger scale, roughly in this order:**
+
+1. **PostgreSQL row-level security as a second layer.** Do
+   `ALTER TABLE candidates ENABLE ROW LEVEL SECURITY` with a policy
+   `tenant_id = current_setting('app.tenant_id')::int`, set per transaction
+   by the API, and connect as a non-owner role. Then even raw SQL or a
+   future bug in the filter cannot cross tenants: the database refuses.
+   It costs a `SET LOCAL` per transaction and care with pooled connections.
+2. **List-partition `candidates` by `tenant_id`** once a few tenants
+   dominate. Big tenants get their own partitions with their own
+   statistics, and partition pruning means a big tenant's count scans only
+   its own partition. Small tenants share a default partition, and
+   deleting a tenant becomes `DETACH` + `DROP`. Application code is
+   unchanged.
+3. **Move the largest or most regulated tenants to their own database**
+   (a "silo" for them, the shared "pool" for everyone else). That means a
+   tenant → connection-string catalogue, the `tenants` table plus a column,
+   resolved after the claim. This is the usual answer to "our contract
+   requires our data on a separate server".
+4. **Shard by tenant** (for example Citus, distributing on `tenant_id`)
+   when one server is no longer enough. Because every query is already
+   tenant-scoped and every index leads with `tenant_id`, queries route to
+   one shard without rewriting.
+
+Schema-per-tenant is the one I would not move to. It has most of
+database-per-tenant's operational cost (N migrations, N sets of objects)
+without its isolation or placement benefits.
+
 ## 6. Incomplete work and future improvements
 
 ### Not done
 
-- **Task 14 is not implemented.**
-  - The groundwork exists: the `tenant_id` column, tenant-leading indexes,
-    per-tenant email uniqueness and the JWT claim.
-  - The isolation itself doesn't: tenant resolution at login, a global
-    query filter, 404 on cross-tenant ids, and tests under concurrent
-    imports.
-  - Plan: [RUNBOOK §3](docs/RUNBOOK.md#3-data-isolation-verification).
+- **Task 14: enforcement is in, but the automated isolation tests and the
+  concurrent-import evidence are not yet written.** Isolation has only
+  been checked by hand so far (§3).
 - **`work_mem` tuning: recommended, not done.**
   - At 10M rows, the `lower(location)` bitmap goes lossy at the default
     4 MB, so a 1.2% filter counts slower than no filter.
@@ -457,6 +570,9 @@ benchmark data already used.
   show the same problem.
 - **Backend tests:** an xUnit project with Testcontainers PostgreSQL, for
   the hand-verified cases listed above.
+- **Tenancy:** PostgreSQL row-level security behind the EF filter, then
+  partitioning by tenant, then a separate database for the largest tenants
+  (§5.14).
 - **Paging:** cap OFFSET depth (e.g. `page <= 500`), and use the keyset
   endpoint for "load more" in the UI.
 - **Rate limiting** on `/register` and `/login` (§5.6).

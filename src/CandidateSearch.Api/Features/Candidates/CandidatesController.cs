@@ -43,11 +43,11 @@ public class CandidatesController : ControllerBase
         // lambda, EF evaluates them during translation and wraps any
         // InvalidTokenException in its own InvalidOperationException, which the
         // middleware then reports as a 500 instead of a 401.
-        var tenantId    = _me.TenantId;
         var candidateId = _me.CandidateId;
 
+        // No tenant predicate: the global query filter adds it.
         var me = await _db.Candidates
-            .Where(c => c.TenantId == tenantId && c.Id == candidateId)
+            .Where(c => c.Id == candidateId)
             .Select(c => new
             {
                 c.Id, c.Email, c.Name, c.DateOfBirth,
@@ -60,6 +60,47 @@ public class CandidatesController : ControllerBase
         if (me is null) return Unauthorized();
 
         return Ok(me);
+    }
+
+    /// <summary>
+    /// One candidate by id, in the same shape as a search result.
+    ///
+    /// Another tenant's id returns 404, exactly like an id that never existed,
+    /// never 403: a 403 would confirm the row exists, just not for you, which
+    /// is itself a cross-tenant leak (ids can be probed). The query below has
+    /// no tenant predicate; the global query filter adds it, so another
+    /// tenant's row is simply not found.
+    /// </summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType(typeof(CandidateSearchItem), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(int id, CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var item = await _db.Candidates
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new CandidateSearchItem(
+                c.Id,
+                c.Name,
+                CandidateSearchFilters.AgeOn(c.DateOfBirth, today),
+                c.Education,
+                c.Location,
+                c.CreatedAt,
+                c.LastLoginAt))
+            .FirstOrDefaultAsync(ct);
+
+        if (item is null)
+            return NotFound(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = "Not found",
+                Detail = "No candidate with this id."
+            }.WithTraceId(HttpContext));
+
+        return Ok(item);
     }
 
     /// <summary>
@@ -86,14 +127,13 @@ public class CandidatesController : ControllerBase
     public async Task<IActionResult> Search([FromQuery] CandidateSearchQuery q, CancellationToken ct)
     {
         // Claims read into locals before the query (see Me()).
-        var tenantId = _me.TenantId;
         var callerId = _me.CandidateId;
 
         // One "today" per request, in UTC, so the age filter boundaries and the
         // age shown in the response are computed from the same date.
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var query = Filtered(q, tenantId, callerId, today);
+        var query = Filtered(q, callerId, today);
 
         // Validated already by CandidateSearchQuery.Validate, so never null here.
         var sortField  = CandidateSort.ParseField(q.SortBy)!.Value;
@@ -141,11 +181,10 @@ public class CandidatesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> SearchKeyset([FromQuery] KeysetSearchQuery q, CancellationToken ct)
     {
-        var tenantId = _me.TenantId;
         var callerId = _me.CandidateId;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        var query = Filtered(q, tenantId, callerId, today);
+        var query = Filtered(q, callerId, today);
         if (q.Cursor is { } cursor)
         {
             var afterCreatedAt = cursor.CreatedAt;
@@ -178,15 +217,16 @@ public class CandidatesController : ControllerBase
     }
 
     /// <summary>
-    /// The filtered candidate query shared by both search endpoints: tenant
-    /// scope, the caller excluded in SQL (Task 3), then every supplied filter.
+    /// The filtered candidate query shared by both search endpoints (tenant
+    /// scope comes from the global query filter), the caller excluded in SQL
+    /// (Task 3), then every supplied filter.
     /// Nothing executes here.
     /// </summary>
-    private IQueryable<Candidate> Filtered(CandidateFilterQuery q, int tenantId, int callerId, DateOnly today) =>
+    private IQueryable<Candidate> Filtered(CandidateFilterQuery q, int callerId, DateOnly today) =>
         _db.Candidates
             .AsNoTracking()
             // Task 3: the caller is excluded in the WHERE clause, never after the query.
-            .Where(c => c.TenantId == tenantId && c.Id != callerId)
+            .Where(c => c.Id != callerId)
             .WhereAge(q.MinAge, q.MaxAge, today)
             .WhereGender(q.Gender)
             .WhereLocation(q.Location)
